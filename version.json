@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "versionCode": 9,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.2.0",
-  "releaseNotes": "feat(wear): birlesik siradaki vakit komplikasyonu (WR-3)  "
+  "version": "1.3.0",
+  "versionCode": 10,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.0",
+  "releaseNotes": "docs: faz F kritik duzeltmelerini kaydet  "
 }
