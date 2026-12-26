@@ -22,17 +22,23 @@ class LocationTracker @Inject constructor(
     suspend fun getCurrentLocation(): Location? {
         if (!hasLocationPermission()) return null
 
-        return suspendCancellableCoroutine { continuation ->
-            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-                .addOnSuccessListener { location ->
-                    continuation.resume(location)
+        return try {
+            kotlinx.coroutines.withTimeoutOrNull(15_000L) {
+                suspendCancellableCoroutine { continuation ->
+                    fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                        .addOnSuccessListener { location ->
+                            if (continuation.isActive) continuation.resume(location)
+                        }
+                        .addOnFailureListener { _ ->
+                            if (continuation.isActive) continuation.resume(null)
+                        }
+                        .addOnCanceledListener {
+                            if (continuation.isActive) continuation.resume(null)
+                        }
                 }
-                .addOnFailureListener { _ ->
-                    continuation.resume(null)
-                }
-                .addOnCanceledListener {
-                    continuation.resume(null)
-                }
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 

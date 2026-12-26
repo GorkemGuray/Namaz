@@ -10,6 +10,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class PrayerTileLayoutTest {
 
@@ -74,7 +76,10 @@ class PrayerTileLayoutTest {
             data = dataWithActiveKerahat,
             source = DisplaySource.LIVE,
             getString = fakeStringResolver,
-            prayerNameResolver = fakePrayerNameResolver
+            prayerNameResolver = fakePrayerNameResolver,
+            now = LocalTime.of(12, 25),
+            today = LocalDate.of(2026, 11, 9),
+            nowMillis = dataWithActiveKerahat.timestamp
         )
 
         assertNotNull("Kerahat aktifken rozet gösterilmelidir", result.kerahatBadge)
@@ -109,7 +114,10 @@ class PrayerTileLayoutTest {
             data = dataWithInactiveKerahat,
             source = DisplaySource.LIVE,
             getString = fakeStringResolver,
-            prayerNameResolver = fakePrayerNameResolver
+            prayerNameResolver = fakePrayerNameResolver,
+            now = LocalTime.of(17, 15),
+            today = LocalDate.of(2026, 11, 9),
+            nowMillis = dataWithInactiveKerahat.timestamp
         )
 
         assertNull("Kerahat aktif değilken rozet gösterilmemelidir", result.kerahatBadge)

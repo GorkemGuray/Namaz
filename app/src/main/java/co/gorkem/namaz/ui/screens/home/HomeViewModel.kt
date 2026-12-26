@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.gorkem.namaz.data.local.datastore.UserPreferences
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
+import co.gorkem.namaz.data.local.datastore.activeDataSource
 import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.domain.model.NetworkResult
 import co.gorkem.namaz.data.repository.PrayerTimeRepositoryImpl
@@ -95,9 +96,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            var lastCityKey: String? = null
-            var lastMethod: Int = -1
-            var lastSchool: Int = -1
+            var lastReloadKey: String? = null
             var lastTheme: Int = -1
             var lastNotificationsEnabled: Boolean? = null
             var lastNotificationMinutesBefore: Int? = null
@@ -123,18 +122,15 @@ class HomeViewModel @Inject constructor(
                 } else {
                     "auto:${prefs.lastAutoDistrictId},${prefs.lastAutoCityName}"
                 }
-                
-                val methodChanged = prefs.calculationMethod != lastMethod
-                val schoolChanged = prefs.school != lastSchool
-                
-                if (themeChanged || cityKey != lastCityKey || methodChanged || schoolChanged) {
+                val reloadKey = "$cityKey|${prefs.activeDataSource}|${prefs.calculationMethod}|${prefs.school}|${prefs.language}"
+                val reloadChanged = reloadKey != lastReloadKey
+
+                if (themeChanged || reloadChanged) {
                     NamazWidgetUpdater.update(context)
                 }
 
-                if (cityKey != lastCityKey || methodChanged || schoolChanged) {
-                    lastCityKey = cityKey
-                    lastMethod = prefs.calculationMethod
-                    lastSchool = prefs.school
+                if (reloadChanged) {
+                    lastReloadKey = reloadKey
                     if (prefs.manualCityName.isNotEmpty()) {
                         _needsLocationPermission.value = false
                         _needsBackgroundLocationPermission.value = false
@@ -185,6 +181,7 @@ class HomeViewModel @Inject constructor(
             _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission()
             viewModelScope.launch {
                 preferencesRepository.clearManualCity()
+                loadWithCurrentLocation()
             }
         } else {
             _needsLocationPermission.value = true
@@ -203,6 +200,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun loadWithCurrentLocation() {
+        if (_prayerTimes.value.isEmpty()) _isLoading.value = true
         viewModelScope.launch {
             try {
                 val location = locationTracker.getCurrentLocation()
@@ -211,7 +209,11 @@ class HomeViewModel @Inject constructor(
                         latitude = location.latitude,
                         longitude = location.longitude
                     )
-                    val districtId = prayerTimeRepo.findDistrictId(info.cityName, info.districtName)
+                    val districtId = if (info.districtName.isNotEmpty() || info.cityName.isNotEmpty()) {
+                        prayerTimeRepo.findDistrictId(info.cityName, info.districtName)
+                    } else {
+                        null
+                    }
                     loadPrayerTimes(info.copy(districtId = districtId ?: ""))
                 } else {
                     loadPrayerTimes(LocationInfo.DEFAULT)
@@ -308,8 +310,6 @@ class HomeViewModel @Inject constructor(
         _dashboardData.value = getPrayerDashboardUseCase.execute(today, tomorrow)
         _ramadanCounters.value = getRamadanCountersUseCase(today, tomorrowPrayerTimes = tomorrow)
         _specialDay.value = getSpecialDayUseCase(todayDate)
-
-        syncToWear(_prayerTimes.value, _locationInfo.value)
     }
 
     private fun startDashboardRefresh() {
@@ -339,39 +339,15 @@ class HomeViewModel @Inject constructor(
         val todayData = prayerTimes.find { it.date == today.format(DateTimeUtils.DATE_FORMATTER) } ?: return
 
         viewModelScope.launch {
-            val kerahatInfo = dashboardData.value?.kerahatInfo
-            val localizedContext = co.gorkem.namaz.LocaleManager.applyLocale(context)
-            
-            val wearKerahat = kerahatInfo?.let { k ->
-                WearKerahatInfo(
-                    isCurrentlyKerahat = k.isCurrentlyKerahat,
-                    prayerName = localizedContext.getString(k.prayerName.nameRes),
-                    remainingMinutes = if (k.isCurrentlyKerahat) k.remainingToEndMinutes else k.remainingToStartMinutes
-                )
-            }
-
-            val wearData = WearPrayerData(
-                cityName = location.cityName,
-                prayers = todayData.getAllPrayers().map { (name, time) ->
-                    WearPrayerItem(
-                        name = localizedContext.getString(name.nameRes),
-                        time = time
-                    )
-                },
-                nextPrayer = _nextPrayer.value?.let { nextPrayer ->
-                    WearNextPrayer(
-                        name = localizedContext.getString(nextPrayer.prayerName.nameRes),
-                        time = nextPrayer.prayerTime,
-                        remainingMinutes = nextPrayer.remainingMinutes,
-                        targetTimeMillis = nextPrayer.targetPrayerTimeInMillis
-                    )
-                },
-                kerahat = wearKerahat,
-                themeId = currentPreferences?.appTheme ?: 0,
-                latitude = location.latitude,
-                longitude = location.longitude,
-                districtId = location.districtId,
-                dataSource = currentPreferences?.dataSource ?: 0
+            val wearData = WearSyncManager.createWearPrayerData(
+                todayData = todayData,
+                location = location,
+                themeId = currentPreferences.appTheme,
+                dataSource = currentPreferences.activeDataSource,
+                nextPrayerInfo = _nextPrayer.value,
+                kerahatInfo = dashboardData.value?.kerahatInfo,
+                method = currentPreferences.calculationMethod,
+                school = currentPreferences.school
             )
             wearSyncManager.syncPrayerData(wearData)
         }

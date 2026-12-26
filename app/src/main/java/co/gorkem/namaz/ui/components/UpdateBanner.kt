@@ -68,7 +68,9 @@ fun UpdateBanner(
         checking = true
         val updateChecker = UpdateChecker()
         val checkResult = updateChecker.check(currentVersion)
-        prefsRepo.setLastUpdateCheck()
+        if (!checkResult.isError) {
+            prefsRepo.setLastUpdateCheck()
+        }
         checking = false
         result = checkResult
         shouldCheck = false
@@ -137,7 +139,9 @@ fun UpdateBanner(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            UpdateDownloader.downloadAndInstall(context, downloadUrl, latestVer)
+                            if (UpdateDownloader.requestInstallPermission(context)) {
+                                UpdateDownloader.downloadAndInstall(context, downloadUrl, latestVer)
+                            }
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary

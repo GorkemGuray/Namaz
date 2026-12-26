@@ -40,7 +40,7 @@ class PrayerCountdownComplicationService : SuspendingComplicationDataSourceServi
         )
 
         if (resolved.source == co.gorkem.namaz.wear.tile.DisplaySource.EMPTY) {
-            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L)
+            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L, 1002)
             return buildLoadingData(request.complicationType)
         }
 
@@ -93,7 +93,7 @@ class PrayerCountdownComplicationService : SuspendingComplicationDataSourceServi
             data?.nextPrayer
         } ?: return null
 
-        co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis)
+        co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis, 1002)
 
         val targetInstant = Instant.ofEpochMilli(nextPrayer.targetTimeMillis)
         val timeDiffText = TimeDifferenceComplicationText.Builder(

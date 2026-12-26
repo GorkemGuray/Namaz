@@ -11,6 +11,9 @@ import co.gorkem.namaz.wear.data.WearPrayerData
 import co.gorkem.namaz.wear.di.WearDataEntryPoint
 import co.gorkem.namaz.wear.calculateNextPrayer
 import co.gorkem.namaz.wear.prayerNameFromEnum
+import co.gorkem.namaz.wear.resolveEffectiveKerahat
+import java.time.LocalDate
+import java.time.LocalTime
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 import dagger.hilt.EntryPoints
@@ -57,9 +60,12 @@ fun resolveTileTexts(
     data: WearPrayerData?,
     source: DisplaySource,
     getString: (Int) -> String,
-    prayerNameResolver: (String) -> String
+    prayerNameResolver: (String) -> String,
+    now: LocalTime = LocalTime.now(),
+    today: LocalDate = LocalDate.now(),
+    nowMillis: Long = System.currentTimeMillis()
 ): TileDisplayTexts {
-    val kerahat = data?.kerahat
+    val kerahat = resolveEffectiveKerahat(data?.kerahat, data?.timestamp ?: nowMillis, nowMillis)
     val kerahatBadge = if (kerahat != null && kerahat.isCurrentlyKerahat) {
         "⚠️ " + getString(R.string.wear_kerahat_active) + " (-${kerahat.remainingMinutes}dk)"
     } else {
@@ -69,13 +75,15 @@ fun resolveTileTexts(
     val (text, subText) = if (data == null) {
         getString(R.string.wear_loading) to getString(R.string.wear_prayer_times)
     } else {
-        val nextPrayer = data.nextPrayer ?: calculateNextPrayer(data.prayers)
+        val nextPrayer = calculateNextPrayer(data.prayers, now, today) ?: data.nextPrayer
         if (nextPrayer != null) {
+            val remaining = calculateNextPrayer(data.prayers, now, today)?.remainingMinutes
+                ?: nextPrayer.remainingMinutes
             "${prayerNameResolver(nextPrayer.name)}: ${nextPrayer.time}" to
                 (if (source == DisplaySource.CACHE) {
                     getString(R.string.wear_standalone_mode)
                 } else {
-                    nextPrayer.remainingMinutes.toString() + getString(R.string.wear_minutes_left)
+                    remaining.toString() + getString(R.string.wear_minutes_left)
                 })
         } else {
             getString(R.string.wear_prayer_times) to data.cityName
@@ -139,7 +147,9 @@ class PrayerTileService : SuspendingTileService() {
     override suspend fun tileRequest(
         requestParams: RequestBuilders.TileRequest
     ): TileBuilders.Tile {
-        val live = entryPoint.dataLayerService.getLatestPrayerData()
+        val live = kotlinx.coroutines.withTimeoutOrNull(2000L) {
+            entryPoint.dataLayerService.getLatestPrayerData()
+        }
         val resolved = resolveDisplayData(
             live = live,
             cached = live,

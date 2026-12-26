@@ -20,9 +20,10 @@ class WearPrayerRepository @Inject constructor(
         longitude: Double = DEFAULT_LONGITUDE,
         districtId: String = DEFAULT_DISTRICT_ID,
         method: Int = 13,
-        school: Int = 1,
+        school: Int = 0,
         dataSource: Int = 0
     ): Flow<Result<List<WearPrayerItem>>> = flow {
+        val effectiveMethod = if (method == 13) 13 else method
         val result: Result<List<WearPrayerItem>> = if (dataSource == 1) {
             val targetDistrictId = districtId.ifEmpty { DEFAULT_DISTRICT_ID }
             try {
@@ -62,7 +63,7 @@ class WearPrayerRepository @Inject constructor(
                     month = today.monthValue,
                     latitude = latitude,
                     longitude = longitude,
-                    method = method,
+                    method = effectiveMethod,
                     school = school
                 )
                 if (response.code != 200 || response.data.isEmpty()) {
@@ -108,7 +109,7 @@ class WearPrayerRepository @Inject constructor(
         latitude: Double = DEFAULT_LATITUDE,
         longitude: Double = DEFAULT_LONGITUDE,
         method: Int = 13,
-        school: Int = 1,
+        school: Int = 0,
         districtId: String = DEFAULT_DISTRICT_ID,
         dataSource: Int = 0
     ): Flow<Result<List<WearPrayerItem>>> = loadStandalone(
@@ -122,9 +123,13 @@ class WearPrayerRepository @Inject constructor(
 
     suspend fun findDistrictId(query: String): String? {
         return try {
-            val response = imsakiyemApiService.searchDistricts(query)
+            val upperQuery = query.trim().uppercase(java.util.Locale.forLanguageTag("tr"))
+            val response = imsakiyemApiService.searchDistricts(upperQuery)
             if (response.data.isNotEmpty()) {
-                response.data.first().id
+                val normalizedQuery = query.trim().lowercase(java.util.Locale.forLanguageTag("tr"))
+                response.data.firstOrNull {
+                    it.name.trim().lowercase(java.util.Locale.forLanguageTag("tr")) == normalizedQuery
+                }?.id
             } else {
                 null
             }

@@ -37,7 +37,7 @@ class PrayerComplicationService : SuspendingComplicationDataSourceService() {
         )
 
         if (resolved.source == co.gorkem.namaz.wear.tile.DisplaySource.EMPTY) {
-            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L)
+            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L, 1001)
             return buildLoadingData(request.complicationType)
         }
 
@@ -93,7 +93,7 @@ class PrayerComplicationService : SuspendingComplicationDataSourceService() {
         }
 
         if (nextPrayer != null) {
-            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis)
+            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis, 1001)
         }
 
         val contentDesc = PlainComplicationText.Builder(text = getString(R.string.wear_prayer_time)).build()

@@ -68,7 +68,9 @@ class UpdateChecker(private val gson: Gson = Gson()) {
                 currentVersion = currentVersion,
                 releaseUrl = releaseUrl,
                 downloadUrl = downloadUrl,
-                releaseNotes = versionInfo.releaseNotes.ifEmpty { "Yeni özellikler ve hata düzeltmeleri." }
+                releaseNotes = (if (isEnglishVersion(currentVersion)) versionInfo.releaseNotesEN else versionInfo.releaseNotes)
+                    .ifEmpty { versionInfo.releaseNotes }
+                    .ifEmpty { "Yeni özellikler ve hata düzeltmeleri." }
             )
         } catch (e: Exception) {
             Log.e(TAG, "Failed to check for updates", e)
@@ -82,6 +84,10 @@ class UpdateChecker(private val gson: Gson = Gson()) {
                 isError = true
             )
         }
+    }
+
+    private fun isEnglishVersion(version: String): Boolean {
+        return java.util.Locale.getDefault().language == "en"
     }
 
     private fun isNewerThan(latest: String, current: String): Boolean {
@@ -102,6 +108,7 @@ class UpdateChecker(private val gson: Gson = Gson()) {
 
 private data class VersionInfo(
     val version: String = "",
-    @SerializedName("release_url") val releaseUrl: String = "",
-    @SerializedName("release_notes") val releaseNotes: String = ""
+    val releaseUrl: String = "",
+    val releaseNotes: String = "",
+    val releaseNotesEN: String = ""
 )

@@ -76,6 +76,8 @@ fun WearHomeScreen(
     val kerahat by viewModel.kerahatInfo.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isPhoneSource by viewModel.isPhoneSource.collectAsState()
+    val syncedAtMillis by viewModel.syncedAtMillis.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
@@ -103,6 +105,20 @@ fun WearHomeScreen(
                         )
                     }
                 } else {
+                    if (errorMessage != null && prayerItems.isEmpty()) {
+                        item {
+                            Text(
+                                text = errorMessage!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .transformedHeight(this, transformationSpec)
+                            )
+                        }
+                    }
                     // Header: Location
                     if (cityName.isNotEmpty()) {
                         item {
@@ -123,6 +139,7 @@ fun WearHomeScreen(
                         item {
                             WearKerahatBanner(
                                 kerahat = kerahat!!,
+                                syncedAtMillis = syncedAtMillis,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .transformedHeight(this, transformationSpec)
@@ -194,12 +211,12 @@ fun WearHomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Explore,
-                                    contentDescription = "Kıble Bulucu",
+                                    contentDescription = stringResource(R.string.wear_qibla_finder),
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = "Kıble Bulucu",
+                                    text = stringResource(R.string.wear_qibla_finder),
                                     maxLines = 1
                                 )
                             }
@@ -226,12 +243,12 @@ fun WearHomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.TouchApp,
-                                    contentDescription = "Zikirmatik",
+                                    contentDescription = stringResource(R.string.wear_zikirmatik),
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = "Zikirmatik",
+                                    text = stringResource(R.string.wear_zikirmatik),
                                     maxLines = 1
                                 )
                             }
@@ -247,19 +264,28 @@ fun WearHomeScreen(
 @Composable
 private fun TransformingLazyColumnItemScope.WearKerahatBanner(
     kerahat: WearKerahatInfo,
+    syncedAtMillis: Long,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (kerahat.isCurrentlyKerahat) {
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            delay(30_000L)
+            nowMillis = System.currentTimeMillis()
+        }
+    }
+    val effective = co.gorkem.namaz.wear.resolveEffectiveKerahat(kerahat, syncedAtMillis, nowMillis) ?: return
+    val containerColor = if (effective.isCurrentlyKerahat) {
         MaterialTheme.colorScheme.errorContainer
     } else {
         MaterialTheme.colorScheme.tertiaryContainer
     }
-    val contentColor = if (kerahat.isCurrentlyKerahat) {
+    val contentColor = if (effective.isCurrentlyKerahat) {
         MaterialTheme.colorScheme.onErrorContainer
     } else {
         MaterialTheme.colorScheme.onTertiaryContainer
     }
-    val label = if (kerahat.isCurrentlyKerahat) {
+    val label = if (effective.isCurrentlyKerahat) {
         stringResource(R.string.wear_kerahat_active)
     } else {
         stringResource(R.string.wear_kerahat_approaching)
@@ -281,7 +307,7 @@ private fun TransformingLazyColumnItemScope.WearKerahatBanner(
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "-${kerahat.remainingMinutes}dk",
+                text = "-${effective.remainingMinutes}dk",
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center

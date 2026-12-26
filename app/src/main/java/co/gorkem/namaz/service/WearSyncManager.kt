@@ -8,6 +8,7 @@ import com.google.android.gms.wearable.Wearable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import co.gorkem.namaz.domain.model.LocationInfo
@@ -23,18 +24,27 @@ class WearSyncManager @Inject constructor(
 ) {
     private val dataClient: DataClient by lazy { Wearable.getDataClient(context) }
 
+    @Volatile
+    private var lastSentSignature: String? = null
+
     suspend fun syncPrayerData(data: WearPrayerData) {
         return withContext(Dispatchers.IO) {
             try {
+                val signature = data.copy(timestamp = 0L).toString().hashCode().toString()
+                if (signature == lastSentSignature) return@withContext
                 val putDataRequest = PutDataMapRequest.create(SYNC_PATH).apply {
                     dataMap.putString(KEY_PRAYER_JSON, WearPrayerData.toJson(data))
                     dataMap.putLong(KEY_TIMESTAMP, System.currentTimeMillis())
                 }.setUrgent()
                     .asPutDataRequest()
 
-                Tasks.await(dataClient.putDataItem(putDataRequest))
+                val result = withTimeoutOrNull(10_000L) {
+                    Tasks.await(dataClient.putDataItem(putDataRequest))
+                }
+                if (result != null) {
+                    lastSentSignature = signature
+                }
             } catch (_: Exception) {
-                // No connected wear device — silently ignore
             }
         }
     }
@@ -45,34 +55,27 @@ class WearSyncManager @Inject constructor(
         themeId: Int,
         getNextPrayerUseCase: GetNextPrayerUseCase,
         getPrayerDashboardUseCase: GetPrayerDashboardUseCase,
-        dataSource: Int = 0
+        dataSource: Int = 0,
+        method: Int = 13,
+        school: Int = 0
     ) {
         val today = LocalDate.now()
         val todayData = prayerTimes.find { it.date == today.format(DateTimeUtils.DATE_FORMATTER) } ?: return
-        
-        val localizedContext = co.gorkem.namaz.LocaleManager.applyLocale(context)
-        
+
         val nextPrayerInfo = getNextPrayerUseCase(todayData)
         val tomorrow = prayerTimes.find { it.date == today.plusDays(1).format(DateTimeUtils.DATE_FORMATTER) }
         val dashboard = getPrayerDashboardUseCase.execute(todayData, tomorrow)
-        
         val kerahatInfo = dashboard?.kerahatInfo
-        val wearKerahat = kerahatInfo?.let { k ->
-            WearKerahatInfo(
-                isCurrentlyKerahat = k.isCurrentlyKerahat,
-                prayerName = localizedContext.getString(k.prayerName.nameRes),
-                remainingMinutes = if (k.isCurrentlyKerahat) k.remainingToEndMinutes else k.remainingToStartMinutes
-            )
-        }
 
         val wearData = createWearPrayerData(
             todayData = todayData,
             location = location,
             themeId = themeId,
             dataSource = dataSource,
-            stringResolver = { localizedContext.getString(it) },
             nextPrayerInfo = nextPrayerInfo,
-            kerahatInfo = kerahatInfo
+            kerahatInfo = kerahatInfo,
+            method = method,
+            school = school
         )
         syncPrayerData(wearData)
     }
@@ -87,14 +90,15 @@ class WearSyncManager @Inject constructor(
             location: LocationInfo,
             themeId: Int,
             dataSource: Int,
-            stringResolver: (Int) -> String,
             nextPrayerInfo: GetNextPrayerUseCase.NextPrayerInfo?,
-            kerahatInfo: co.gorkem.namaz.domain.usecase.KerahatInfo?
+            kerahatInfo: co.gorkem.namaz.domain.usecase.KerahatInfo?,
+            method: Int = 13,
+            school: Int = 0
         ): WearPrayerData {
             val wearKerahat = kerahatInfo?.let { k ->
                 WearKerahatInfo(
                     isCurrentlyKerahat = k.isCurrentlyKerahat,
-                    prayerName = stringResolver(k.prayerName.nameRes),
+                    prayerName = k.prayerName.name,
                     remainingMinutes = if (k.isCurrentlyKerahat) k.remainingToEndMinutes else k.remainingToStartMinutes
                 )
             }
@@ -103,13 +107,13 @@ class WearSyncManager @Inject constructor(
                 cityName = location.formattedName,
                 prayers = todayData.getAllPrayers().map { (name, time) ->
                     WearPrayerItem(
-                        name = stringResolver(name.nameRes),
+                        name = name.name,
                         time = time
                     )
                 },
                 nextPrayer = nextPrayerInfo?.let { nextPrayer ->
                     WearNextPrayer(
-                        name = stringResolver(nextPrayer.prayerName.nameRes),
+                        name = nextPrayer.prayerName.name,
                         time = nextPrayer.prayerTime,
                         remainingMinutes = nextPrayer.remainingMinutes,
                         targetTimeMillis = nextPrayer.targetPrayerTimeInMillis
@@ -120,7 +124,11 @@ class WearSyncManager @Inject constructor(
                 latitude = location.latitude,
                 longitude = location.longitude,
                 districtId = location.districtId,
-                dataSource = dataSource
+                dataSource = dataSource,
+                date = todayData.date,
+                timezone = todayData.timezone.ifEmpty { location.timezone },
+                method = method,
+                school = school
             )
         }
     }

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +64,7 @@ fun WearQiblaScreen(
             }
             is QiblaUiState.LocationRequired -> {
                 Text(
-                    text = "Konum bilgisi bekleniyor...",
+                    text = androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_waiting),
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
@@ -132,7 +132,7 @@ fun WearQiblaScreen(
                 )
 
                 WearQiblaDegreeDisplay(
-                    text = if (targetAligned) "KIBLE" else "${state.alignmentDelta.toInt()}°",
+                    text = if (targetAligned) androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_aligned) else "${state.alignmentDelta.toInt()}°",
                     isAligned = targetAligned,
                     modifier = Modifier
                         .align(Alignment.TopCenter)

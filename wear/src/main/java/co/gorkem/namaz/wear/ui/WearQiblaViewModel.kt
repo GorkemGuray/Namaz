@@ -53,7 +53,7 @@ class WearQiblaViewModel @Inject constructor(
             var lat = 0.0
             var lon = 0.0
             var cityName = ""
-            val phoneData = dataLayerService.prayerData.value
+            val phoneData = dataLayerService.getLatestPrayerData()
             if (phoneData != null) {
                 lat = phoneData.latitude
                 lon = phoneData.longitude

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.gorkem.namaz.R
+import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
+import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.domain.model.LocationInfo
 import co.gorkem.namaz.domain.usecase.QiblaUseCase
 import co.gorkem.namaz.service.LocationTracker
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -26,6 +29,7 @@ class QiblaViewModel @Inject constructor(
     private val qiblaUseCase: QiblaUseCase,
     private val sensorManager: QiblaSensorManager,
     private val locationTracker: LocationTracker,
+    private val preferencesRepository: UserPreferencesRepository,
     @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -33,6 +37,7 @@ class QiblaViewModel @Inject constructor(
     val uiState: StateFlow<QiblaUiState> = _uiState.asStateFlow()
 
     private var qiblaDirection: co.gorkem.namaz.domain.model.QiblaDirection? = null
+    private var sensorJob: kotlinx.coroutines.Job? = null
 
     init {
         loadQibla()
@@ -48,16 +53,25 @@ class QiblaViewModel @Inject constructor(
                 null
             }
 
-            if (location == null) {
+            val info = if (location != null) {
+                LocationInfo(
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    timezone = "UTC"
+                )
+            } else {
+                val prefs = preferencesRepository.preferences.first()
+                if (prefs.manualCityName.isNotEmpty() || prefs.lastAutoCityName.isNotEmpty()) {
+                    prefs.getLocationInfo()
+                } else {
+                    null
+                }
+            }
+
+            if (info == null) {
                 _uiState.value = QiblaUiState.LocationRequired
                 return@launch
             }
-
-            val info = LocationInfo(
-                latitude = location.latitude,
-                longitude = location.longitude,
-                timezone = "UTC"
-            )
 
             qiblaDirection = qiblaUseCase(info.latitude, info.longitude)
 
@@ -73,7 +87,8 @@ class QiblaViewModel @Inject constructor(
     }
 
     private fun startCompassMode(userLocation: LocationInfo) {
-        sensorManager.getOrientationEvents()
+        sensorJob?.cancel()
+        sensorJob = sensorManager.getOrientationEvents()
             .catch { e ->
                 _uiState.value = QiblaUiState.Error(
                     message = e.localizedMessage ?: context.getString(R.string.home_unknown_error)
@@ -119,6 +134,7 @@ class QiblaViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        sensorJob?.cancel()
         super.onCleared()
     }
 }

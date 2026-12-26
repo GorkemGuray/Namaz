@@ -31,18 +31,6 @@ class WearSyncMappingTest {
         timezone = "Europe/Istanbul"
     )
 
-    private val fakeStringResolver: (Int) -> String = { resId ->
-        when (resId) {
-            PrayerName.IMSAK.nameRes -> "İmsak"
-            PrayerName.GUNES.nameRes -> "Güneş"
-            PrayerName.OGLE.nameRes -> "Öğle"
-            PrayerName.IKINDI.nameRes -> "İkindi"
-            PrayerName.AKSAM.nameRes -> "Akşam"
-            PrayerName.YATSI.nameRes -> "Yatsı"
-            else -> "Res_$resId"
-        }
-    }
-
     @Test
     fun cityAndDistrict_mapsFormattedNameToWearDataCityName() {
         val location = LocationInfo(
@@ -60,7 +48,6 @@ class WearSyncMappingTest {
             location = location,
             themeId = 0,
             dataSource = 0,
-            stringResolver = fakeStringResolver,
             nextPrayerInfo = null,
             kerahatInfo = null
         )
@@ -92,7 +79,6 @@ class WearSyncMappingTest {
             location = location,
             themeId = 0,
             dataSource = 0,
-            stringResolver = fakeStringResolver,
             nextPrayerInfo = null,
             kerahatInfo = null
         )
@@ -118,7 +104,6 @@ class WearSyncMappingTest {
             location = location,
             themeId = 0,
             dataSource = 0,
-            stringResolver = fakeStringResolver,
             nextPrayerInfo = null,
             kerahatInfo = null
         )
@@ -144,7 +129,6 @@ class WearSyncMappingTest {
             location = location,
             themeId = 0,
             dataSource = 0,
-            stringResolver = fakeStringResolver,
             nextPrayerInfo = null,
             kerahatInfo = null
         )

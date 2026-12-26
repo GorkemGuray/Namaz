@@ -153,6 +153,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             prefs[MANUAL_DISTRICT_ID] = districtId
             prefs[MANUAL_LATITUDE] = latitude.toString()
             prefs[MANUAL_LONGITUDE] = longitude.toString()
+            prefs.remove(MANUAL_TIMEZONE)
         }
         addRecentCity(RecentCity(name, latitude, longitude, districtId))
     }

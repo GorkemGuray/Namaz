@@ -18,4 +18,11 @@
     <string name="wear_kerahat_remaining">min until</string>
     <string name="wear_prayer_progress">Prayer Progress</string>
     <string name="wear_next_prayer_detail">Next Prayer Details</string>
+    <string name="wear_unknown_location">Your Location</string>
+    <string name="wear_load_error">Could not load prayer times</string>
+    <string name="wear_qibla_finder">Qibla Finder</string>
+    <string name="wear_zikirmatik">Dhikr Counter</string>
+    <string name="wear_qibla_waiting">Waiting for location…</string>
+    <string name="wear_qibla_aligned">QIBLA</string>
+    <string name="wear_countdown_label">Prayer Countdown</string>
 </resources>

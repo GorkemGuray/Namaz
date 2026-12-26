@@ -37,16 +37,21 @@ class GeocoderHelper @Inject constructor(
                     districtName = address.subAdminArea ?: address.locality ?: ""
                 )
             } else {
-                LocationInfo.DEFAULT.copy(
-                    latitude = latitude,
-                    longitude = longitude
-                )
+                unknownLocationFallback(latitude, longitude)
             }
         } catch (e: Exception) {
-            LocationInfo.DEFAULT.copy(
-                latitude = latitude,
-                longitude = longitude
-            )
+            unknownLocationFallback(latitude, longitude)
         }
+    }
+
+    private fun unknownLocationFallback(latitude: Double, longitude: Double): LocationInfo {
+        return LocationInfo(
+            latitude = latitude,
+            longitude = longitude,
+            timezone = TimeZone.getDefault().id,
+            cityName = context.getString(co.gorkem.namaz.R.string.location_unknown_city),
+            districtName = "",
+            districtId = ""
+        )
     }
 }

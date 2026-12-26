@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.gorkem.namaz.wear.R
 import co.gorkem.namaz.wear.data.WearDataLayerService
 import co.gorkem.namaz.wear.data.WearKerahatInfo
 import co.gorkem.namaz.wear.data.WearNextPrayer
+import co.gorkem.namaz.wear.data.WearPrayerData
 import co.gorkem.namaz.wear.data.WearPrayerItem
 import co.gorkem.namaz.wear.data.WearPrayerRepository
 import com.google.android.gms.location.LocationServices
@@ -14,11 +16,18 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.coroutines.resume
 
@@ -96,16 +105,30 @@ class WearViewModel @Inject constructor(
     val nextPrayerInfo = _nextPrayerInfo.asStateFlow()
 
     private val _kerahatInfo = MutableStateFlow<WearKerahatInfo?>(null)
-    val kerahatInfo: StateFlow<WearKerahatInfo?> = _kerahatInfo.asStateFlow()
+    val kerahatInfo = _kerahatInfo.asStateFlow()
+
+    private val _syncedAtMillis = MutableStateFlow(0L)
+    val syncedAtMillis = _syncedAtMillis.asStateFlow()
 
     private val _isLoading = MutableStateFlow(true)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    val isLoading = _isLoading.asStateFlow()
 
     private val _isPhoneSource = MutableStateFlow(false)
-    val isPhoneSource: StateFlow<Boolean> = _isPhoneSource.asStateFlow()
+    val isPhoneSource = _isPhoneSource.asStateFlow()
+
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage = _errorMessage.asStateFlow()
 
     private val _themeId = MutableStateFlow(0)
-    val themeId: StateFlow<Int> = _themeId.asStateFlow()
+    val themeId = _themeId.asStateFlow()
+
+    private var standaloneJob: Job? = null
+
+    private fun isFreshData(data: WearPrayerData): Boolean {
+        val today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+        if (data.date.isNotEmpty() && data.date == today) return true
+        return System.currentTimeMillis() - data.timestamp < co.gorkem.namaz.wear.tile.STALE_CACHE_MILLIS
+    }
 
     init {
         dataLayerService.startListening()
@@ -118,15 +141,25 @@ class WearViewModel @Inject constructor(
                     val isNextValid = next != null && (next.targetTimeMillis == 0L || next.targetTimeMillis > System.currentTimeMillis())
                     _nextPrayerInfo.value = if (isNextValid) next else co.gorkem.namaz.wear.calculateNextPrayer(data.prayers)
                     _kerahatInfo.value = data.kerahat
+                    _syncedAtMillis.value = data.timestamp
                     _themeId.value = data.themeId
-                    _isPhoneSource.value = true
                     _isLoading.value = false
+                    if (data.isStandalone) {
+                        _isPhoneSource.value = false
+                        _errorMessage.value = null
+                    } else if (isFreshData(data)) {
+                        _isPhoneSource.value = true
+                        _errorMessage.value = null
+                    } else {
+                        _isPhoneSource.value = false
+                        loadFromStandalone()
+                    }
                 }
             }
         }
         viewModelScope.launch {
             kotlinx.coroutines.delay(2000L)
-            loadFromStandalone()
+            if (!_isPhoneSource.value) loadFromStandalone()
         }
     }
 
@@ -136,11 +169,19 @@ class WearViewModel @Inject constructor(
         }
     }
 
+    fun onLocationPermissionResult(granted: Boolean) {
+        if (granted) {
+            loadFromStandalone()
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun loadFromStandalone() {
-        viewModelScope.launch {
+        if (standaloneJob?.isActive == true) return
+        standaloneJob = viewModelScope.launch {
             if (_isPhoneSource.value) return@launch
-            _isLoading.value = true
+            _isLoading.value = _prayerItems.value.isEmpty()
+            _errorMessage.value = null
 
             var gpsLatitude: Double? = null
             var gpsLongitude: Double? = null
@@ -148,15 +189,15 @@ class WearViewModel @Inject constructor(
             try {
                 val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
                 val cancellationTokenSource = CancellationTokenSource()
-                val location: android.location.Location? = kotlinx.coroutines.withTimeoutOrNull(5000L) {
+                val location: android.location.Location? = withTimeoutOrNull(5000L) {
                     suspendCancellableCoroutine { continuation ->
                         fusedLocationClient.getCurrentLocation(
                             Priority.PRIORITY_BALANCED_POWER_ACCURACY,
                             cancellationTokenSource.token
                         ).addOnSuccessListener { loc ->
-                            continuation.resume(loc)
+                            if (continuation.isActive) continuation.resume(loc)
                         }.addOnFailureListener {
-                            continuation.resume(null)
+                            if (continuation.isActive) continuation.resume(null)
                         }
                     }
                 }
@@ -174,10 +215,13 @@ class WearViewModel @Inject constructor(
             if (gpsLatitude != null && gpsLongitude != null) {
                 try {
                     if (android.location.Geocoder.isPresent()) {
-                        val geocoder = android.location.Geocoder(context, java.util.Locale.getDefault())
-                        val addresses = geocoder.getFromLocation(gpsLatitude, gpsLongitude, 1)
-                        val address = addresses?.firstOrNull()
-                        val districtName = address?.subAdminArea ?: address?.locality
+                        val districtName = withContext(Dispatchers.IO) {
+                            val geocoder = android.location.Geocoder(context, java.util.Locale.getDefault())
+                            @Suppress("DEPRECATION")
+                            val addresses = geocoder.getFromLocation(gpsLatitude, gpsLongitude, 1)
+                            val address = addresses?.firstOrNull()
+                            address?.subAdminArea ?: address?.locality
+                        }
                         if (!districtName.isNullOrBlank()) {
                             gpsDistrictId = prayerRepository.findDistrictId(districtName)
                         }
@@ -187,7 +231,7 @@ class WearViewModel @Inject constructor(
             }
 
             val cached = dataLayerService.getLatestPrayerData() ?: dataLayerService.prayerData.value
-            val resolved = resolveStandaloneLocation(
+            val resolvedBase = resolveStandaloneLocation(
                 gpsLatitude = gpsLatitude,
                 gpsLongitude = gpsLongitude,
                 cachedLatitude = cached?.latitude,
@@ -196,24 +240,56 @@ class WearViewModel @Inject constructor(
                 cachedDistrictId = cached?.districtId,
                 gpsDistrictId = gpsDistrictId
             )
+            val resolved = if (resolvedBase.cityName == "Konumunuz") {
+                resolvedBase.copy(cityName = context.getString(R.string.wear_unknown_location))
+            } else {
+                resolvedBase
+            }
 
             if (_isPhoneSource.value) return@launch
 
             val dataSource = cached?.dataSource ?: 0
+            val method = cached?.method ?: 13
+            val school = cached?.school ?: 0
 
             prayerRepository.loadStandalone(
                 latitude = resolved.latitude,
                 longitude = resolved.longitude,
                 districtId = resolved.districtId,
-                dataSource = dataSource
+                dataSource = dataSource,
+                method = method,
+                school = school
             ).collect { result ->
+                if (_isPhoneSource.value) return@collect
                 result.onSuccess { prayers ->
                     _prayerItems.value = prayers
                     _cityName.value = resolved.cityName
                     _isLoading.value = false
                     _nextPrayerInfo.value = co.gorkem.namaz.wear.calculateNextPrayer(prayers)
+                    _kerahatInfo.value = null
+                    val nowMillis = System.currentTimeMillis()
+                    _syncedAtMillis.value = nowMillis
+                    dataLayerService.saveStandalonePrayerData(
+                        WearPrayerData(
+                            cityName = resolved.cityName,
+                            prayers = prayers,
+                            nextPrayer = null,
+                            kerahat = null,
+                            themeId = cached?.themeId ?: 0,
+                            latitude = resolved.latitude,
+                            longitude = resolved.longitude,
+                            timestamp = nowMillis,
+                            districtId = resolved.districtId,
+                            dataSource = dataSource,
+                            date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+                            timezone = ZoneId.systemDefault().id,
+                            method = method,
+                            school = school
+                        )
+                    )
                 }.onFailure {
                     _isLoading.value = false
+                    _errorMessage.value = context.getString(R.string.wear_load_error)
                 }
             }
         }

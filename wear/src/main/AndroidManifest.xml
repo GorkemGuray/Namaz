@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.hardware.type.watch" />
 
@@ -42,7 +43,7 @@
             android:name=".tile.PrayerTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_foreground"
-            android:label="Namaz Vakitleri"
+            android:label="@string/wear_prayer_times"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
@@ -55,7 +56,7 @@
         <service
             android:name=".complication.PrayerComplicationService"
             android:exported="true"
-            android:label="Namaz Vakti"
+            android:label="@string/wear_prayer_time"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -71,7 +72,7 @@
         <service
             android:name=".complication.PrayerCountdownComplicationService"
             android:exported="true"
-            android:label="Geri Sayım (Namaz)"
+            android:label="@string/wear_countdown_label"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -118,7 +119,12 @@
 
         <receiver
             android:name=".complication.ComplicationUpdateReceiver"
-            android:exported="false" />
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 </manifest>

@@ -15,6 +15,7 @@ import co.gorkem.namaz.wear.calculateNextPrayer
 import co.gorkem.namaz.wear.data.WearPrayerData
 import co.gorkem.namaz.wear.di.WearDataEntryPoint
 import co.gorkem.namaz.wear.prayerNameFromEnum
+import co.gorkem.namaz.wear.resolveEffectiveKerahat
 import dagger.hilt.EntryPoints
 import java.time.LocalDate
 import java.time.LocalTime
@@ -52,7 +53,8 @@ fun resolvePrayerNextDetailDisplay(
     today: LocalDate = LocalDate.now(),
     isEnglish: Boolean = false,
     getString: (Int) -> String,
-    prayerNameResolver: (String) -> String
+    prayerNameResolver: (String) -> String,
+    nowMillis: Long = System.currentTimeMillis()
 ): PrayerNextDetailDisplayData {
     if (data == null || data.prayers.isEmpty()) {
         return PrayerNextDetailDisplayData(
@@ -69,7 +71,7 @@ fun resolvePrayerNextDetailDisplay(
         )
     }
 
-    val nextPrayer = data.nextPrayer ?: calculateNextPrayer(data.prayers, now, today)
+    val nextPrayer = calculateNextPrayer(data.prayers, now, today) ?: data.nextPrayer
     if (nextPrayer == null) {
         return PrayerNextDetailDisplayData(
             prayerName = "",
@@ -90,7 +92,7 @@ fun resolvePrayerNextDetailDisplay(
     val timeFormatted = nextPrayer.time
     val longText = "$timeFormatted \u2022 $remainingFormatted"
 
-    val kerahat = data.kerahat
+    val kerahat = resolveEffectiveKerahat(data.kerahat, data.timestamp, nowMillis)
     val isKerahat = kerahat != null && kerahat.isCurrentlyKerahat
     val kerahatBadge = if (isKerahat) {
         "\u26A0\uFE0F " + getString(R.string.wear_kerahat_active) + " (-${kerahat.remainingMinutes}dk)"
@@ -202,7 +204,7 @@ class PrayerNextDetailComplicationService : SuspendingComplicationDataSourceServ
         )
 
         if (resolved.source == co.gorkem.namaz.wear.tile.DisplaySource.EMPTY) {
-            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L)
+            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, System.currentTimeMillis() + 5 * 60 * 1000L, 1004)
             return buildLoadingData(request.complicationType)
         }
 
@@ -256,7 +258,8 @@ class PrayerNextDetailComplicationService : SuspendingComplicationDataSourceServ
             today = LocalDate.now(),
             isEnglish = isEn,
             getString = { getString(it) },
-            prayerNameResolver = { prayerNameFromEnum(this, it) }
+            prayerNameResolver = { prayerNameFromEnum(this, it) },
+            nowMillis = System.currentTimeMillis()
         )
 
         val nextPrayer = resolved.data?.let { data ->
@@ -265,7 +268,7 @@ class PrayerNextDetailComplicationService : SuspendingComplicationDataSourceServ
         }
 
         if (nextPrayer != null) {
-            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis)
+            co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis, 1004)
         }
 
         val isStandalone = resolved.source == co.gorkem.namaz.wear.tile.DisplaySource.CACHE

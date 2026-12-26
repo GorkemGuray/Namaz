@@ -147,10 +147,24 @@ class WearDataLayerService @Inject constructor(
             } catch (_: Exception) {
             }
         }
+        try {
+            androidx.wear.tiles.TileService.getUpdater(context)
+                .requestUpdate(co.gorkem.namaz.wear.tile.PrayerTileService::class.java)
+        } catch (_: Exception) {
+        }
     }
 
     private fun isFresh(data: WearPrayerData, nowMillis: Long): Boolean {
+        val today = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+        if (data.date.isNotEmpty() && data.date == today) return true
         return nowMillis - data.timestamp < co.gorkem.namaz.wear.tile.STALE_CACHE_MILLIS
+    }
+
+    fun saveStandalonePrayerData(data: WearPrayerData) {
+        val standalone = data.copy(isStandalone = true)
+        _prayerData.value = standalone
+        savePrayerDataToDisk(WearPrayerData.toJson(standalone))
+        requestComplicationUpdate()
     }
 
     suspend fun getLatestPrayerData(): WearPrayerData? {

@@ -133,22 +133,20 @@ fun NotificationSettingsGroup(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, preferences.notificationsEnabled) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val systemGranted = NotificationPermissionHelper.checkNotificationPermission(context)
                 if (systemGranted) {
-                    if (!preferences.notificationsEnabled) {
+                    if (!preferences.notificationsEnabled && (showSettingsDialog || showRationaleDialog)) {
                         viewModel.setNotificationsEnabled(true)
                     }
                     showRationaleDialog = false
                     showSettingsDialog = false
-                } else {
-                    if (showSettingsDialog || showRationaleDialog) {
-                        showRationaleDialog = false
-                        showSettingsDialog = false
-                        viewModel.setNotificationsEnabled(false)
-                    }
+                } else if (preferences.notificationsEnabled) {
+                    viewModel.setNotificationsEnabled(false)
+                    showRationaleDialog = false
+                    showSettingsDialog = false
                 }
             }
         }

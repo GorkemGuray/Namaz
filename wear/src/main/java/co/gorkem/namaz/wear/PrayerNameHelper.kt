@@ -54,51 +54,61 @@ fun getPreviousPrayer(name: String): String {
 fun calculateNextPrayer(
     prayers: List<WearPrayerItem>,
     now: LocalTime = LocalTime.now(),
-    today: LocalDate = LocalDate.now()
+    today: LocalDate = LocalDate.now(),
+    zone: ZoneId = ZoneId.systemDefault()
 ): WearNextPrayer? {
     if (prayers.isEmpty()) return null
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-    
-    var nextItem: WearPrayerItem? = null
-    for (prayer in prayers) {
-        val prayerTime = LocalTime.parse(prayer.time, timeFormatter)
-        if (prayerTime.isAfter(now)) {
-            nextItem = prayer
-            break
+
+    val parsed = prayers.mapNotNull { prayer ->
+        val time = try {
+            LocalTime.parse(prayer.time, timeFormatter)
+        } catch (_: Exception) {
+            null
         }
+        if (time == null) null else prayer to time
     }
-    
-    // If all prayers are passed, next is Fajr tomorrow
-    if (nextItem == null) {
-        nextItem = prayers.first()
+    if (parsed.isEmpty()) return null
+    val sorted = parsed.sortedBy { it.second }
+
+    var next = sorted.firstOrNull { (_, time) -> time.isAfter(now) }
+    var targetDate = today
+    if (next == null) {
+        next = sorted.first()
+        targetDate = today.plusDays(1)
     }
-    
-    val nextTime = LocalTime.parse(nextItem.time, timeFormatter)
-    val targetDateTime = if (nextItem == prayers.first() && now.isAfter(LocalTime.of(12, 0))) {
-        LocalDateTime.of(today.plusDays(1), nextTime)
-    } else if (nextTime.isAfter(now)) {
-        LocalDateTime.of(today, nextTime)
-    } else {
-        LocalDateTime.of(today.plusDays(1), nextTime)
-    }
-    
+
+    val (nextItem, nextTime) = next
+    val targetDateTime = LocalDateTime.of(targetDate, nextTime)
     val remainingSecs = java.time.Duration.between(LocalDateTime.of(today, now), targetDateTime).seconds.coerceAtLeast(0)
     val remainingMinutes = remainingSecs / 60
-    
+
     return WearNextPrayer(
         name = nextItem.name,
         time = nextItem.time,
         remainingMinutes = remainingMinutes,
-        targetTimeMillis = targetDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        targetTimeMillis = targetDateTime.atZone(zone).toInstant().toEpochMilli()
     )
 }
 
-fun scheduleComplicationUpdateAlarm(context: Context, triggerTimeMillis: Long) {
+fun resolveEffectiveKerahat(
+    kerahat: co.gorkem.namaz.wear.data.WearKerahatInfo?,
+    syncedAtMillis: Long,
+    nowMillis: Long = System.currentTimeMillis()
+): co.gorkem.namaz.wear.data.WearKerahatInfo? {
+    if (kerahat == null) return null
+    val elapsedMinutes = ((nowMillis - syncedAtMillis) / 60_000L).coerceAtLeast(0L)
+    val remaining = kerahat.remainingMinutes - elapsedMinutes
+    if (remaining <= 0L) return null
+    return kerahat.copy(remainingMinutes = remaining)
+}
+
+fun scheduleComplicationUpdateAlarm(context: Context, triggerTimeMillis: Long, requestCode: Int = 999) {
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
     val intent = Intent(context, ComplicationUpdateReceiver::class.java)
     val pendingIntent = PendingIntent.getBroadcast(
         context,
-        999,
+        requestCode,
         intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )

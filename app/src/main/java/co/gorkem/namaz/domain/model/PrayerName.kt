@@ -14,13 +14,13 @@ enum class PrayerName(@StringRes val nameRes: Int) {
 
     companion object {
         fun fromName(name: String): PrayerName {
-            return when (name.lowercase(Locale.forLanguageTag("tr"))) {
-                "imsak" -> IMSAK
-                "sunrise" -> GUNES
-                "dhuhr" -> OGLE
-                "asr" -> IKINDI
-                "maghrib" -> AKSAM
-                "isha" -> YATSI
+            return when (name.trim().lowercase(Locale.forLanguageTag("tr"))) {
+                "imsak", "fajr" -> IMSAK
+                "gunes", "güneş", "sunrise" -> GUNES
+                "ogle", "öğle", "dhuhr" -> OGLE
+                "ikindi", "asr" -> IKINDI
+                "aksam", "akşam", "maghrib" -> AKSAM
+                "yatsi", "yatsı", "isha" -> YATSI
                 else -> throw IllegalArgumentException("Unknown prayer name: $name")
             }
         }

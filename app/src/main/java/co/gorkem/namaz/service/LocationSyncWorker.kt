@@ -185,7 +185,9 @@ class LocationSyncWorker @AssistedInject constructor(
                     themeId = prefs.appTheme,
                     getNextPrayerUseCase = getNextPrayerUseCase,
                     getPrayerDashboardUseCase = getPrayerDashboardUseCase,
-                    dataSource = prefs.dataSource
+                    dataSource = activeDataSource,
+                    method = prefs.calculationMethod,
+                    school = prefs.school
                 )
             } else {
                 notificationScheduler.rescheduleFromCache()
@@ -234,7 +236,9 @@ class LocationSyncWorker @AssistedInject constructor(
                 themeId = prefs.appTheme,
                 getNextPrayerUseCase = getNextPrayerUseCase,
                 getPrayerDashboardUseCase = getPrayerDashboardUseCase,
-                dataSource = prefs.dataSource
+                dataSource = activeDataSource,
+                method = prefs.calculationMethod,
+                school = prefs.school
             )
         } catch (_: Exception) {
         }

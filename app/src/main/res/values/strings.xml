@@ -205,6 +205,7 @@
 
     <!-- Default Location -->
     <string name="default_city">İstanbul</string>
+    <string name="location_unknown_city">Konumunuz</string>
     <string name="default_district">Fatih</string>
     <string name="default_timezone">Europe/Istanbul</string>
 
