@@ -129,6 +129,7 @@ class LocationSyncWorker @AssistedInject constructor(
             if (!locationChanged) {
                 val recordCount = prayerTimeDao.getMonthRecordCount(
                     currentLocationInfo.cityName,
+                    currentLocationInfo.districtId,
                     today.monthValue,
                     today.year,
                     prefs.calculationMethod,
@@ -138,6 +139,7 @@ class LocationSyncWorker @AssistedInject constructor(
                 val tomorrowMonthCount = if (tomorrow.monthValue != today.monthValue || tomorrow.year != today.year) {
                     prayerTimeDao.getMonthRecordCount(
                         currentLocationInfo.cityName,
+                        currentLocationInfo.districtId,
                         tomorrow.monthValue,
                         tomorrow.year,
                         prefs.calculationMethod,
@@ -208,6 +210,7 @@ class LocationSyncWorker @AssistedInject constructor(
             val times = mutableListOf<co.gorkem.namaz.domain.model.PrayerTime>()
             times += prayerTimeDao.getPrayerTimesForMonth(
                 location.cityName,
+                location.districtId,
                 today.monthValue,
                 today.year,
                 prefs.calculationMethod,
@@ -217,6 +220,7 @@ class LocationSyncWorker @AssistedInject constructor(
             if (tomorrow.monthValue != today.monthValue || tomorrow.year != today.year) {
                 times += prayerTimeDao.getPrayerTimesForMonth(
                     location.cityName,
+                    location.districtId,
                     tomorrow.monthValue,
                     tomorrow.year,
                     prefs.calculationMethod,

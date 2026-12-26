@@ -8,11 +8,11 @@ import androidx.room.Query
 @Dao
 interface PrayerTimeDao {
 
-    @Query("SELECT * FROM prayer_times WHERE cityName = :cityName AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource ORDER BY date ASC")
-    suspend fun getPrayerTimesForMonth(cityName: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int): List<PrayerTimeEntity>
+    @Query("SELECT * FROM prayer_times WHERE cityName = :cityName AND cacheDistrictId = :districtId AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource ORDER BY date ASC")
+    suspend fun getPrayerTimesForMonth(cityName: String, districtId: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int): List<PrayerTimeEntity>
 
-    @Query("SELECT COUNT(*) FROM prayer_times WHERE cityName = :cityName AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource")
-    suspend fun getMonthRecordCount(cityName: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int): Int
+    @Query("SELECT COUNT(*) FROM prayer_times WHERE cityName = :cityName AND cacheDistrictId = :districtId AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource")
+    suspend fun getMonthRecordCount(cityName: String, districtId: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int): Int
 
 
     @Query("SELECT * FROM prayer_times WHERE cityName = :cityName AND date = :date LIMIT 1")
@@ -24,6 +24,6 @@ interface PrayerTimeDao {
     @Query("DELETE FROM prayer_times WHERE cachedAt < :olderThanTimestamp")
     suspend fun deleteOlderThan(olderThanTimestamp: Long)
 
-    @Query("DELETE FROM prayer_times WHERE cityName = :cityName AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource")
-    suspend fun deleteMonthForCity(cityName: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int)
+    @Query("DELETE FROM prayer_times WHERE cityName = :cityName AND cacheDistrictId = :districtId AND cacheMonth = :month AND cacheYear = :year AND cacheMethod = :method AND cacheSchool = :school AND cacheDataSource = :dataSource")
+    suspend fun deleteMonthForCity(cityName: String, districtId: String, month: Int, year: Int, method: Int, school: Int, dataSource: Int)
 }

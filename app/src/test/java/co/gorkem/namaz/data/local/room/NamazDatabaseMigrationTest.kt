@@ -89,13 +89,18 @@ class NamazDatabaseMigrationTest {
     @Test
     fun currentRegistry_coversEveryVersionFromZikirIntroduction() {
         val registry = NamazDatabaseMigrations.registry
-        val firstUserDataVersion = NamazDatabaseMigrations.currentVersion
+        val firstUserDataVersion = 5
         for (version in firstUserDataVersion until NamazDatabaseMigrations.currentVersion) {
             assertTrue(
                 "v$version -> v${NamazDatabaseMigrations.currentVersion} için migration yok",
                 canMigrate(version, NamazDatabaseMigrations.currentVersion, registry)
             )
         }
+    }
+
+    @Test
+    fun registry_includesDistrictCacheMigration() {
+        assertTrue(canMigrate(6, 7, NamazDatabaseMigrations.registry))
     }
 
     @Test

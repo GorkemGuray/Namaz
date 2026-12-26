@@ -16,7 +16,8 @@ abstract class NamazDatabase : RoomDatabase() {
     abstract fun qadaPrayerDao(): QadaPrayerDao
 
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
+        const val LOCAL_CALCULATION_DATA_SOURCE = 2
     }
 }
 
@@ -37,7 +38,25 @@ data class MigrationSpec(
 object NamazDatabaseMigrations {
     const val currentVersion = NamazDatabase.VERSION
 
-    val registry: List<MigrationSpec> = emptyList()
+    val registry: List<MigrationSpec> = listOf(
+        MigrationSpec(
+            from = 5,
+            to = 6,
+            statements = listOf(
+                "CREATE TABLE IF NOT EXISTS `qada_prayers` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `prayerName` TEXT NOT NULL, `dateMillis` INTEGER NOT NULL, `isDone` INTEGER NOT NULL)"
+            )
+        ),
+        MigrationSpec(
+            from = 6,
+            to = 7,
+            statements = listOf(
+                "CREATE TABLE IF NOT EXISTS `prayer_times_new` (`date` TEXT NOT NULL, `cityName` TEXT NOT NULL, `gregorianDate` TEXT NOT NULL, `hijriDay` TEXT NOT NULL, `hijriMonthNumber` INTEGER NOT NULL, `hijriYear` TEXT NOT NULL, `imsak` TEXT NOT NULL, `gunes` TEXT NOT NULL, `ogle` TEXT NOT NULL, `ikindi` TEXT NOT NULL, `aksam` TEXT NOT NULL, `yatsi` TEXT NOT NULL, `timezone` TEXT NOT NULL, `cacheMonth` INTEGER NOT NULL, `cacheYear` INTEGER NOT NULL, `cacheMethod` INTEGER NOT NULL, `cacheSchool` INTEGER NOT NULL, `cacheDataSource` INTEGER NOT NULL, `cachedAt` INTEGER NOT NULL, `cacheDistrictId` TEXT NOT NULL, PRIMARY KEY(`date`, `cityName`, `cacheMethod`, `cacheSchool`, `cacheDataSource`, `cacheDistrictId`))",
+                "INSERT OR REPLACE INTO `prayer_times_new` (`date`, `cityName`, `gregorianDate`, `hijriDay`, `hijriMonthNumber`, `hijriYear`, `imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`, `timezone`, `cacheMonth`, `cacheYear`, `cacheMethod`, `cacheSchool`, `cacheDataSource`, `cachedAt`, `cacheDistrictId`) SELECT `date`, `cityName`, `gregorianDate`, `hijriDay`, `hijriMonthNumber`, `hijriYear`, `imsak`, `gunes`, `ogle`, `ikindi`, `aksam`, `yatsi`, `timezone`, `cacheMonth`, `cacheYear`, `cacheMethod`, `cacheSchool`, `cacheDataSource`, `cachedAt`, '' FROM `prayer_times`",
+                "DROP TABLE `prayer_times`",
+                "ALTER TABLE `prayer_times_new` RENAME TO `prayer_times`"
+            )
+        )
+    )
 
     val migrations: Array<Migration>
         get() = registry.map { it.toMigration() }.toTypedArray()

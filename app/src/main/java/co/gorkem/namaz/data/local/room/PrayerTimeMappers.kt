@@ -23,7 +23,8 @@ fun PrayerTime.toEntity(
     year: Int,
     method: Int,
     school: Int,
-    dataSource: Int
+    dataSource: Int,
+    districtId: String = ""
 ): PrayerTimeEntity = PrayerTimeEntity(
     date = date,
     cityName = cityName,
@@ -42,5 +43,6 @@ fun PrayerTime.toEntity(
     cacheYear = year,
     cacheMethod = method,
     cacheSchool = school,
-    cacheDataSource = dataSource
+    cacheDataSource = dataSource,
+    cacheDistrictId = districtId
 )

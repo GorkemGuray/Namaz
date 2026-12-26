@@ -55,9 +55,13 @@ class PrayerTimeCalculator @Inject constructor() {
         val aksamLocal = adjustMinutes(sunsetLocal, method.maghribOffsetMinutes)
 
         val ishaAngleRad = Math.toRadians(method.ishaAngle)
-        val ishaHa = hourAngle(latRad, dec, ishaAngleRad)
-        val ishaUtc = if (ishaHa != null) noonUtc + ishaHa else noonUtc + 12.0
-        val ishaLocal = calculatedTimeToLocalTime(ishaUtc, timezone, date)
+        val ishaHa = if (method.ishaIntervalMinutes != null) null else hourAngle(latRad, dec, ishaAngleRad)
+        val ishaLocal = if (method.ishaIntervalMinutes != null) {
+            adjustMinutes(aksamLocal, method.ishaIntervalMinutes)
+        } else {
+            val ishaUtc = if (ishaHa != null) noonUtc + ishaHa else noonUtc + 12.0
+            calculatedTimeToLocalTime(ishaUtc, timezone, date)
+        }
         val yatsiLocal = ishaLocal
 
         return CalculatedPrayerTimes(

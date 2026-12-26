@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.data.local.datastore.activeDataSource
+import co.gorkem.namaz.data.local.room.NamazDatabase
 import co.gorkem.namaz.data.local.room.PrayerTimeDao
 import co.gorkem.namaz.data.local.room.PrayerTimeEntity
 import co.gorkem.namaz.data.local.room.toDomainModel
@@ -22,6 +23,7 @@ import co.gorkem.namaz.domain.repository.PrayerTimeRepository
 import co.gorkem.namaz.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import java.time.LocalDate
@@ -63,7 +65,9 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         school: Int
     ): Flow<NetworkResult<List<PrayerTime>>> = flow {
         val activeDataSource = getActiveDataSource()
-        val cached = prayerTimeDao.getPrayerTimesForMonth(location.cityName, month, year, method, school, activeDataSource)
+        val cached = prayerTimeDao.getPrayerTimesForMonth(
+            location.cityName, location.districtId, month, year, method, school, activeDataSource
+        )
 
         if (cached.isNotEmpty()) {
             emit(NetworkResult.Success(cached.map { it.toDomainModel() }))
@@ -71,15 +75,11 @@ class PrayerTimeRepositoryImpl @Inject constructor(
             emit(NetworkResult.Loading)
         }
 
-        if (activeDataSource == 2 || !isNetworkAvailable()) {
-            val localTimes = calculateLocally(location, month, year, method, school)
-            if (localTimes.isNotEmpty()) {
-                prayerTimeDao.insertAll(localTimes.map {
-                    it.toEntity(location.cityName, month, year, method, school, activeDataSource)
-                })
-                emit(NetworkResult.Success(localTimes))
-            } else {
-                emit(NetworkResult.Error(context.getString(R.string.error_local_calculation_failed)))
+        if (activeDataSource == NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE) {
+            emitLocalPrayerTimes(location, month, year, method, school)
+        } else if (!isNetworkAvailable()) {
+            if (cached.isEmpty()) {
+                emitLocalPrayerTimes(location, month, year, method, school)
             }
         } else {
             try {
@@ -91,7 +91,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
 
                 if (prayerTimes.isNotEmpty()) {
                     prayerTimeDao.insertAll(prayerTimes.map {
-                        it.toEntity(location.cityName, month, year, method, school, activeDataSource)
+                        it.toEntity(location.cityName, month, year, method, school, activeDataSource, location.districtId)
                     })
                     emit(NetworkResult.Success(prayerTimes))
                 } else if (cached.isEmpty()) {
@@ -99,13 +99,39 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                 }
             } catch (e: java.net.UnknownHostException) {
                 if (cached.isEmpty()) {
-                    emit(NetworkResult.Error(context.getString(R.string.error_no_internet_offline)))
+                    emitLocalPrayerTimes(location, month, year, method, school)
                 }
             } catch (e: Exception) {
                 if (cached.isEmpty()) {
-                    emit(NetworkResult.Error(e.message ?: context.getString(R.string.error_unknown)))
+                    emitLocalPrayerTimes(location, month, year, method, school)
                 }
             }
+        }
+    }
+
+    private suspend fun kotlinx.coroutines.flow.FlowCollector<NetworkResult<List<PrayerTime>>>.emitLocalPrayerTimes(
+        location: LocationInfo,
+        month: Int,
+        year: Int,
+        method: Int,
+        school: Int
+    ) {
+        val localTimes = calculateLocally(location, month, year, method, school)
+        if (localTimes.isNotEmpty()) {
+            prayerTimeDao.insertAll(localTimes.map {
+                it.toEntity(
+                    location.cityName,
+                    month,
+                    year,
+                    method,
+                    school,
+                    NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE,
+                    location.districtId
+                )
+            })
+            emit(NetworkResult.Success(localTimes))
+        } else {
+            emit(NetworkResult.Error(context.getString(R.string.error_local_calculation_failed)))
         }
     }
 
@@ -127,22 +153,27 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         val lon = if (location.latitude == 0.0 && location.longitude == 0.0) 28.9784 else location.longitude
 
         val customMethod = if (school == 1) {
-            CalculationMethod.DIYANET.copy(asrShadowFactor = 2.0)
+            CalculationMethod.fromMethodCode(method).copy(asrShadowFactor = 2.0)
         } else {
-            CalculationMethod.DIYANET
+            CalculationMethod.fromMethodCode(method)
         }
 
         val daysInMonth = LocalDate.of(year, month, 1).lengthOfMonth()
         return (1..daysInMonth).map { day ->
             val date = LocalDate.of(year, month, day)
             val times = calculator.calculate(date, lat, lon, timezone, customMethod)
+            val hijriDate = try {
+                java.time.chrono.HijrahChronology.INSTANCE.date(date)
+            } catch (_: Exception) {
+                null
+            }
 
             PrayerTime(
                 date = date.format(dateFormatter),
-                gregorianDate = "",
-                hijriDay = "",
-                hijriMonthNumber = 0,
-                hijriYear = "",
+                gregorianDate = date.toString(),
+                hijriDay = hijriDate?.get(java.time.temporal.ChronoField.DAY_OF_MONTH)?.toString() ?: "",
+                hijriMonthNumber = hijriDate?.get(java.time.temporal.ChronoField.MONTH_OF_YEAR) ?: 0,
+                hijriYear = hijriDate?.get(java.time.temporal.ChronoField.YEAR)?.toString() ?: "",
                 imsak = minutesToTimeString(times.imsak),
                 gunes = minutesToTimeString(times.gunes),
                 ogle = minutesToTimeString(times.ogle),
@@ -259,7 +290,6 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                         .lowercase(java.util.Locale.forLanguageTag("tr"))
                     if (normalizedName == normalizedQuery) return district.id
                 }
-                return response.districts.firstOrNull()?.id
             } catch (_: Exception) {
                 continue
             }
@@ -296,18 +326,30 @@ class PrayerTimeRepositoryImpl @Inject constructor(
     suspend fun refreshPrayerTimes(location: LocationInfo, month: Int, year: Int, method: Int, school: Int): Result<List<PrayerTime>> {
         val activeDataSource = getActiveDataSource()
         val daysInMonth = LocalDate.of(year, month, 1).lengthOfMonth()
-        val recordCount = prayerTimeDao.getMonthRecordCount(location.cityName, month, year, method, school, activeDataSource)
+        val recordCount = prayerTimeDao.getMonthRecordCount(
+            location.cityName, location.districtId, month, year, method, school, activeDataSource
+        )
 
         if (recordCount >= daysInMonth) {
-            val cached = prayerTimeDao.getPrayerTimesForMonth(location.cityName, month, year, method, school, activeDataSource)
+            val cached = prayerTimeDao.getPrayerTimesForMonth(
+                location.cityName, location.districtId, month, year, method, school, activeDataSource
+            )
             return Result.success(cached.map { it.toDomainModel() })
         }
 
-        if (activeDataSource == 2 || !isNetworkAvailable()) {
+        if (activeDataSource == NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE || !isNetworkAvailable()) {
             val localTimes = calculateLocally(location, month, year, method, school)
             return if (localTimes.isNotEmpty()) {
                 prayerTimeDao.insertAll(localTimes.map {
-                    it.toEntity(location.cityName, month, year, method, school, activeDataSource)
+                    it.toEntity(
+                        location.cityName,
+                        month,
+                        year,
+                        method,
+                        school,
+                        NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE,
+                        location.districtId
+                    )
                 })
                 Result.success(localTimes)
             } else {
@@ -324,11 +366,13 @@ class PrayerTimeRepositoryImpl @Inject constructor(
 
             if (prayerTimes.isNotEmpty()) {
                 prayerTimeDao.insertAll(prayerTimes.map {
-                    it.toEntity(location.cityName, month, year, method, school, activeDataSource)
+                    it.toEntity(location.cityName, month, year, method, school, activeDataSource, location.districtId)
                 })
                 Result.success(prayerTimes)
             } else {
-                val cached = prayerTimeDao.getPrayerTimesForMonth(location.cityName, month, year, method, school, activeDataSource)
+                val cached = prayerTimeDao.getPrayerTimesForMonth(
+                    location.cityName, location.districtId, month, year, method, school, activeDataSource
+                )
                 if (cached.isNotEmpty()) {
                     Result.success(cached.map { it.toDomainModel() })
                 } else {
@@ -336,11 +380,29 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            val cached = prayerTimeDao.getPrayerTimesForMonth(location.cityName, month, year, method, school, activeDataSource)
+            val cached = prayerTimeDao.getPrayerTimesForMonth(
+                location.cityName, location.districtId, month, year, method, school, activeDataSource
+            )
             if (cached.isNotEmpty()) {
                 Result.success(cached.map { it.toDomainModel() })
             } else {
-                Result.failure(e)
+                val localTimes = calculateLocally(location, month, year, method, school)
+                if (localTimes.isNotEmpty()) {
+                    prayerTimeDao.insertAll(localTimes.map {
+                        it.toEntity(
+                            location.cityName,
+                            month,
+                            year,
+                            method,
+                            school,
+                            NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE,
+                            location.districtId
+                        )
+                    })
+                    Result.success(localTimes)
+                } else {
+                    Result.failure(e)
+                }
             }
         }
     }

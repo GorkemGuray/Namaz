@@ -4,7 +4,7 @@ import androidx.room.Entity
 
 @Entity(
     tableName = "prayer_times",
-    primaryKeys = ["date", "cityName", "cacheMethod", "cacheSchool", "cacheDataSource"]
+    primaryKeys = ["date", "cityName", "cacheMethod", "cacheSchool", "cacheDataSource", "cacheDistrictId"]
 )
 data class PrayerTimeEntity(
     val date: String,
@@ -25,5 +25,6 @@ data class PrayerTimeEntity(
     val cacheMethod: Int,
     val cacheSchool: Int,
     val cacheDataSource: Int,
-    val cachedAt: Long = System.currentTimeMillis()
+    val cachedAt: Long = System.currentTimeMillis(),
+    val cacheDistrictId: String = ""
 )

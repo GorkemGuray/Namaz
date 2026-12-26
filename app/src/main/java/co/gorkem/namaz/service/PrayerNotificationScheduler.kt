@@ -130,6 +130,7 @@ class PrayerNotificationScheduler @Inject constructor(
 
         val todayRows = prayerTimeDao.getPrayerTimesForMonth(
             cityName = location.cityName,
+            districtId = location.districtId,
             month = today.monthValue,
             year = today.year,
             method = prefs.calculationMethod,
@@ -139,6 +140,7 @@ class PrayerNotificationScheduler @Inject constructor(
         val allRows = if (tomorrow.monthValue != today.monthValue || tomorrow.year != today.year) {
             todayRows + prayerTimeDao.getPrayerTimesForMonth(
                 cityName = location.cityName,
+                districtId = location.districtId,
                 month = tomorrow.monthValue,
                 year = tomorrow.year,
                 method = prefs.calculationMethod,
