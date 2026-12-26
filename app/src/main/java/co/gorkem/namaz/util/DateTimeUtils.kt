@@ -9,6 +9,9 @@ object DateTimeUtils {
     val DATE_FORMATTER: DateTimeFormatter = co.gorkem.namaz.core.DateTimeUtils.DATE_FORMATTER
     val TIME_FORMATTER: DateTimeFormatter = co.gorkem.namaz.core.DateTimeUtils.TIME_FORMATTER
 
+    fun zoneIdOrDefault(timezone: String): java.time.ZoneId =
+        co.gorkem.namaz.core.DateTimeUtils.zoneIdOrDefault(timezone)
+
     fun getShortHijriMonth(context: Context, monthNumber: Int): String {
         return getShortHijriMonth(monthNumber = monthNumber, context = context)
     }

@@ -41,6 +41,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -234,7 +236,8 @@ class HomeViewModel @Inject constructor(
         _dashboardData.value = null
         _ramadanCounters.value = null
         _specialDay.value = null
-        val today = LocalDate.now()
+        val loadZone = DateTimeUtils.zoneIdOrDefault(location.timezone)
+        val today = LocalDate.now(loadZone)
         val todayKey = today.format(DateTimeUtils.DATE_FORMATTER)
 
         prayerTimesJob = viewModelScope.launch {
@@ -251,13 +254,23 @@ class HomeViewModel @Inject constructor(
                         _isLoading.value = false
                         _error.value = null
                         _prayerTimes.value = result.data
+                        val resolvedTimezone = result.data.firstOrNull()?.timezone
+                            ?.takeIf { it.isNotBlank() } ?: location.timezone
+                        val resolvedZone = DateTimeUtils.zoneIdOrDefault(resolvedTimezone)
+                        val resolvedToday = LocalDate.now(resolvedZone)
+                        val resolvedTodayKey = resolvedToday.format(DateTimeUtils.DATE_FORMATTER)
                         val todayData = result.data.find {
-                            it.date == todayKey
+                            it.date == resolvedTodayKey
                         }
                         if (todayData != null) {
-                            lastDashboardDate = today
+                            lastDashboardDate = resolvedToday
                             todayPrayerTime = todayData
-                            _nextPrayer.value = getNextPrayerUseCase(todayData)
+                            _nextPrayer.value = getNextPrayerUseCase(
+                                todayData,
+                                now = LocalTime.now(resolvedZone),
+                                today = resolvedToday,
+                                zone = resolvedZone
+                            )
                             refreshDashboard()
                             startDashboardRefresh()
                             NamazWidgetUpdater.update(context)
@@ -300,7 +313,8 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun refreshDashboard() {
-        val todayDate = LocalDate.now()
+        val zone = DateTimeUtils.zoneIdOrDefault(todayPrayerTime?.timezone ?: _locationInfo.value.timezone)
+        val todayDate = LocalDate.now(zone)
         val todayKey = todayDate.format(DateTimeUtils.DATE_FORMATTER)
         val today = _prayerTimes.value.find { it.date == todayKey }
         if (today == null) {
@@ -312,13 +326,20 @@ class HomeViewModel @Inject constructor(
         }
         lastDashboardDate = todayDate
         todayPrayerTime = today
+        val now = LocalTime.now(zone)
 
-        _nextPrayer.value = getNextPrayerUseCase(today)
+        _nextPrayer.value = getNextPrayerUseCase(today, now = now, today = todayDate, zone = zone)
 
         val tomorrowKey = todayDate.plusDays(1).format(DateTimeUtils.DATE_FORMATTER)
         val tomorrow = _prayerTimes.value.find { it.date == tomorrowKey }
-        _dashboardData.value = getPrayerDashboardUseCase.execute(today, tomorrow)
-        _ramadanCounters.value = getRamadanCountersUseCase(today, tomorrowPrayerTimes = tomorrow)
+        _dashboardData.value = getPrayerDashboardUseCase.execute(today, tomorrow, now = now, zone = zone)
+        _ramadanCounters.value = getRamadanCountersUseCase(
+            today,
+            now = now,
+            tomorrowPrayerTimes = tomorrow,
+            today = todayDate,
+            zone = zone
+        )
         _specialDay.value = getSpecialDayUseCase(todayDate)
     }
 
@@ -327,7 +348,8 @@ class HomeViewModel @Inject constructor(
         dashboardRefreshJob = viewModelScope.launch {
             while (isActive) {
                 delay(30_000L)
-                val nowDate = LocalDate.now()
+                val zone = DateTimeUtils.zoneIdOrDefault(todayPrayerTime?.timezone ?: _locationInfo.value.timezone)
+                val nowDate = LocalDate.now(zone)
                 if (lastDashboardDate != null && lastDashboardDate != nowDate) {
                     lastDashboardDate = nowDate
                     loadPrayerTimes(_locationInfo.value)
@@ -351,7 +373,8 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun syncToWear(prayerTimes: List<PrayerTime>, location: LocationInfo) {
-        val today = LocalDate.now()
+        val zone = DateTimeUtils.zoneIdOrDefault(location.timezone)
+        val today = LocalDate.now(zone)
         val todayData = prayerTimes.find { it.date == today.format(DateTimeUtils.DATE_FORMATTER) } ?: return
 
         viewModelScope.launch {

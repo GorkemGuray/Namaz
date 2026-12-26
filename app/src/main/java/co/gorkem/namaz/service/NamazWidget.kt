@@ -169,10 +169,12 @@ private suspend fun loadWidgetState(
 
         val language = prefs.language
         val location = prefs.getLocationInfo()
+        val zone = DateTimeUtils.zoneIdOrDefault(location.timezone)
 
-        val today = LocalDate.now()
+        val today = LocalDate.now(zone)
         val todayKey = today.format(DateTimeUtils.DATE_FORMATTER)
         val tomorrowKey = today.plusDays(1).format(DateTimeUtils.DATE_FORMATTER)
+        val nowTime = java.time.LocalTime.now(zone)
 
         val cacheKey = "${location.cityName}_${location.districtName}_${today.year}_${today.monthValue}_${prefs.calculationMethod}_${prefs.school}_${prefs.dataSource}"
         val memoryTimes = NamazWidget.getCachedMonthTimes(cacheKey)
@@ -204,25 +206,25 @@ private suspend fun loadWidgetState(
         if (prayerTimesList != null) {
             val todayPrayer = prayerTimesList.find { it.date == todayKey }
             if (todayPrayer != null) {
-                val nextInfo = getNextPrayerUseCase(todayPrayer)
+                val nextInfo = getNextPrayerUseCase(todayPrayer, now = nowTime, today = today, zone = zone)
                 val nextPrayerName = nextInfo?.prayerName
                 val currentPrayerName = nextPrayerName?.let { getCurrentPrayer(it) }
 
                 val tomorrowPrayer = prayerTimesList.find { it.date == tomorrowKey }
-                val dashboard = getPrayerDashboardUseCase.execute(todayPrayer, tomorrowPrayer)
+                val dashboard = getPrayerDashboardUseCase.execute(todayPrayer, tomorrowPrayer, now = nowTime, zone = zone)
                 val kerahatInfo = dashboard?.kerahatInfo
                 val nextKerahatInfo = dashboard?.nextKerahatInfo
 
                 val targetEpoch = if (kerahatInfo?.isCurrentlyKerahat == true) {
                     val targetDateTime = LocalDateTime.of(today, kerahatInfo.endTime)
-                    targetDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    targetDateTime.atZone(zone).toInstant().toEpochMilli()
                 } else {
                     nextInfo?.targetPrayerTimeInMillis
                 }
 
                 val nextKerahatStartEpoch = if (kerahatInfo?.isCurrentlyKerahat != true && nextKerahatInfo != null) {
                     val kerahatStart = LocalDateTime.of(today, nextKerahatInfo.startTime)
-                    kerahatStart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    kerahatStart.atZone(zone).toInstant().toEpochMilli()
                 } else {
                     null
                 }

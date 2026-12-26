@@ -59,12 +59,16 @@ class WearSyncManager @Inject constructor(
         method: Int = 13,
         school: Int = 0
     ) {
-        val today = LocalDate.now()
-        val todayData = prayerTimes.find { it.date == today.format(DateTimeUtils.DATE_FORMATTER) } ?: return
+        val todayData = prayerTimes.find { it.date == LocalDate.now(DateTimeUtils.zoneIdOrDefault(location.timezone)).format(DateTimeUtils.DATE_FORMATTER) }
+            ?: prayerTimes.find { it.date == LocalDate.now().format(DateTimeUtils.DATE_FORMATTER) }
+            ?: return
+        val zone = DateTimeUtils.zoneIdOrDefault(location.timezone.ifBlank { todayData.timezone })
+        val today = LocalDate.now(zone)
+        val now = java.time.LocalTime.now(zone)
 
-        val nextPrayerInfo = getNextPrayerUseCase(todayData)
+        val nextPrayerInfo = getNextPrayerUseCase(todayData, now = now, today = today, zone = zone)
         val tomorrow = prayerTimes.find { it.date == today.plusDays(1).format(DateTimeUtils.DATE_FORMATTER) }
-        val dashboard = getPrayerDashboardUseCase.execute(todayData, tomorrow)
+        val dashboard = getPrayerDashboardUseCase.execute(todayData, tomorrow, now = now, zone = zone)
         val kerahatInfo = dashboard?.kerahatInfo
 
         val wearData = createWearPrayerData(

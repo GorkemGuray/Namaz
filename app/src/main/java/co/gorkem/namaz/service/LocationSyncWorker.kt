@@ -27,6 +27,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
+import co.gorkem.namaz.util.DateTimeUtils
 import co.gorkem.namaz.util.LocationMath
 
 @HiltWorker
@@ -121,7 +122,8 @@ class LocationSyncWorker @AssistedInject constructor(
             }
 
             // Step 2: Completeness Check
-            val today = LocalDate.now()
+            val locationZone = DateTimeUtils.zoneIdOrDefault(currentLocationInfo.timezone)
+            val today = LocalDate.now(locationZone)
             val tomorrow = today.plusDays(1)
             val activeDataSource = prayerTimeRepository.getActiveDataSource()
             val daysInMonth = today.lengthOfMonth()

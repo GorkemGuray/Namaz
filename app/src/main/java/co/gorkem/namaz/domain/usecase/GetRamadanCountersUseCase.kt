@@ -27,7 +27,8 @@ class GetRamadanCountersUseCase @Inject constructor() {
         todayPrayerTimes: PrayerTime,
         now: LocalTime = LocalTime.now(),
         tomorrowPrayerTimes: PrayerTime? = null,
-        today: LocalDate = LocalDate.now()
+        today: LocalDate = LocalDate.now(),
+        zone: ZoneId = ZoneId.systemDefault()
     ): RamadanCounters? {
         if (todayPrayerTimes.hijriMonthNumber != 9) {
             return null
@@ -41,7 +42,8 @@ class GetRamadanCountersUseCase @Inject constructor() {
                 targetTime = todayImsak,
                 targetDate = today,
                 nowTime = now,
-                todayDate = today
+                todayDate = today,
+                zone = zone
             )
         } else {
             val tomorrowImsak = tomorrowPrayerTimes?.imsak?.let {
@@ -51,7 +53,8 @@ class GetRamadanCountersUseCase @Inject constructor() {
                 targetTime = tomorrowImsak,
                 targetDate = today.plusDays(1),
                 nowTime = now,
-                todayDate = today
+                todayDate = today,
+                zone = zone
             )
         }
 
@@ -60,7 +63,8 @@ class GetRamadanCountersUseCase @Inject constructor() {
                 targetTime = todayAksam,
                 targetDate = today,
                 nowTime = now,
-                todayDate = today
+                todayDate = today,
+                zone = zone
             )
         } else {
             val tomorrowAksam = tomorrowPrayerTimes?.aksam?.let {
@@ -70,7 +74,8 @@ class GetRamadanCountersUseCase @Inject constructor() {
                 targetTime = tomorrowAksam,
                 targetDate = today.plusDays(1),
                 nowTime = now,
-                todayDate = today
+                todayDate = today,
+                zone = zone
             )
         }
 
@@ -85,12 +90,13 @@ class GetRamadanCountersUseCase @Inject constructor() {
         targetTime: LocalTime,
         targetDate: LocalDate,
         nowTime: LocalTime,
-        todayDate: LocalDate
+        todayDate: LocalDate,
+        zone: ZoneId
     ): RamadanTargetInfo {
         val targetDateTime = LocalDateTime.of(targetDate, targetTime)
         val currentDateTime = LocalDateTime.of(todayDate, nowTime)
         val remainingMinutes = Duration.between(currentDateTime, targetDateTime).toMinutes().coerceAtLeast(0)
-        val targetMillis = targetDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val targetMillis = targetDateTime.atZone(zone).toInstant().toEpochMilli()
 
         return RamadanTargetInfo(
             prayerTime = targetTime.format(DateTimeUtils.TIME_FORMATTER),

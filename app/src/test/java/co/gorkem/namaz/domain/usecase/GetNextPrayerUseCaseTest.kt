@@ -65,4 +65,24 @@ class GetNextPrayerUseCaseTest {
         assertEquals("03:30", result.prayerTime)
         assertEquals(270, result.remainingMinutes)
     }
+
+    @Test
+    fun targetTimeMillis_usesProvidedLocationTimezone() {
+        val istanbul = useCase(
+            todayPrayerTimes = samplePrayerTimes,
+            now = LocalTime.of(14, 0),
+            today = LocalDate.of(2026, 6, 6),
+            zone = java.time.ZoneId.of("Europe/Istanbul")
+        )!!
+        val tokyo = useCase(
+            todayPrayerTimes = samplePrayerTimes,
+            now = LocalTime.of(14, 0),
+            today = LocalDate.of(2026, 6, 6),
+            zone = java.time.ZoneId.of("Asia/Tokyo")
+        )!!
+        assertEquals(PrayerName.IKINDI, istanbul.prayerName)
+        assertEquals(PrayerName.IKINDI, tokyo.prayerName)
+        val differenceHours = (tokyo.targetPrayerTimeInMillis - istanbul.targetPrayerTimeInMillis) / 3_600_000L
+        assertEquals(-6L, differenceHours)
+    }
 }

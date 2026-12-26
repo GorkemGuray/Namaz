@@ -42,7 +42,8 @@ class GetPrayerDashboardUseCase @Inject constructor(
     fun execute(
         todayPrayerTimes: PrayerTime,
         tomorrowPrayerTimes: PrayerTime? = null,
-        now: LocalTime = LocalTime.now()
+        now: LocalTime = LocalTime.now(),
+        zone: java.time.ZoneId = java.time.ZoneId.systemDefault()
     ): PrayerDashboardData? {
 
         val prayers = todayPrayerTimes.getAllPrayers()
@@ -57,7 +58,7 @@ class GetPrayerDashboardUseCase @Inject constructor(
             }
             ?.toMap()
 
-        val nextPrayerInfo = getNextPrayerUseCase(todayPrayerTimes, now = now) ?: return null
+        val nextPrayerInfo = getNextPrayerUseCase(todayPrayerTimes, now = now, zone = zone) ?: return null
 
         val currentPeriod = computeCurrentPeriod(now, prayers, tomorrowPrayers)
         val remainingToEnd = if (currentPeriod.endTime.isBefore(now)) {

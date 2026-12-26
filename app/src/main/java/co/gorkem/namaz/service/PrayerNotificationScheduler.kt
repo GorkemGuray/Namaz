@@ -105,7 +105,11 @@ class PrayerNotificationScheduler @Inject constructor(
         minutesBefore: Int,
         cityName: String
     ) {
-        resolveNotificationSchedules(prayerTimes, minutesBefore, ZonedDateTime.now())
+        val zone = prayerTimes.firstOrNull { it.timezone.isNotBlank() }
+            ?.let { DateTimeUtils.zoneIdOrDefault(it.timezone) }
+            ?: java.time.ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        resolveNotificationSchedules(prayerTimes, minutesBefore, now)
             .forEach { schedule ->
                 scheduleSingleNotification(
                     prayerName = schedule.prayerName,
@@ -124,7 +128,8 @@ class PrayerNotificationScheduler @Inject constructor(
         if (!prefs.notificationsEnabled) return NotificationReplanOutcome.DISABLED
 
         val location = prefs.getLocationInfo()
-        val today = LocalDate.now()
+        val zone = DateTimeUtils.zoneIdOrDefault(location.timezone)
+        val today = LocalDate.now(zone)
         val tomorrow = today.plusDays(1)
         val dataSource = prefs.activeDataSource
 

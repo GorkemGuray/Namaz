@@ -1,11 +1,16 @@
 package co.gorkem.namaz.core
 
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object DateTimeUtils {
     val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
     val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    fun zoneIdOrDefault(timezone: String): ZoneId {
+        return runCatching { ZoneId.of(timezone) }.getOrDefault(ZoneId.systemDefault())
+    }
 
     fun getShortHijriMonth(monthNumber: Int, locale: Locale = Locale.getDefault()): String {
         val isTr = locale.language == "tr"

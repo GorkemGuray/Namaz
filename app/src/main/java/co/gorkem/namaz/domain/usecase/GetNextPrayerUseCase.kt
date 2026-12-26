@@ -21,7 +21,8 @@ class GetNextPrayerUseCase @Inject constructor() {
     operator fun invoke(
         todayPrayerTimes: PrayerTime,
         now: LocalTime = LocalTime.now(),
-        today: LocalDate = LocalDate.now()
+        today: LocalDate = LocalDate.now(),
+        zone: ZoneId = ZoneId.systemDefault()
     ): NextPrayerInfo? {
 
         val prayers = todayPrayerTimes.getAllPrayers()
@@ -35,7 +36,7 @@ class GetNextPrayerUseCase @Inject constructor() {
             val (name, time) = nextPrayer
             val remainingMinutes = java.time.Duration.between(now, time).toMinutes()
             val targetDateTime = LocalDateTime.of(today, time)
-            val targetMillis = targetDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val targetMillis = targetDateTime.atZone(zone).toInstant().toEpochMilli()
             NextPrayerInfo(
                 prayerName = name,
                 prayerTime = time.format(DateTimeUtils.TIME_FORMATTER),
@@ -46,7 +47,7 @@ class GetNextPrayerUseCase @Inject constructor() {
             prayers.firstOrNull()?.let { (name, time) ->
                 val remainingMinutes = java.time.Duration.between(now, time).toMinutes() + 24 * 60
                 val targetDateTime = LocalDateTime.of(today.plusDays(1), time)
-                val targetMillis = targetDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                val targetMillis = targetDateTime.atZone(zone).toInstant().toEpochMilli()
                 NextPrayerInfo(
                     prayerName = name,
                     prayerTime = time.format(DateTimeUtils.TIME_FORMATTER),
