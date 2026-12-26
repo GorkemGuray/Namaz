@@ -36,12 +36,23 @@
 
 ## P1 — Kısa Vadede
 
-### 8. Room Migration Stratejisi (v6)
-- `NamazDatabase` v6, `exportSchema=true`, şemalar `app/schemas/` altında. v5→v6 geçişinde migration yazılmadı (bilinçli tercih: qada tablosu yeni, kullanıcı verisi kaybı yok).
-- **Kural:** v7+ şema değişikliğinde `MigrationSpec` + registry kaydı zorunlu. `NamazDatabaseMigrationTest` bunu doğrular.
+### 8. Room Migration Stratejisi (v7)
+- `NamazDatabase` v7, `exportSchema=true`, şemalar `app/schemas/` altında. v5→v6 ve v6→v7 migration'ları registry'ye kaydedildi; `prayer_times` tablosu `cacheDistrictId` anahtarıyla yeniden oluşturuluyor.
+- **Kural:** v8+ şema değişikliğinde migration + test zorunlu.
 
-### 10. Complication/Tile Null-State
-- Veri yoksa `NoData`/mock (`AKSAM:20:33`) gösterilir. Çözüm: son cache + yükleniyor durumu.
+### 10. Complication/Tile Null-State — ✅ ÇÖZÜLDÜ
+- Bayat önbellek artık "Yükleniyor..." yerine Bağımsız mod etiketiyle gösteriliyor; tarih alanı ve günlük telefon senkronizasyonu eklendi.
+
+## Faz F — Kapatılan Kritik Düzeltmeler (Ara 2026)
+
+- Çevrimdışı lokal hesap resmi cache'i ezmiyor; lokal veriler ayrı `dataSource=2` altında saklanıyor, hicri alanlar korunuyor.
+- Cache anahtarına `districtId` eklendi (Room v7 migration).
+- Konum saat dilimi geri sayım, bildirim, widget ve Wear senkronuna uygulandı.
+- Telefon→Wear protokolü `:core` WearPrayerData'ya taşındı; enum vakit adları + date/timezone/method/school/activeDataSource gönderiliyor, eski JSON uyumlu, 30 saniyelik tekrarlı sync engellendi.
+- Wear tile ve komplikasyonları kalan dakika/kerahat değerlerini canlı hesaplıyor; standalone sonucu kalıcılaştırılıyor, tile/komplikasyonlara ulaşıyor, runtime konum izni ve boot alarm kurtarma eklendi.
+- Zikirmatik serbest sayaç/özel zikir ekranı bağlandı; hızlı dokunuş sayaç kaybı giderildi.
+- Veri kaynağı/dil değişimi Home+widget+Wear'ı yeniliyor; ay ve gün geçişi otomatik yeniden yükleniyor.
+- Güncelleme JSON alanları düzeltildi, release'te HTTP body log kapatıldı, Qibla kayıtlı konum fallback'i ve sensör yaşam döngüsü düzeltildi.
 
 ## P2 — İzlenmeli
 
