@@ -46,6 +46,10 @@ fun resolveDisplayData(
     if (isCacheUsable(cached, nowMillis)) {
         return ResolvedDisplay(cached, DisplaySource.CACHE)
     }
+    val staleFallback = live ?: cached
+    if (staleFallback != null) {
+        return ResolvedDisplay(staleFallback, DisplaySource.CACHE)
+    }
     return ResolvedDisplay(null, DisplaySource.EMPTY)
 }
 

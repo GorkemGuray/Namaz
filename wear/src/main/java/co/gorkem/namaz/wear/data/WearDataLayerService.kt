@@ -54,7 +54,11 @@ class WearDataLayerService @Inject constructor(
         }
     }
 
+    private var isListening = false
+
     fun startListening() {
+        if (isListening) return
+        isListening = true
         dataClient.addListener(dataListener)
         
         scope.launch {
@@ -91,6 +95,7 @@ class WearDataLayerService @Inject constructor(
 
     fun stopListening() {
         dataClient.removeListener(dataListener)
+        isListening = false
     }
 
     private fun updateFromDataItems(events: DataEventBuffer) {
@@ -126,27 +131,34 @@ class WearDataLayerService @Inject constructor(
     }
 
     private fun requestComplicationUpdate() {
-        try {
-            val requester1 = androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = android.content.ComponentName(context, co.gorkem.namaz.wear.complication.PrayerComplicationService::class.java)
-            )
-            requester1.requestUpdateAll()
-            
-            val requester2 = androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = android.content.ComponentName(context, co.gorkem.namaz.wear.complication.PrayerCountdownComplicationService::class.java)
-            )
-            requester2.requestUpdateAll()
-        } catch (e: Exception) {
-            // Ignore
+        val services = listOf(
+            co.gorkem.namaz.wear.complication.PrayerComplicationService::class.java,
+            co.gorkem.namaz.wear.complication.PrayerCountdownComplicationService::class.java,
+            co.gorkem.namaz.wear.complication.PrayerProgressComplicationService::class.java,
+            co.gorkem.namaz.wear.complication.PrayerNextDetailComplicationService::class.java
+        )
+        for (service in services) {
+            try {
+                val requester = androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester.create(
+                    context = context,
+                    complicationDataSourceComponent = android.content.ComponentName(context, service)
+                )
+                requester.requestUpdateAll()
+            } catch (_: Exception) {
+            }
         }
     }
 
-    suspend fun getLatestPrayerData(): WearPrayerData? {
-        val current = _prayerData.value
-        if (current != null) return current
+    private fun isFresh(data: WearPrayerData, nowMillis: Long): Boolean {
+        return nowMillis - data.timestamp < co.gorkem.namaz.wear.tile.STALE_CACHE_MILLIS
+    }
 
+    suspend fun getLatestPrayerData(): WearPrayerData? {
+        val now = System.currentTimeMillis()
+        val current = _prayerData.value
+        if (current != null && isFresh(current, now)) return current
+
+        var fallback: WearPrayerData? = current
         try {
             val prefs = context.wearPrayerDataStore.data.first()
             val cachedJson = prefs[PRAYER_DATA_KEY]
@@ -154,29 +166,42 @@ class WearDataLayerService @Inject constructor(
                 val data = parsePrayerData(cachedJson)
                 if (data != null) {
                     _prayerData.value = data
-                    return data
+                    fallback = data
+                    if (isFresh(data, now)) return data
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
         }
 
+        val live = fetchLatestFromDataLayer()
+        return live ?: fallback
+    }
+
+    private suspend fun fetchLatestFromDataLayer(): WearPrayerData? {
         return suspendCancellableCoroutine { cont ->
             dataClient.dataItems.addOnSuccessListener { items ->
+                if (!cont.isActive) return@addOnSuccessListener
+                var resolved: WearPrayerData? = null
+                var resolvedJson: String? = null
                 for (item in items) {
                     if (item.uri.path == "/namaz_prayer_data") {
                         val dataMap = com.google.android.gms.wearable.DataMapItem.fromDataItem(item).dataMap
                         val json = dataMap.getString("prayer_json") ?: continue
                         val data = parsePrayerData(json)
                         if (data != null) {
-                            _prayerData.value = data
-                            _isPhoneConnected.value = true
-                            savePrayerDataToDisk(json)
-                            if (cont.isActive) cont.resume(data)
-                            return@addOnSuccessListener
+                            resolved = data
+                            resolvedJson = json
+                            break
                         }
                     }
                 }
-                if (cont.isActive) cont.resume(null)
+                val safeResolved = resolved
+                if (safeResolved != null) {
+                    _prayerData.value = safeResolved
+                    _isPhoneConnected.value = true
+                    resolvedJson?.let { savePrayerDataToDisk(it) }
+                }
+                if (cont.isActive) cont.resume(resolved)
             }.addOnFailureListener {
                 if (cont.isActive) cont.resume(null)
             }

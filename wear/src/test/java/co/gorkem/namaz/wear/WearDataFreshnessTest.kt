@@ -99,11 +99,20 @@ class WearDataFreshnessTest {
     }
 
     @Test
-    fun resolve_liveNull_cacheStale_treatsAsEmpty() {
+    fun resolve_liveNull_cacheStale_fallsBackToStaleCache() {
         val cached = cachedData(now - STALE_CACHE_MILLIS - 1L, cityName = "Bayat")
         val resolved = resolveDisplayData(live = null, cached = cached, nowMillis = now)
-        assertEquals(DisplaySource.EMPTY, resolved.source)
-        assertEquals(null, resolved.data)
+        assertEquals(DisplaySource.CACHE, resolved.source)
+        assertEquals("Bayat", resolved.data?.cityName)
+    }
+
+    @Test
+    fun resolve_bothStale_fallsBackToStaleCacheInsteadOfEmpty() {
+        val live = cachedData(now - STALE_CACHE_MILLIS - 1L, cityName = "BayatCanlı")
+        val cached = cachedData(now - STALE_CACHE_MILLIS - 1L, cityName = "BayatÖnbellek")
+        val resolved = resolveDisplayData(live = live, cached = cached, nowMillis = now)
+        assertEquals(DisplaySource.CACHE, resolved.source)
+        assertEquals("BayatCanlı", resolved.data?.cityName)
     }
 
     @Test

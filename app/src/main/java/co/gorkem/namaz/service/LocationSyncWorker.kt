@@ -15,7 +15,9 @@ import androidx.work.WorkerParameters
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.data.local.room.PrayerTimeDao
+import co.gorkem.namaz.data.local.room.toDomainModel
 import co.gorkem.namaz.data.repository.PrayerTimeRepositoryImpl
+import co.gorkem.namaz.domain.model.LocationInfo
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import dagger.assisted.Assisted
@@ -148,6 +150,7 @@ class LocationSyncWorker @AssistedInject constructor(
 
                 if (recordCount >= daysInMonth && tomorrowMonthCount > 0) {
                     notificationScheduler.rescheduleFromCache()
+                    syncCachedPrayerTimesToWear(prefs, currentLocationInfo, today)
                     return Result.success()
                 }
             }
@@ -191,6 +194,45 @@ class LocationSyncWorker @AssistedInject constructor(
             Result.success()
         } catch (e: Exception) {
             Result.retry()
+        }
+    }
+
+    private suspend fun syncCachedPrayerTimesToWear(
+        prefs: co.gorkem.namaz.data.local.datastore.UserPreferences,
+        location: LocationInfo,
+        today: LocalDate
+    ) {
+        try {
+            val activeDataSource = prayerTimeRepository.getActiveDataSource()
+            val tomorrow = today.plusDays(1)
+            val times = mutableListOf<co.gorkem.namaz.domain.model.PrayerTime>()
+            times += prayerTimeDao.getPrayerTimesForMonth(
+                location.cityName,
+                today.monthValue,
+                today.year,
+                prefs.calculationMethod,
+                prefs.school,
+                activeDataSource
+            ).map { it.toDomainModel() }
+            if (tomorrow.monthValue != today.monthValue || tomorrow.year != today.year) {
+                times += prayerTimeDao.getPrayerTimesForMonth(
+                    location.cityName,
+                    tomorrow.monthValue,
+                    tomorrow.year,
+                    prefs.calculationMethod,
+                    prefs.school,
+                    activeDataSource
+                ).map { it.toDomainModel() }
+            }
+            wearSyncManager.syncData(
+                prayerTimes = times,
+                location = location,
+                themeId = prefs.appTheme,
+                getNextPrayerUseCase = getNextPrayerUseCase,
+                getPrayerDashboardUseCase = getPrayerDashboardUseCase,
+                dataSource = prefs.dataSource
+            )
+        } catch (_: Exception) {
         }
     }
 
