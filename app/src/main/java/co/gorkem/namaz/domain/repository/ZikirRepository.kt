@@ -10,4 +10,5 @@ interface ZikirRepository {
     suspend fun updateZikir(zikir: Zikir)
     suspend fun deleteZikir(zikir: Zikir)
     suspend fun updateCountAndPhase(id: Int, count: Int, phase: Int)
+    suspend fun incrementCount(id: Int)
 }

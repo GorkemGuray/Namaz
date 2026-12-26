@@ -168,7 +168,23 @@ class LocationSyncWorker @AssistedInject constructor(
 
             if (result.isSuccess) {
                 prayerTimeRepository.cleanupOldData(30)
-                val prayerTimes = result.getOrThrow()
+                val todayTimes = result.getOrThrow()
+                val prayerTimes = if (tomorrow.monthValue != today.monthValue || tomorrow.year != today.year) {
+                    val tomorrowResult = prayerTimeRepository.refreshPrayerTimes(
+                        location = currentLocationInfo,
+                        month = tomorrow.monthValue,
+                        year = tomorrow.year,
+                        method = prefs.calculationMethod,
+                        school = prefs.school
+                    )
+                    if (tomorrowResult.isSuccess) {
+                        todayTimes + tomorrowResult.getOrThrow()
+                    } else {
+                        todayTimes
+                    }
+                } else {
+                    todayTimes
+                }
 
                 if (prefs.notificationsEnabled) {
                     notificationScheduler.cancelAllNotifications()

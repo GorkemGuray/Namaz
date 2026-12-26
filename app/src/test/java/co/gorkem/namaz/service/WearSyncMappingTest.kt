@@ -52,14 +52,55 @@ class WearSyncMappingTest {
             kerahatInfo = null
         )
 
-        // Saate iletilen cityName telefondaki formattedName ile birebir aynı olmalı
         assertEquals("İstanbul - Silivri", wearData.cityName)
         assertEquals(location.formattedName, wearData.cityName)
+        assertEquals(listOf("IMSAK", "GUNES", "OGLE", "IKINDI", "AKSAM", "YATSI"), wearData.prayers.map { it.name })
+        assertEquals(today.date, wearData.date)
+        assertEquals(today.timezone, wearData.timezone)
 
         // JSON serileştirme ve saat tarafı parse sonrası doğrulaması
         val json = WearPrayerData.toJson(wearData)
         val parsed = WearPrayerData.fromJson(json)
         assertEquals("İstanbul - Silivri", parsed?.cityName)
+        assertEquals(today.date, parsed?.date)
+    }
+
+    @Test
+    fun methodsAndSchool_areTransmittedToWear() {
+        val location = LocationInfo(
+            latitude = 41.0,
+            longitude = 29.0,
+            timezone = "Europe/Istanbul",
+            cityName = "İstanbul",
+            districtName = "Kadıköy",
+            districtId = "9549"
+        )
+        val wearData = WearSyncManager.createWearPrayerData(
+            todayData = createPrayerTime(),
+            location = location,
+            themeId = 2,
+            dataSource = 2,
+            nextPrayerInfo = null,
+            kerahatInfo = null,
+            method = 3,
+            school = 1
+        )
+        assertEquals(3, wearData.method)
+        assertEquals(1, wearData.school)
+        assertEquals(2, wearData.dataSource)
+        assertEquals("Europe/Istanbul", wearData.timezone)
+    }
+
+    @Test
+    fun legacyJsonWithoutNewFields_deserializesWithDefaults() {
+        val legacy = """{"cityName":"İstanbul","prayers":[{"name":"IMSAK","time":"05:00"}],"nextPrayer":null,"kerahat":null,"themeId":0,"latitude":41.0,"longitude":29.0,"timestamp":1700000000000}"""
+        val parsed = WearPrayerData.fromJson(legacy)
+        assertEquals("İstanbul", parsed.cityName)
+        assertEquals("", parsed.date)
+        assertEquals("Europe/Istanbul", parsed.timezone)
+        assertEquals(13, parsed.method)
+        assertEquals(0, parsed.school)
+        assertEquals(false, parsed.isStandalone)
     }
 
     @Test

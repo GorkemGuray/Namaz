@@ -15,7 +15,7 @@ enum class PrayerName(@StringRes val nameRes: Int) {
     companion object {
         fun fromName(name: String): PrayerName {
             return when (name.trim().lowercase(Locale.forLanguageTag("tr"))) {
-                "imsak", "fajr" -> IMSAK
+                "imsak", "ımsak", "fajr" -> IMSAK
                 "gunes", "güneş", "sunrise" -> GUNES
                 "ogle", "öğle", "dhuhr" -> OGLE
                 "ikindi", "asr" -> IKINDI

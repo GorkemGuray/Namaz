@@ -38,4 +38,8 @@ class ZikirRepositoryImpl @Inject constructor(
     override suspend fun updateCountAndPhase(id: Int, count: Int, phase: Int) {
         zikirDao.updateCountAndPhase(id, count, phase)
     }
+
+    override suspend fun incrementCount(id: Int) {
+        zikirDao.incrementCount(id)
+    }
 }

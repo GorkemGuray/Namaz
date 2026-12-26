@@ -22,7 +22,58 @@ data class WearPrayerData(
     companion object {
         private val gson = Gson()
         fun toJson(data: WearPrayerData): String = gson.toJson(data)
-        fun fromJson(json: String): WearPrayerData = gson.fromJson(json, WearPrayerData::class.java)
+        fun fromJson(json: String): WearPrayerData {
+            val root = com.google.gson.JsonParser.parseString(json).asJsonObject
+            fun string(key: String, default: String = ""): String {
+                val value = root.get(key) ?: return default
+                return if (value.isJsonNull) default else value.asString
+            }
+            fun int(key: String, default: Int): Int {
+                val value = root.get(key) ?: return default
+                return if (value.isJsonNull) default else value.asInt
+            }
+            fun long(key: String, default: Long): Long {
+                val value = root.get(key) ?: return default
+                return if (value.isJsonNull) default else value.asLong
+            }
+            fun double(key: String, default: Double): Double {
+                val value = root.get(key) ?: return default
+                return if (value.isJsonNull) default else value.asDouble
+            }
+            fun bool(key: String, default: Boolean): Boolean {
+                val value = root.get(key) ?: return default
+                return if (value.isJsonNull) default else value.asBoolean
+            }
+            val prayers = root.get("prayers")?.takeIf { it.isJsonArray }?.let {
+                gson.fromJson(it, Array<WearPrayerItem>::class.java)?.toList()
+            } ?: emptyList()
+            val nextPrayer = root.get("nextPrayer")?.takeIf { it.isJsonObject }?.let {
+                gson.fromJson(it, WearNextPrayer::class.java)
+            }
+            val kerahat = root.get("kerahat")?.takeIf { it.isJsonObject }?.let {
+                gson.fromJson(it, WearKerahatInfo::class.java)
+            }
+            val timezone = string("timezone").takeIf { it.isNotBlank() } ?: "Europe/Istanbul"
+            val method = int("method", 13).let { if (it > 0) it else 13 }
+            val timestamp = long("timestamp", 0L).let { if (it > 0) it else System.currentTimeMillis() }
+            return WearPrayerData(
+                cityName = string("cityName"),
+                prayers = prayers,
+                nextPrayer = nextPrayer,
+                kerahat = kerahat,
+                themeId = int("themeId", 0),
+                latitude = double("latitude", 0.0),
+                longitude = double("longitude", 0.0),
+                timestamp = timestamp,
+                districtId = string("districtId"),
+                dataSource = int("dataSource", 0),
+                date = string("date"),
+                timezone = timezone,
+                method = method,
+                school = int("school", 0),
+                isStandalone = bool("isStandalone", false)
+            )
+        }
     }
 }
 

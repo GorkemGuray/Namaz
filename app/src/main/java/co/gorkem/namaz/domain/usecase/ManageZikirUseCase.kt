@@ -30,4 +30,8 @@ class ManageZikirUseCase @Inject constructor(
     suspend fun resetZikir(id: Int) {
         repository.updateCountAndPhase(id, 0, 0)
     }
+
+    suspend fun incrementZikir(id: Int) {
+        repository.incrementCount(id)
+    }
 }

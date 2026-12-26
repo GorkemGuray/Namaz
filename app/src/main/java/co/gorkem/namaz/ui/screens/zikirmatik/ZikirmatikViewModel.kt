@@ -111,21 +111,24 @@ class ZikirmatikViewModel @Inject constructor(
 
     fun increment() {
         val zikir = _currentZikir.value ?: return
+        if (!zikir.isNamazTesbihati) {
+            val optimistic = zikir.copy(currentCount = zikir.currentCount + 1)
+            _currentZikir.value = optimistic
+            viewModelScope.launch {
+                manageZikirUseCase.incrementZikir(zikir.id)
+            }
+            return
+        }
         var newCount = zikir.currentCount + 1
         var newPhase = zikir.currentPhase
 
-        if (zikir.isNamazTesbihati) {
-            if (newCount > 33) {
-                if (newPhase < 2) {
-                    newPhase += 1
-                    newCount = 1
-                } else {
-                    // Finished all phases, keep at 33 or reset? Let's just keep at 33
-                    newCount = 33
-                }
+        if (newCount > 33) {
+            if (newPhase < 2) {
+                newPhase += 1
+                newCount = 1
+            } else {
+                newCount = 33
             }
-        } else if (zikir.targetCount > 0 && newCount > zikir.targetCount) {
-            newCount = zikir.targetCount
         }
 
         viewModelScope.launch {

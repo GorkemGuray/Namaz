@@ -267,7 +267,7 @@ private suspend fun loadWidgetState(
                 targetEpochMillis = null,
                 currentPrayerName = null,
                 layoutPreference = layoutPreference,
-                error = context.getString(R.string.loading)
+                error = context.getString(R.string.error_prayer_times_fetch_failed)
             )
         }
     } catch (e: Exception) {

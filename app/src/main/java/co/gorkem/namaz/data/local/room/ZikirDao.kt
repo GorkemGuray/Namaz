@@ -27,4 +27,7 @@ interface ZikirDao {
 
     @Query("UPDATE zikirs SET currentCount = :count, currentPhase = :phase WHERE id = :id")
     suspend fun updateCountAndPhase(id: Int, count: Int, phase: Int)
+
+    @Query("UPDATE zikirs SET currentCount = currentCount + 1 WHERE id = :id AND (targetCount = 0 OR currentCount < targetCount)")
+    suspend fun incrementCount(id: Int)
 }

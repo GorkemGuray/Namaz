@@ -26,4 +26,15 @@ class PrayerNameTest {
         assertEquals(PrayerName.YATSI, PrayerName.fromName("isha"))
         assertEquals(PrayerName.YATSI, PrayerName.fromName("İSHA"))
     }
+
+    @Test
+    fun fromName_resolvesWireEnumKeysAndTurkishDisplayNames() {
+        assertEquals(PrayerName.IMSAK, PrayerName.fromName("IMSAK"))
+        assertEquals(PrayerName.GUNES, PrayerName.fromName("GUNES"))
+        assertEquals(PrayerName.OGLE, PrayerName.fromName("Öğle"))
+        assertEquals(PrayerName.IKINDI, PrayerName.fromName("İkindi"))
+        assertEquals(PrayerName.AKSAM, PrayerName.fromName("Akşam"))
+        assertEquals(PrayerName.YATSI, PrayerName.fromName("Yatsı"))
+        assertEquals(PrayerName.IMSAK, PrayerName.fromName("Fajr"))
+    }
 }

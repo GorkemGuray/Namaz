@@ -93,6 +93,7 @@ class HomeViewModel @Inject constructor(
     private var todayPrayerTime: PrayerTime? = null
     private var dashboardRefreshJob: Job? = null
     private var prayerTimesJob: Job? = null
+    private var lastDashboardDate: LocalDate? = null
 
     init {
         viewModelScope.launch {
@@ -254,6 +255,7 @@ class HomeViewModel @Inject constructor(
                             it.date == todayKey
                         }
                         if (todayData != null) {
+                            lastDashboardDate = today
                             todayPrayerTime = todayData
                             _nextPrayer.value = getNextPrayerUseCase(todayData)
                             refreshDashboard()
@@ -300,7 +302,15 @@ class HomeViewModel @Inject constructor(
     private fun refreshDashboard() {
         val todayDate = LocalDate.now()
         val todayKey = todayDate.format(DateTimeUtils.DATE_FORMATTER)
-        val today = _prayerTimes.value.find { it.date == todayKey } ?: todayPrayerTime ?: return
+        val today = _prayerTimes.value.find { it.date == todayKey }
+        if (today == null) {
+            if (lastDashboardDate != todayDate) {
+                lastDashboardDate = todayDate
+                loadPrayerTimes(_locationInfo.value)
+            }
+            return
+        }
+        lastDashboardDate = todayDate
         todayPrayerTime = today
 
         _nextPrayer.value = getNextPrayerUseCase(today)
@@ -317,6 +327,12 @@ class HomeViewModel @Inject constructor(
         dashboardRefreshJob = viewModelScope.launch {
             while (isActive) {
                 delay(30_000L)
+                val nowDate = LocalDate.now()
+                if (lastDashboardDate != null && lastDashboardDate != nowDate) {
+                    lastDashboardDate = nowDate
+                    loadPrayerTimes(_locationInfo.value)
+                    break
+                }
                 refreshDashboard()
             }
         }

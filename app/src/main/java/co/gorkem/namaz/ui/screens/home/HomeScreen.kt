@@ -180,7 +180,6 @@ fun HomeScreen(
             else -> {
                 val todayKey = LocalDate.now().format(DateTimeUtils.DATE_FORMATTER)
                 val todayTimes = prayerTimes.find { it.date == todayKey }
-                    ?: prayerTimes.firstOrNull()
                 val dash = dashboard
 
                 if (dash != null && todayTimes != null) {
@@ -321,7 +320,7 @@ private fun KerahatBanner(dashboard: PrayerDashboardData) {
                     isActive = true
                 )
             }
-            nextKerahat != null && nextKerahat.remainingToStartMinutes <= 30 -> {
+            nextKerahat != null && nextKerahat.remainingToStartMinutes <= 60 -> {
                 KerahatChip(
                     text = "${stringResource(R.string.kerahat_vakti)} ${stringResource(R.string.kerahat_approaching)}",
                     subtext = "${nextKerahat.remainingToStartMinutes} ${stringResource(R.string.kerahat_starts_in)}",

@@ -91,20 +91,24 @@ class WearZikirmatikViewModel @Inject constructor(
     }
 
     fun incrementInteractive(onTargetReached: () -> Unit) {
-        val currentStep = co.gorkem.namaz.wear.ui.screens.WearNamazTesbihatiSteps.steps.getOrNull(_interactiveStepIndex.value) ?: return
+        val stepIndex = _interactiveStepIndex.value
+        val currentStep = co.gorkem.namaz.wear.ui.screens.WearNamazTesbihatiSteps.steps.getOrNull(stepIndex) ?: return
         if (currentStep.type != co.gorkem.namaz.wear.ui.screens.WearStepType.COUNTER) return
 
-        val newCount = _interactiveCount.value + 1
-        if (newCount <= currentStep.targetCount) {
-            viewModelScope.launch {
-                context.wearZikirDataStore.edit { prefs ->
+        viewModelScope.launch {
+            var reached = false
+            context.wearZikirDataStore.edit { prefs ->
+                val current = prefs[INTERACTIVE_COUNT_KEY] ?: 0
+                val newCount = current + 1
+                if (newCount <= currentStep.targetCount) {
                     prefs[INTERACTIVE_COUNT_KEY] = newCount
+                    if (newCount == currentStep.targetCount) reached = true
                 }
-                if (newCount == currentStep.targetCount) {
-                    onTargetReached()
-                    kotlinx.coroutines.delay(250)
-                    nextInteractiveStep()
-                }
+            }
+            if (reached) {
+                onTargetReached()
+                kotlinx.coroutines.delay(250)
+                nextInteractiveStep()
             }
         }
     }
@@ -127,11 +131,12 @@ class WearZikirmatikViewModel @Inject constructor(
     }
 
     fun incrementFree() {
-        val target = _freeTarget.value
-        val newCount = _freeCount.value + 1
-        if (target == 0 || newCount <= target) {
-            viewModelScope.launch {
-                context.wearZikirDataStore.edit { prefs ->
+        viewModelScope.launch {
+            context.wearZikirDataStore.edit { prefs ->
+                val target = prefs[FREE_TARGET_KEY] ?: 0
+                val current = prefs[FREE_COUNT_KEY] ?: 0
+                val newCount = current + 1
+                if (target == 0 || newCount <= target) {
                     prefs[FREE_COUNT_KEY] = newCount
                 }
             }

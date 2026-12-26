@@ -260,6 +260,9 @@
     <string name="notification_permission_settings_action">Open Settings</string>
     <string name="home_start_tesbihat">Start Tasbih</string>
     <string name="home_tesbihat_vakti">Prayer Tasbih</string>
+    <string name="zikir_free_counter">Free Counter</string>
+    <string name="zikir_reset">Reset</string>
+    <string name="zikir_tap_to_count">Tap to count</string>
     <string name="zikirmatik_show_meaning">Show Meaning</string>
     <string name="zikirmatik_hide_meaning">Hide Meaning</string>
     <string name="error_local_calculation_failed">Local calculation failed</string>
