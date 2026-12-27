@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Construct direct asset download URLs
-            appApkUrl = `${repoBaseUrl}/releases/download/${tag}/Namaz-${cleanVersion}-app-debug.apk`;
-            wearApkUrl = `${repoBaseUrl}/releases/download/${tag}/Namaz-${cleanVersion}-wear-debug.apk`;
+            appApkUrl = `${repoBaseUrl}/releases/download/${tag}/Namaz-${cleanVersion}-app-release.apk`;
+            wearApkUrl = `${repoBaseUrl}/releases/download/${tag}/Namaz-${cleanVersion}-wear-release.apk`;
 
             // Update download button URLs
             if (mobileDownloadBtn) mobileDownloadBtn.href = appApkUrl;
