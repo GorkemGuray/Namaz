@@ -469,4 +469,9 @@
     <string name="settings_hijri_title">Hijri calendar</string>
     <string name="settings_hijri_desc">Adjust the Hijri date by ±3 days</string>
     <string name="hijri_offset_label">Day adjustment</string>
+    <string name="widget_mini_label">Prayer Times • Mini</string>
+    <string name="widget_mini_desc">Next prayer and remaining time (1x1).</string>
+    <string name="widget_list_label">Prayer Times • Daily List</string>
+    <string name="widget_list_desc">All of today\'s prayer times in one widget.</string>
+    <string name="widget_list_next_label">Next</string>
 </resources>

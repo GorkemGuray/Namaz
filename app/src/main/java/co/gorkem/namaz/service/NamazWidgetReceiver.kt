@@ -18,9 +18,8 @@ class NamazWidgetReceiver : GlanceAppWidgetReceiver() {
             CoroutineScope(Dispatchers.Default).launch {
                 try {
                     val manager = GlanceAppWidgetManager(context)
-                    val glanceIds = manager.getGlanceIds(NamazWidget::class.java)
-                    if (glanceIds.isNotEmpty()) {
-                        val widget = NamazWidget()
+                    listOf(NamazWidget(), NamazMiniWidget(), NamazListWidget()).forEach { widget ->
+                        val glanceIds = manager.getGlanceIds(widget::class.java)
                         glanceIds.forEach { glanceId ->
                             widget.update(context, glanceId)
                         }
@@ -43,7 +42,9 @@ class NamazWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetMinuteReceiver.cancelMinuteUpdates(context)
+        if (!WidgetMinuteReceiver.hasActiveWidgets(context)) {
+            WidgetMinuteReceiver.cancelMinuteUpdates(context)
+        }
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {

@@ -92,6 +92,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
 - [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
 - [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
+- [ ] Widget ailesi: ana ekrana üç widget türünü de ekle — **Mini (1×1)** sıradaki vakit/saati, **Günlük Liste** günün 6 vaktini sıradaki satır vurgulu gösterir; dakikalık güncelleme ve vakit geçişinde üçünün de yenilendiğini, widget kaldırıldığında dakikalık alarmın durduğunu doğrula (launcher gerektirir, emülatör E2E kapsamaz).
 - [ ] Hicri takvim düzeltmesi: Ayarlar → Hicri takvim'de -3..+3 seç; Vakitler hero'sundaki hicri tarihin seçilen gün kadar kaydığını, ay/yıl sınırında doğru geçtiğini doğrula.
 - [ ] Uyarı modu: Ayarlar'da vakit başına Varsayılan/Bildirim/Ezan/Sessiz seç; "Sessiz" seçilen vakit bildirim üretmez, "Ezan" seçilen vakit global ses kapalıyken bile ses çalar.
 - [ ] Sessize alma: Switch aç, öncesi/süre seç; cihazda Rahatsız Etmeyin erişimi ver ve pencere başında/bitişinde telefonun sessize alınıp eski haline döndüğünü doğrula (fiziksel cihaz).

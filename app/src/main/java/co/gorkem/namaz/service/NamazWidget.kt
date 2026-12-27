@@ -156,7 +156,7 @@ class NamazWidget : GlanceAppWidget() {
     }
 }
 
-private suspend fun loadWidgetState(
+internal suspend fun loadWidgetState(
     context: Context,
     entryPoint: NamazWidgetEntryPoint,
     prefs: UserPreferences,

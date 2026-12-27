@@ -469,4 +469,9 @@
     <string name="settings_hijri_title">Hicri takvim</string>
     <string name="settings_hijri_desc">Hicri tarihi ±3 gün kaydırabilirsiniz</string>
     <string name="hijri_offset_label">Gün düzeltmesi</string>
+    <string name="widget_mini_label">Namaz Vakitleri • Mini</string>
+    <string name="widget_mini_desc">Sıradaki vakit ve kalan süre (1x1).</string>
+    <string name="widget_list_label">Namaz Vakitleri • Günlük Liste</string>
+    <string name="widget_list_desc">Günün tüm namaz vakitleri tek widget\'ta.</string>
+    <string name="widget_list_next_label">Sıradaki</string>
 </resources>

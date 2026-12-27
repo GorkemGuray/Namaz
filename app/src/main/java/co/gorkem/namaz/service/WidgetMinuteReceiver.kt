@@ -53,7 +53,9 @@ class WidgetMinuteReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                NamazWidget().updateAll(context)
+                runCatching { NamazWidget().updateAll(context) }
+                runCatching { NamazMiniWidget().updateAll(context) }
+                runCatching { NamazListWidget().updateAll(context) }
                 checkLocationChange(context)
             } catch (e: Exception) {
                 Log.e(TAG, "Widget update failed", e)
@@ -252,8 +254,13 @@ class WidgetMinuteReceiver : BroadcastReceiver() {
 
         internal fun hasActiveWidgets(context: Context): Boolean {
             val manager = AppWidgetManager.getInstance(context)
-            val componentName = ComponentName(context, NamazWidgetReceiver::class.java)
-            return manager.getAppWidgetIds(componentName).isNotEmpty()
+            return listOf(
+                NamazWidgetReceiver::class.java,
+                NamazMiniWidgetReceiver::class.java,
+                NamazListWidgetReceiver::class.java
+            ).any { receiver ->
+                manager.getAppWidgetIds(ComponentName(context, receiver)).isNotEmpty()
+            }
         }
     }
 }

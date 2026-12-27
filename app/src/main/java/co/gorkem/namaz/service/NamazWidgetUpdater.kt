@@ -14,20 +14,20 @@ object NamazWidgetUpdater {
     fun update(context: Context) {
         NamazWidget.clearMemoryCache()
         CoroutineScope(Dispatchers.Default).launch {
-            try {
-                val manager = GlanceAppWidgetManager(context)
-                val glanceIds = manager.getGlanceIds(NamazWidget::class.java)
-                if (glanceIds.isNotEmpty()) {
-                    val widget = NamazWidget()
+            val manager = GlanceAppWidgetManager(context)
+            val widgets = listOf(NamazWidget(), NamazMiniWidget(), NamazListWidget())
+            widgets.forEach { widget ->
+                try {
+                    val glanceIds = manager.getGlanceIds(widget::class.java)
                     glanceIds.forEach { glanceId ->
                         widget.update(context, glanceId)
                     }
-                    if (BuildConfig.DEBUG) Log.d(TAG, "Widget updated successfully for ${glanceIds.size} instance(s)")
-                } else {
-                    if (BuildConfig.DEBUG) Log.d(TAG, "No active widget instances found, skipping update")
+                    if (BuildConfig.DEBUG && glanceIds.isNotEmpty()) {
+                        Log.d(TAG, "Updated ${glanceIds.size} instance(s) of ${widget::class.java.simpleName}")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to update ${widget::class.java.simpleName}", e)
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to update widget", e)
             }
         }
     }

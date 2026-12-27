@@ -127,6 +127,14 @@
 - [x] Vakitler hero'sundaki hicri tarih ayarlanan gün kadar kaydırılarak gösterilir
 - [x] E2E: Ayarlar'da Hicri takvim bölümü görünürlük kontrolü (telefon E2E 11/11 geçti)
 
+### F12 — Widget Ailesi ✅
+- [x] Yeni widget sağlayıcıları: **Mini (1×1)** (`NamazMiniWidget` / `namaz_mini_widget_info.xml`, sıradaki vakit + saat + kalan süre + şehir, kerahat rozeti) ve **Günlük Liste** (`NamazListWidget` / `namaz_list_widget_info.xml`, şehir + sıradaki vakit + günün 6 vakti, sıradaki satır vurgulu)
+- [x] `NamazMiniWidgetReceiver`, `NamazListWidgetReceiver`; `WidgetMinuteReceiver` dakikalık tick'te üç widget türünü de günceller; `hasActiveWidgets` üç sağlayıcıyı kapsar; `onDisabled` yalnızca hiç widget kalmadıysa dakikalık alarmı iptal eder
+- [x] `NamazWidgetUpdater` ve vakit geçiş alarmı (`NamazWidgetReceiver`) üç widget türünü birlikte günceller
+- [x] `buildWidgetListRows` saf yardımcı + `WidgetFamilyTest` (2 test)
+- [x] Mevcut ana widget (2×2+, otomatik/kompakt/geniş + ayar ekranı) korunur
+- [x] Telefon E2E regresyonu: 11/11 geçti; widget türlerinin launcher'da eklenip güncellenmesi manuel doğrulama gerektirir
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
@@ -151,6 +159,8 @@ python3 scripts/check_string_mirror.py
 ```
 
 ## Değişen / Eklenen Ana Dosyalar
+
+**Yeni (F12):** `service/NamazWidgetFamily.kt`, `res/xml/namaz_mini_widget_info.xml`, `res/xml/namaz_list_widget_info.xml`, test: `WidgetFamilyTest.kt`.
 
 **Yeni (F11):** `core/.../HijriDateAdjuster.kt`, `core/src/test/.../HijriDateAdjusterTest.kt`, `ui/screens/settings/HijriSettingsGroup.kt`.
 

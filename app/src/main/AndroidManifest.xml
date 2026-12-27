@@ -53,6 +53,28 @@
         </receiver>
 
         <receiver
+            android:name=".service.NamazMiniWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/namaz_mini_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".service.NamazListWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/namaz_list_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".service.WidgetMinuteReceiver"
             android:exported="false">
             <intent-filter>
