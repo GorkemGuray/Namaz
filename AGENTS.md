@@ -17,7 +17,8 @@ Uygulama build alıp başarıyla derlenmektedir. Temel özellikler tamamlanmış
 - **Tesbihat:** `ZikirProgressRing` artık 33 boncuklu medallion + tur yayı + "Tur N"; serbest sayaç sınırsız/tur hesaplı; Wear serbest sayaç da boncuklu/tur sayarlı.
 - **Alarm/bildirim:** `PrayerAlarmActivity` tam ekran kilit ekranı alarmı, `PrayerAlarmActionReceiver` (Durdur/Ertele, pencere bitimine 15 dk kala erteleme yok), `NotificationHelper` sürekli Chronometer bildirimi, `UserPreferences.fullScreenAlarmEnabled` (default true) + `ongoingNotificationEnabled` (default false), `USE_FULL_SCREEN_INTENT` izni.
 - **Wear senkron:** `WearPrayerData.qadaCounts`, phone `WearSyncManager.syncQadaCounts` → `/namaz_qada_data`; watch `WearDataLayerService.sendQadaAction` → `/namaz_qada_action`; phone `WearActionListenerService` (manifest: MESSAGE_RECEIVED + wear scheme). Watch `WearQadaScreen` + `WearApp` "qada" route; WearHomeScreen'de "Kaza · toplam" butonu.
-- **Dikkat:** `QadaRepositoryImpl` ikinci parametre `QadaHistoryDao? = null` (testler için); Hilt `RoomModule.provideQadaHistoryDao` sağlar. Diyanet motoru artık yıl son gününde orijinal JS gibi clamp(364) davranışını korur.
+- **Dikkat:** `QadaRepositoryImpl` ikinci parametre `QadaHistoryDao? = null` (testler için); Hilt `RoomModule.provideQadaHistoryDao` sağlar. Diyanet motoru artık yıllarda `signatureDayIndex()` ile non-leap gün indeksine eşlenir (29 Şubat → 1 Mart indeksi).
+- **Test ortamı:** `scripts/e2e.sh` (APK derle + emülatörleri başlat + kur + 15 adımlık telefon/Wear E2E; `SKIP_BUILD=1`, `--skip-wear`, `--skip-install`). Kılavuz ve manuel kontrol listesi: `docs/15-test-ortami-ve-e2e.md`. Yeni ekran/bileşenler: `SystemHealthCard` (Ayarlar), `Alarmı Test Et`, `PrayerQadaComplicationService` (Wear, `open_route=qada` deep link).
 
 ### Build & Run
 

@@ -84,6 +84,10 @@
 - [x] APK'larda `diyanet_offline_db.json` varlığı doğrulandı (app + wear)
 - [x] **Emülatör görsel doğrulaması:** `Medium_Phone_API_36.1` (temiz kurulum + veri sıfırlama) ve `Wear_OS_XL_Round` — Vakitler, Tesbihat (medallion), Kaza (+/-, hesap sheet'i), Kıble, Takvim (geri oku), Ayarlar (geri oku, yeni switch'ler), çevrimdışı Diyanet kaynağı, Wear Home/Kaza/deep-link; ekran görüntüleriyle kontrol edildi.
 - [x] Görsel turda düzeltilenler: Tesbihat başlığı "Tesbihat", Hero geri sayım alt etiketi satır altına alındı (`CountdownDisplay` Column), "15 dakika önce" boşluğu, Qada komplikasyonu
+- [x] **Otomatik E2E test ortamı:** `scripts/e2e_test.py` + `scripts/e2e.sh` (emülatör başlatma, APK kurulumu, 15 adımlık telefon+Wear uçtan uca test, ekran görüntüleri `build/e2e/`, logcat FATAL kontrolü) — **15/15 geçti** (temiz veriyle, tekrarlanabilir)
+- [x] **Sistem Sağlığı kartı** (Ayarlar): bildirim izni / kesin alarm izni / pil optimizasyonu durumu + sistem ayarına yönlendirme (`SystemHealthCard.kt`)
+- [x] **Alarmı Test Et** butonu (tam ekran alarmı anında açar); bildirim ayar satırları tüm satıra tıklanabilir (`toggleable`)
+- [x] Test kılavuzu: `docs/15-test-ortami-ve-e2e.md`
 - [x] `app/schemas/.../8.json` üretildi (Room schema export)
 
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar

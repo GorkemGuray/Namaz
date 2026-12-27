@@ -417,4 +417,13 @@
     <string name="ongoing_notification_title">Next Prayer</string>
     <string name="ongoing_notification_text">%1$s • %2$s</string>
     <string name="common_back">Back</string>
+    <string name="settings_test_alarm">Test Alarm</string>
+    <string name="settings_system_health">System Health</string>
+    <string name="health_title">Notification and alarm reliability</string>
+    <string name="health_notifications">Notification permission</string>
+    <string name="health_exact_alarm">Exact alarm permission</string>
+    <string name="health_battery">Battery optimization</string>
+    <string name="health_status_on">Ready</string>
+    <string name="health_status_off">Off</string>
+    <string name="health_action_open">Open</string>
 </resources>

@@ -1,6 +1,7 @@
 package co.gorkem.namaz.ui.screens.settings
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +22,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
@@ -268,13 +270,19 @@ fun NotificationSettingsGroup(
                     trailingContent = {
                         Switch(
                             checked = preferences.prayerVoiceEnabled,
-                            onCheckedChange = { viewModel.setPrayerVoiceEnabled(it) }
+                            onCheckedChange = null
                         )
                     },
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
-                    modifier = Modifier.clip(MaterialTheme.shapes.large)
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .toggleable(
+                            value = preferences.prayerVoiceEnabled,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.setPrayerVoiceEnabled(it) }
+                        )
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -295,13 +303,19 @@ fun NotificationSettingsGroup(
                     trailingContent = {
                         Switch(
                             checked = preferences.fullScreenAlarmEnabled,
-                            onCheckedChange = { viewModel.setFullScreenAlarmEnabled(it) }
+                            onCheckedChange = null
                         )
                     },
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
-                    modifier = Modifier.clip(MaterialTheme.shapes.large)
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .toggleable(
+                            value = preferences.fullScreenAlarmEnabled,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.setFullScreenAlarmEnabled(it) }
+                        )
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -322,17 +336,24 @@ fun NotificationSettingsGroup(
                     trailingContent = {
                         Switch(
                             checked = preferences.ongoingNotificationEnabled,
-                            onCheckedChange = { viewModel.setOngoingNotificationEnabled(it) }
+                            onCheckedChange = null
                         )
                     },
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
-                    modifier = Modifier.clip(MaterialTheme.shapes.large)
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .toggleable(
+                            value = preferences.ongoingNotificationEnabled,
+                            role = Role.Switch,
+                            onValueChange = { viewModel.setOngoingNotificationEnabled(it) }
+                        )
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                val testNotificationCity = stringResource(R.string.test_notification_city)
                 var isPlayingSound by remember { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
 
@@ -376,6 +397,38 @@ fun NotificationSettingsGroup(
                         text = stringResource(
                             if (isPlayingSound) R.string.settings_stop_sound else R.string.settings_test_sound
                         ),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                FilledTonalButton(
+                    onClick = {
+                        val now = System.currentTimeMillis()
+                        val intent = Intent(context, co.gorkem.namaz.service.PrayerAlarmActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            putExtra(co.gorkem.namaz.service.PrayerAlarmActionReceiver.EXTRA_PRAYER_NAME, co.gorkem.namaz.domain.model.PrayerName.OGLE.name)
+                            putExtra(co.gorkem.namaz.service.PrayerAlarmActionReceiver.EXTRA_PRAYER_TIME, "13:05")
+                            putExtra(co.gorkem.namaz.service.PrayerAlarmActionReceiver.EXTRA_CITY_NAME, testNotificationCity)
+                            putExtra(co.gorkem.namaz.service.PrayerAlarmActionReceiver.EXTRA_NOTIFICATION_ID, NotificationHelper.TEST_NOTIFICATION_ID)
+                            putExtra(co.gorkem.namaz.service.PrayerAlarmActionReceiver.EXTRA_WINDOW_END_MS, now + 30 * 60 * 1000L)
+                        }
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsActive,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.settings_test_alarm),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

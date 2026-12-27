@@ -417,4 +417,13 @@
     <string name="ongoing_notification_title">Sıradaki Vakit</string>
     <string name="ongoing_notification_text">%1$s • %2$s</string>
     <string name="common_back">Geri</string>
+    <string name="settings_test_alarm">Alarmı Test Et</string>
+    <string name="settings_system_health">Sistem Sağlığı</string>
+    <string name="health_title">Bildirim ve alarm güvenilirliği</string>
+    <string name="health_notifications">Bildirim izni</string>
+    <string name="health_exact_alarm">Kesin alarm izni</string>
+    <string name="health_battery">Pil optimizasyonu</string>
+    <string name="health_status_on">Hazır</string>
+    <string name="health_status_off">Kapalı</string>
+    <string name="health_action_open">Aç</string>
 </resources>

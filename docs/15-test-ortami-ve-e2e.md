@@ -1,0 +1,115 @@
+# 15 — Test Ortamı ve Uçtan Uca (E2E) Test Kılavuzu
+
+> Bu doküman, telefon + Wear OS emülatörlerinde uçtan uca test ortamının nasıl kurulacağını, otomatik E2E scriptini ve manuel testleri anlatır.
+
+## 1. Gereksinimler
+
+- macOS + Android SDK + `adb` + `android` CLI (`~/.local/bin/android`) PATH'te
+- AVD'ler: `Medium_Phone_API_36.1` (1080×2400, Türkçe) ve `Wear_OS_XL_Round` (450×450, İngilizce)
+- Derlenmiş APK'lar: `app/build/outputs/apk/debug/app-debug.apk`, `wear/build/outputs/apk/debug/wear-debug.apk`
+
+Emülatör durumu:
+
+```bash
+android emulator list
+adb devices
+```
+
+Tek seferlik başlatma (iki terminal veya arka planda):
+
+```bash
+android emulator start Medium_Phone_API_36.1
+android emulator start Wear_OS_XL_Round
+```
+
+> Not: `android emulator start` komutu cihaz tamamen açılana kadar bekler. `Medium_Phone_API_36.1` ilk kurulumda/sıfırlamada açılışta sistem dilini Türkçe kabul eder; Wear emülatörü İngilizce olduğu için E2E kontrol metinleri iki dile göre yazılmıştır.
+> Disk dolarsa (`INSTALL_FAILED_INSUFFICIENT_STORAGE`) emülatörü kapatıp `emulator -avd Medium_Phone_API_36.1 -wipe-data` ile sıfırlamak gerekir (debug APK ~253 MB açılmış boyut ister).
+
+## 2. Otomatik E2E Testi
+
+Tek komut (gerekiyorsa APK derler, emülatör yoksa başlatır, bitince kendi başlattıklarını kapatır):
+
+```bash
+scripts/e2e.sh
+```
+
+Seçenekler:
+
+```bash
+SKIP_BUILD=1 scripts/e2e.sh                 # yeniden derlemeden çalıştır
+scripts/e2e.sh --skip-wear                  # sadece telefon
+SKIP_BUILD=1 scripts/e2e.sh --skip-install  # APK kurulumunu ve veri sıfırlamayı atla
+python3 scripts/e2e_test.py --keep-state    # uygulama verisini silmeden çalıştır
+```
+
+> Script varsayılan olarak her çalıştırmada uygulama verisini sıfırlar (`pm clear`) ve izinleri yeniden verir; bu sayede E2E deterministik olur. İlk klavye açılışında çıkabilen "Try out your stylus" sistem penceresi script tarafından kapatılır ve `stylus_handwriting_enabled=0` ayarlanır.
+
+Script doğrudan da çalıştırılabilir (emülatörler açıkken):
+
+```bash
+python3 scripts/e2e_test.py --phone emulator-5554 --wear emulator-5556
+```
+
+Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png`).
+
+### Neyi test ediyor? (15 adım, uçtan uca)
+
+**Telefon (TR):**
+1. Vakitler ekranı + vakit listesi açılır (izin diyalogları kapatılır).
+2. Hero kart, geri sayım, kaynak çipi ("Aladhan • çevrimdışı yedekli" / "Diyanet • çevrimdışı").
+3. Tesbihat sekmesi → rehberli akış → Serbest Sayaç + medallion.
+4. Kaza: 5 vakit satırı, `+` → "Geri Al" snackbar'ı → geri al; Borç Hesapla → "1 yıl" → "Her vakit için öneri: 365" → iptal.
+5. Kıble sekmesi + Takvim (geri okuyla Vakitler'e dönüş).
+6. Ayarlar: Sistem Sağlığı kartı, bildirimleri açma, **sürekli geri sayım bildirimi** (`dumpsys notification` ile `namaz_ongoing_countdown` doğrulaması), **Alarmı Test Et** → tam ekran "Vakit Geldi" → Durdur.
+7. Veri kaynağı: Diyanet Çevrimdışı ↔ Aladhan geçişi ve kaynak çipi.
+8. Uçak modu: Aladhan seçiliyken ağ kapalı yeniden açılışta offline Diyanet yedeğiyle vakitlerin gelmesi.
+9. Şehir arama: konum seçici → "silivri" → "İstanbul / Silivri, Türkiye" sonucu (çevrimdışı TR ilçe araması).
+10. Logcat'te FATAL kontrolü.
+
+**Wear OS (EN, temiz veri):**
+11. Ana ekran + bağımsız offline Diyanet vakitleri (Fajr, Dhuhr...).
+12. `open_route=qada` deep link ile Kaza ekranı.
+13. Kaza `+` / `−` ve toplam borç güncellemesi.
+14. Uygulamayı kapatıp açınca kaza sayacının kalıcılığı.
+15. Logcat'te FATAL kontrolü.
+
+### Bilinen test sınırlamaları (manuel test gerekir)
+
+- **Telefon ↔ Wear gerçek Data Layer senkronu:** İki emülatör paired değilse mesaj/DataItem köprüsü fiziksel cihazda veya Wear eşleştirmesi yapılmış emülatörde test edilmeli. Birim testleri `WearDataLayerParseTest`, `WearPrayerRepositoryTest` ve `WearSyncMappingTest` kapsar.
+- **Widget:** `adb shell cmd appwidget` ile widget ekleme desteklenmiyor; ana ekranda manuel eklenip tema/kerahat/Chronometer kontrol edilmeli.
+- **Gerçek zamanlı vakit bildirimi:** Vakit saati gelmeden WorkManager/Alarm tetiklenmesi manuel beklenir; **Alarmı Test Et** butonu tam ekran alarmı, "Sesi Dene" bildirim + ezan sesini doğrular.
+- **Dil/tema/karanlık mod:** E2E varsayılan TR/EN ve Emerald temasıyla çalışır; Karanlık/Galaksi temaları ve İngilizce telefon arayüzü manuel veya ayrı senaryoyla kontrol edilmelidir.
+- **Kıble pusulası:** Emülatörde sensör/mock konum (`adb emu geo fix` API 36'da çalışmıyor) nedeniyle "Konum alınıyor..." kalabilir; statik/gerçek cihaz testi gerekir.
+
+## 3. Manuel Test Kontrol Listesi
+
+- [ ] Temiz kurulum: uygulama ilk açılışta konum izni + arka plan konum bilgisi; varsayılan konum uyarısı görünür.
+- [ ] Diyanet Çevrimdışı seçiliyken uçak modunda tüm vakitler cihazda hesaplanır (Aladhan'a istek yok).
+- [ ] Aladhan seçiliyken internet kesilince offline Diyanet yedeği devreye girer.
+- [ ] Tam ekran alarm: kilit ekranı üzerinde açılır, Durdur/Ertele çalışır; vakit bitimine 15 dk kala Ertele gizlenir.
+- [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
+- [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
+- [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
+- [ ] Tesbihat: rehberli kısa/uzun akış, medallion serbest sayaç, tur tamamlanınca haptik, ekran döndürme.
+- [ ] Ayarlar: Sistem Sağlığı kartı izin durumlarını doğru gösterir, "Aç" butonları ilgili sistem ekranına gider.
+- [ ] Tema: 11 tema ve karanlık mod; özellikle Kaza/Tesbihat/Ayarlar kontrastı.
+- [ ] Dil: TR ↔ EN geçişi, bildirimlerde ve Wear'da dil senkronu.
+- [ ] Wear: bağımsız vakitler, kaza ekranı, zikirmatik medallion, tile + 5 komplikasyon (Kaza Borcu dahil), deep link.
+
+## 4. Birim / Derleme / Lint Kapıları
+
+```bash
+./gradlew test
+./gradlew :app:assembleDebug :wear:assembleDebug
+./gradlew :app:lintDebug :wear:lintDebug
+python3 scripts/check_string_mirror.py
+scripts/e2e.sh
+```
+
+## 5. Bu Turda Eklenen Test Altyapısı Dışı İyileştirmeler
+
+- `SystemHealthCard`: Ayarlar → Sistem Sağlığı (bildirim izni, kesin alarm izni, pil optimizasyonu + sistem ayarına yönlendirme).
+- Ayarlar'da bildirim satırları (ezan sesi, tam ekran alarm, sürekli geri sayım) tüm satıra tıklanabilir hale getirildi (`toggleable`, erişilebilirlik).
+- **Alarmı Test Et** butonu: tam ekran alarm ekranını anında açar.
+- `scripts/e2e.sh` + `scripts/e2e_test.py`: otomatik emülatör başlatma, APK kurulumu, 15 adımlık E2E, ekran görüntüsü ve logcat FATAL kontrolü.
+- Önceki tur: artık yıl imza düzeltmesi, Wear `PrayerQadaComplicationService` + `open_route=qada` deep link.

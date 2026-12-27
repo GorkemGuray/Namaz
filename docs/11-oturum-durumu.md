@@ -16,6 +16,7 @@
 - **Alarm/Bildirim:** Tam ekran `PrayerAlarmActivity` (kilit ekranı, Durdur/Ertele, pencere sonu kontrolü), bildirim aksiyonları, sürekli Chronometer bildirimi, iki yeni ayar anahtarı.
 - **Wear:** Offline Diyanet, kaza ekranı + telefonla iki yönlü senkron (`/namaz_qada_data`, `/namaz_qada_action`), medallion/tur sayacı, güncel tema token'ları.
 - **Doğrulama:** `./gradlew test`, `:app:assembleDebug`, `:wear:assembleDebug`, `:app:lintDebug`, `:wear:lintDebug` (0 error), `scripts/check_string_mirror.py` yeşil.
+- **E2E test ortamı:** `scripts/e2e.sh` / `scripts/e2e_test.py` ile telefon+Wear emülatöründe 15 adımlık uçtan uca test (15/15 geçti); kılavuz `docs/15-test-ortami-ve-e2e.md`. Yeni: Sistem Sağlığı kartı, Alarmı Test Et, Wear Kaza komplikasyonu + `open_route=qada` deep link, artık yıl düzeltmesi.
 - **Kaldığı yer / sonraki işler:** `docs/14` "Sonraki Agent İçin Notlar" bölümü (artık yıl motor sınırı, kaza sync kuyruğu, emülatör görsel doğrulama, opsiyonel kaza komplikasyonu).
 
 ## Güncel Durum

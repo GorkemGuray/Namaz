@@ -118,6 +118,10 @@ fun SettingsScreen(
                 )
             }
 
+            SettingsSection(title = stringResource(R.string.settings_system_health)) {
+                SystemHealthCard()
+            }
+
             SettingsSection(title = stringResource(R.string.settings_notifications)) {
                 NotificationSettingsGroup(
                     preferences = preferences,
