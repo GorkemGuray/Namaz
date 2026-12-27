@@ -651,8 +651,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         const baseUrl = isEN 
-            ? "https://gorkemguray.github.io/Namaz/en/" 
-            : "https://gorkemguray.github.io/Namaz/";
+            ? "https://namaz.gorkem.co/en/" 
+            : "https://namaz.gorkem.co/";
             
         if (cityName) {
             const queryCityKey = isEN ? 'city' : 'sehir';

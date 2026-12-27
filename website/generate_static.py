@@ -13,8 +13,8 @@ import xml.etree.ElementTree as ET
 import os, json
 from datetime import date
 
-BASE_URL_TR = "https://gorkemguray.github.io/Namaz"
-BASE_URL_EN = "https://gorkemguray.github.io/Namaz/en"
+BASE_URL_TR = "https://namaz.gorkem.co"
+BASE_URL_EN = "https://namaz.gorkem.co/en"
 TODAY = date.today().isoformat()
 WEBSITE_DIR = os.path.dirname(os.path.abspath(__file__))
 

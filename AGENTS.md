@@ -19,6 +19,7 @@ Uygulama build alıp başarıyla derlenmektedir. Temel özellikler tamamlanmış
 - **Wear senkron:** `WearPrayerData.qadaCounts`, phone `WearSyncManager.syncQadaCounts` → `/namaz_qada_data`; watch `WearDataLayerService.sendQadaAction` → `/namaz_qada_action`; phone `WearActionListenerService` (manifest: MESSAGE_RECEIVED + wear scheme). Watch `WearQadaScreen` + `WearApp` "qada" route; WearHomeScreen'de "Kaza · toplam" butonu.
 - **Dikkat:** `QadaRepositoryImpl` ikinci parametre `QadaHistoryDao? = null` (testler için); Hilt `RoomModule.provideQadaHistoryDao` sağlar. Diyanet motoru artık yıllarda `signatureDayIndex()` ile non-leap gün indeksine eşlenir (29 Şubat → 1 Mart indeksi).
 - **Test ortamı:** `scripts/e2e.sh` (APK derle + emülatörleri başlat + kur + 16 adımlık telefon/Wear E2E; `SKIP_BUILD=1`, `--skip-wear`, `--skip-install`, `--keep-state`). Kılavuz ve manuel kontrol listesi: `docs/15-test-ortami-ve-e2e.md`. Varsayılan olarak uygulama verisini sıfırlar (`pm clear`) ve izinleri yeniden verir; ilk klavye stylus penceresini kapatır.
+- **v2.0 F16:** Özel alan adı `namaz.gorkem.co`: `website/CNAME`, tüm site URL/canonical/sitemap/robots, `UpdateChecker.VERSION_JSON_URL`; DNS CNAME `namaz` → `gorkemguray.github.io` ve GitHub Pages custom domain kullanıcı tarafından ayarlanacak.
 - **v2.0 F15:** Play Console hazırlığı: release.yml AAB üretimi (`bundleRelease`) + 4 asset; varsayılan versionCode 18; TR/EN featureGraphic; `website/privacy.html` + `website/en/privacy.html`; `docs/18-play-console-yayin.md` (Data Safety, background location, full-screen/exact alarm, Wear form factor, closed testing). Release ABI filtresi `-PallAbis=true` ile kapatılabilir.
 - **v2.0 F14:** IzzyOnDroid yayın hazırlığı: Fastlane metadata (`fastlane/metadata/android/{tr-TR,en-US}`), `PRIVACY.md`, `docs/17-izzyondroid-yayin.md`; `UpdateDownloader` + `REQUEST_INSTALL_PACKAGES` kaldırıldı (güncelleme GitHub Releases sayfasını açar); release ABI filtresi (arm64-v8a/armeabi-v7a, 27 MB). Not: release.yml `KEYSTORE_BASE64/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD` secrets bekler; v2.0.0 tag'i ve gerçek keystore henüz yok.
 - **v2.0 F13 (387 string anahtarı):** Repo temizliği (kök geçici dosyalar, `.idea`/araç klasörleri, ölü `QadaSettingsGroup` + eski `domain/calculator`), kullanılmayan 27 string temizliği, README yeniden yazımı, `docs/16-fdroid-yayin-hazirligi.md`.
@@ -681,7 +682,7 @@ Projede iki adet otomatik iş akışı (workflow) tanımlıdır:
 - **Secrets**: Her iki workflow da repo bazındaki `RELEASE_REPO_TOKEN` secret'ını kullanır.
 
 ### Uygulama İçi Güncelleme Kontrolü
-- **UpdateChecker** (`util/UpdateChecker.kt`): `https://gorkemguray.github.io/Namaz/version.json` endpoint'inden JSON verisini okur, semantik versiyon karşılaştırması yapar (`isNewerThan`).
+- **UpdateChecker** (`util/UpdateChecker.kt`): `https://namaz.gorkem.co/version.json` endpoint'inden JSON verisini okur, semantik versiyon karşılaştırması yapar (`isNewerThan`).
 - **UpdateBanner** (`ui/components/UpdateBanner.kt`): Ana ekranda LazyColumn'ın ilk item'i olarak render edilir. İki mod: otomatik (haftada 1) ve manuel. Banner'da "İndir" butonu GitHub Releases sayfasını Intent ile açar.
 - **UpdateCheckButton** (`ui/components/UpdateCheckButton.kt`): Ayarlar sayfasında manuel kontrol butonu.
 - **Throttle**: `UserPreferencesRepository.lastUpdateCheckMs` ile haftada 1'den fazla otomatik kontrol yapılmaz.
@@ -689,7 +690,7 @@ Projede iki adet otomatik iş akışı (workflow) tanımlıdır:
 
 ### Web Sitesi ve SEO (`website/`)
 
-Tanıtım sitesi `gorkemguray.github.io/Namaz` adresinde GitHub Pages üzerinden yayınlanır. **Hibrit prerendering** yaklaşımı kullanır: her şehir için statik HTML (title, meta, JSON-LD, OG etiketleri gömülü), vakit değerleri JS ile canlı doldurulur.
+Tanıtım sitesi `namaz.gorkem.co` adresinde GitHub Pages üzerinden yayınlanır. **Hibrit prerendering** yaklaşımı kullanır: her şehir için statik HTML (title, meta, JSON-LD, OG etiketleri gömülü), vakit değerleri JS ile canlı doldurulur.
 
 **Önemli dosyalar:**
 - `website/index.html` + `website/en/index.html` — ana sayfalar

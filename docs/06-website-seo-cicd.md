@@ -2,7 +2,7 @@
 
 ## 1. Website Yapısı (`website/`)
 
-Canlı adres: `gorkemguray.github.io/Namaz`. Hibrit prerendering: her şehir için statik HTML (title/meta/JSON-LD/OG gömülü), vakit değerleri JS ile canlı doldurulur.
+Canlı adres: `namaz.gorkem.co` (özel alan adı; GitHub Pages `CNAME` → `namaz.gorkem.co`, DNS CNAME `namaz` → `gorkemguray.github.io`). Hibrit prerendering: her şehir için statik HTML (title/meta/JSON-LD/OG gömülü), vakit değerleri JS ile canlı doldurulur.
 
 | Dosya/Dizin | Açıklama |
 |-------------|----------|

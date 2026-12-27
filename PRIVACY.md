@@ -23,7 +23,7 @@ Bu veriler uygulamayı kaldırdığınızda silinir. İsterseniz Ayarlar → Ver
 ## Ağ istekleri
 - **Aladhan API** (`api.aladhan.com`): Namaz vakitlerini almak için koordinat/şehir, ay/yıl ve hesaplama yöntemi gönderilir.
 - **OpenStreetMap Nominatim** (`nominatim.openstreetmap.org`): Aladhan seçiliyken yedek şehir araması için arama metni gönderilir.
-- **GitHub** (`gorkemguray.github.io/Namaz/version.json`): Sürüm kontrolü (haftada en fazla bir otomatik) ve yeni sürüm sayfasını açma.
+- **GitHub** (`namaz.gorkem.co/version.json`): Sürüm kontrolü (haftada en fazla bir otomatik) ve yeni sürüm sayfasını açma.
 
 Çevrimdışı Diyanet motoru seçiliyken vakitler cihazda hesaplanır; internet kullanılmaz.
 

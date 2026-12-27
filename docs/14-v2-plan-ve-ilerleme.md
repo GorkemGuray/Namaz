@@ -176,9 +176,16 @@
 - [x] `release.yml`: imzalı APK'lara ek olarak **AAB** (`bundleRelease`) üretimi ve Release'e yükleme (`Namaz-*-app-release.aab`, `Namaz-*-wear-release.aab`)
 - [x] Varsayılan sürüm `versionCode=18` / `versionName=2.0.0` (tag sayısı 18 ile uyumlu); changelog 18
 - [x] Play mağaza görseli: TR/EN `featureGraphic.png` (1024×500); mevcut ikon + 4 telefon + 1 saat ekran görüntüsü Fastlane altında
-- [x] Herkese açık gizlilik politikası sayfaları: `website/privacy.html` (TR) + `website/en/privacy.html` (EN) → `https://gorkemguray.github.io/Namaz/privacy.html`
+- [x] Herkese açık gizlilik politikası sayfaları: `website/privacy.html` (TR) + `website/en/privacy.html` (EN) → `https://namaz.gorkem.co/privacy.html`
 - [x] `docs/18-play-console-yayin.md`: uygulama oluşturma, mağaza metinleri, Data Safety, arka plan konum videosu/beyanı, tam ekran/kesin alarm gerekçesi, Wear OS form factor, 12 testçi/14 gün kapalı test planı ve davet metni
 - [x] Release build `-PallAbis=true` bayrağıyla emülatör R8 testine hazır hale getirildi
+
+### F16 — Özel alan adı: namaz.gorkem.co ✅ (kod tarafı)
+- [x] `website/CNAME` = `namaz.gorkem.co`
+- [x] Website, canonical/hreflang/OG/JSON-LD, robots.txt, sitemap ve 1959 statik şehir sayfası yeni alana göre güncellendi (`generate_static.py` yeniden çalıştırıldı)
+- [x] `UpdateChecker` sürüm kontrolü `https://namaz.gorkem.co/version.json`
+- [x] README, PRIVACY.md, Play/website dokümanları yeni URL'lere güncellendi (privacy: `https://namaz.gorkem.co/privacy.html`)
+- [ ] Kullanıcı adımları: DNS CNAME `namaz` → `gorkemguray.github.io`; GitHub Pages Custom domain `namaz.gorkem.co` + Enforce HTTPS; site deploy sonrası Play Console privacy URL'sini güncelle
 
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 

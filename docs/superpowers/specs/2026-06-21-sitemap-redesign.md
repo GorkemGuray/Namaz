@@ -4,7 +4,7 @@ This document details the redesign of the Namaz Vakitleri website's sitemap gene
 
 ## 1. Problem Statement
 
-Google Search Console (GSC) currently rejects the sitemap for `https://gorkemguray.github.io/Namaz-App/`. The key reasons identified are:
+Google Search Console (GSC) currently rejects the sitemap for `https://namaz.gorkem.co-App/`. The key reasons identified are:
 - **Index Parsing Overhead:** GSC has to parse `sitemap_index.xml` and then fetch/parse two additional XML files (`sitemap-tr.xml` and `sitemap-en.xml`), which frequently fails or times out when hosted on subfolder-based GitHub Pages.
 - **Lack of Multilingual Alternate Mapping:** The site serves both Turkish (`/sehir/`) and English (`/en/city/`) versions of each city page, but the sitemap does not declare these alternates via the `xhtml:link` namespace.
 - **Redundant/Fragile XML Structure:** The list of cities is hardcoded inside large, static XML files, making updates and validation prone to syntax errors.
@@ -25,10 +25,10 @@ We will declare the XHTML namespace:
 For every city URL that exists in both languages, we will cross-reference both versions. For example:
 ```xml
   <url>
-    <loc>https://gorkemguray.github.io/Namaz-App/sehir/abana/</loc>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://gorkemguray.github.io/Namaz-App/sehir/abana/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://gorkemguray.github.io/Namaz-App/en/city/abana/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://gorkemguray.github.io/Namaz-App/sehir/abana/" />
+    <loc>https://namaz.gorkem.co-App/sehir/abana/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://namaz.gorkem.co-App/sehir/abana/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://namaz.gorkem.co-App/en/city/abana/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://namaz.gorkem.co-App/sehir/abana/" />
     <lastmod>2026-06-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
@@ -61,7 +61,7 @@ We will update `generate_static.py` to:
 3. Generate the static HTML city index pages and individual city folders.
 
 ### F. Update Configuration Files
-- Update `robots.txt` to point to `https://gorkemguray.github.io/Namaz-App/sitemap.xml`.
+- Update `robots.txt` to point to `https://namaz.gorkem.co-App/sitemap.xml`.
 - Remove `sitemap_index.xml`, `sitemap-tr.xml`, and `sitemap-en.xml`.
 
 ---

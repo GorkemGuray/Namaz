@@ -31,7 +31,7 @@ Kaynak metinler `fastlane/metadata/android/tr-TR` ve `en-US` altında hazır:
 - **Wear OS screenshots:** `fastlane/.../images/wearScreenshots/1.png` (480×480)
 - **Category:** Lifestyle (alternatif: Tools) · **Tags:** prayer times, qibla, ramadan
 - **Contact email:** GitHub/kişisel e-posta adresin
-- **Privacy policy URL:** `https://gorkemguray.github.io/Namaz/privacy.html` (EN: `/Namaz/en/privacy.html`) — `website/privacy.html` gh-pages'e dağıtıldığında yayında olur.
+- **Privacy policy URL:** `https://namaz.gorkem.co/privacy.html` (EN: `/Namaz/en/privacy.html`) — `website/privacy.html` gh-pages'e dağıtıldığında yayında olur.
 
 ## 4. App Content (Uygulama İçeriği) Beyanları
 

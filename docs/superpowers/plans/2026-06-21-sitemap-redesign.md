@@ -9,7 +9,7 @@
 **Tech Stack:** Python 3 (xml.etree.ElementTree), JSON, robots.txt
 
 ## Global Constraints
-- Target URL path: `https://gorkemguray.github.io/Namaz-App/`
+- Target URL path: `https://namaz.gorkem.co-App/`
 - Sitemap path: `website/sitemap.xml`
 - Output formatting: Indented XML with encoding declaration (`<?xml version="1.0" encoding="UTF-8"?>`)
 
@@ -200,7 +200,7 @@ git commit -m "feat: generate unified multilingual sitemap.xml from cities.json"
 - Test: Verify the sitemap URL points to `sitemap.xml` instead of `sitemap_index.xml`.
 
 - [ ] **Step 1: Edit robots.txt**
-Change `Sitemap: https://gorkemguray.github.io/Namaz-App/sitemap_index.xml` to `Sitemap: https://gorkemguray.github.io/Namaz-App/sitemap.xml`.
+Change `Sitemap: https://namaz.gorkem.co-App/sitemap_index.xml` to `Sitemap: https://namaz.gorkem.co-App/sitemap.xml`.
 
 - [ ] **Step 2: Commit robots.txt**
 ```bash
