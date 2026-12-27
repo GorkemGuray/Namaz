@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-release:
-    name: Build & Release Debug APKs
+    name: Build & Release Signed APK/AAB
     runs-on: ubuntu-latest
 
     permissions:
@@ -56,6 +56,7 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
           ./gradlew :app:assembleRelease :wear:assembleRelease \
+            :app:bundleRelease :wear:bundleRelease \
             -PciVersionName=${{ steps.version.outputs.versionName }} \
             -PciVersionCode=${{ steps.version.outputs.versionCode }} \
             --no-daemon
@@ -86,6 +87,26 @@ jobs:
             echo "ERROR: Wear APK not found at ${WEAR_APK}"
             exit 1
           fi
+          APP_AAB="app/build/outputs/bundle/release/app-release.aab"
+          APP_AAB_RENAMED="Namaz-${VERSION}-app-release.aab"
+          if [ -f "$APP_AAB" ]; then
+            cp "$APP_AAB" "$APP_AAB_RENAMED"
+            echo "appAab=${APP_AAB_RENAMED}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: App AAB not found at ${APP_AAB}"
+            exit 1
+          fi
+
+          WEAR_AAB="wear/build/outputs/bundle/release/wear-release.aab"
+          WEAR_AAB_RENAMED="Namaz-${VERSION}-wear-release.aab"
+          if [ -f "$WEAR_AAB" ]; then
+            cp "$WEAR_AAB" "$WEAR_AAB_RENAMED"
+            echo "wearAab=${WEAR_AAB_RENAMED}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Wear AAB not found at ${WEAR_AAB}"
+            exit 1
+          fi
+
           APP_SHA256=$(sha256sum "$APP_APK_RENAMED" | awk '{print $1}')
           echo "appSha256=${APP_SHA256}" >> "$GITHUB_OUTPUT"
           echo "App SHA256: ${APP_SHA256}"
@@ -111,6 +132,8 @@ jobs:
           files: |
             ${{ steps.artifacts.outputs.appApk }}
             ${{ steps.artifacts.outputs.wearApk }}
+            ${{ steps.artifacts.outputs.appAab }}
+            ${{ steps.artifacts.outputs.wearAab }}
           draft: false
           prerelease: false
 

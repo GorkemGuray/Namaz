@@ -36,8 +36,10 @@ android {
             if (releaseKeystore.exists() && !System.getenv("KEYSTORE_PASSWORD").isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            if (project.findProperty("allAbis") != "true") {
+                ndk {
+                    abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                }
             }
             isMinifyEnabled = true
             proguardFiles(
@@ -128,7 +130,7 @@ dependencies {
 }
 
 fun getVersionCode(): Int {
-    return (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 2
+    return (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 18
 }
 
 fun getVersionName(): String {

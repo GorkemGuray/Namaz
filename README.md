@@ -25,7 +25,7 @@ Hazır APK'lar her sürümde GitHub Actions tarafından derlenip yayınlanır:
 Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki banner veya **Ayarlar → Güncellemeleri Kontrol Et**.
 
 > **Minimum gereksinim:** Android 7.0 (API 24+) telefon · Wear OS 4.0 (API 30+) saat.
-> **IzzyOnDroid:** Başvuru hazırlığı tamamlandı; rehber [`docs/17-izzyondroid-yayin.md`](docs/17-izzyondroid-yayin.md). F-Droid ana deposu analizi için [`docs/16`](docs/16-fdroid-yayin-hazirligi.md). Gizlilik: [`PRIVACY.md`](PRIVACY.md).
+> **IzzyOnDroid:** Başvuru hazırlığı tamamlandı; rehber [`docs/17-izzyondroid-yayin.md`](docs/17-izzyondroid-yayin.md). F-Droid ana deposu analizi için [`docs/16`](docs/16-fdroid-yayin-hazirligi.md). Gizlilik: [`PRIVACY.md`](PRIVACY.md) · yayında: https://gorkemguray.github.io/Namaz/privacy.html · Play Console rehberi: [`docs/18`](docs/18-play-console-yayin.md).
 
 ---
 

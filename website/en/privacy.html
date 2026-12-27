@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Prayer Times</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4efe3;color:#1e2a24;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-family:Georgia,serif;color:#104a3a;font-size:2rem;margin-bottom:4px}
+h2{color:#104a3a;margin-top:32px}
+.meta{color:#5b6b62;font-size:.9rem;margin-bottom:24px}
+a{color:#0f6b4f}
+.card{background:#fffdf7;border:1px solid #e3dbc8;border-radius:16px;padding:20px 24px;margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy Policy</h1>
+<div class="meta">Last updated: 27 December 2026 · Prayer Times (<code>co.gorkem.namaz</code>, phone + Wear OS) · <a href="/Namaz/privacy.html">Türkçe</a></div>
+<div class="card"><strong>Summary:</strong> Prayer Times has no ads, analytics or tracking and requires no account. We run no servers; your settings, qada records, zikirs and location data are stored locally on your device.</div>
+<h2>Data stored on your device</h2>
+<ul>
+<li>Settings (theme, language, notification preferences, data source, manual location, iqamah/alert/hijri settings)</li>
+<li>Qada counters and history, zikir progress</li>
+<li>Cached prayer times</li>
+<li>Last automatic location (city/district/coordinates) — only to calculate prayer times and qibla</li>
+</ul>
+<p>This data is deleted when you uninstall the app. You may export it as JSON via Settings → Backup; the file is stored wherever you choose.</p>
+<h2>Permissions used</h2>
+<ul>
+<li><strong>Location (approximate/precise, optional background):</strong> to calculate prayer times and qibla and to resolve city/district. No continuous background GPS; location is refreshed only after movements greater than 10 km.</li>
+<li><strong>Notifications:</strong> prayer, iqamah, special-day reminders and optional ongoing countdown.</li>
+<li><strong>Exact alarms:</strong> to deliver prayer notifications on time.</li>
+<li><strong>Do Not Disturb access (optional):</strong> used only if you enable "Silence during prayer".</li>
+<li><strong>Internet:</strong> for the network requests below.</li>
+</ul>
+<h2>Network requests</h2>
+<ul>
+<li><strong>Aladhan API</strong> (<code>api.aladhan.com</code>): coordinates/city, month/year and calculation method are sent to fetch prayer times.</li>
+<li><strong>OpenStreetMap Nominatim</strong> (<code>nominatim.openstreetmap.org</code>): search text is sent for fallback city search when Aladhan is selected.</li>
+<li><strong>GitHub</strong> (<code>gorkemguray.github.io/Namaz/version.json</code>): update check (at most once a week automatically) and opening the release page.</li>
+</ul>
+<p>With the offline Diyanet engine selected, prayer times are calculated on-device and no network is used.</p>
+<h2>Children</h2>
+<p>The app does not collect data specifically from children and has no age restriction.</p>
+<h2>Changes and contact</h2>
+<p>Material changes to this policy will be noted in the app release notes. Questions: <a href="https://github.com/GorkemGuray/Namaz/issues">github.com/GorkemGuray/Namaz/issues</a></p>
+</main>
+</body>
+</html>
