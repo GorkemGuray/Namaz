@@ -103,6 +103,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setOngoingNotificationEnabled(enabled) }
     }
 
+    fun setIqamahEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setIqamahEnabled(enabled) }
+    }
+
+    fun setIqamahMinutes(minutes: Int) {
+        viewModelScope.launch { preferencesRepository.setIqamahMinutes(minutes) }
+    }
+
     fun setCalculationMethod(method: Int) {
         viewModelScope.launch {
             preferencesRepository.setCalculationMethod(method)

@@ -129,6 +129,13 @@ fun SettingsScreen(
                 )
             }
 
+            SettingsSection(title = stringResource(R.string.settings_iqamah_section)) {
+                IqamahSettingsGroup(
+                    preferences = preferences,
+                    viewModel = viewModel
+                )
+            }
+
             LanguageSettingsGroup(
                 preferences = preferences,
                 viewModel = viewModel

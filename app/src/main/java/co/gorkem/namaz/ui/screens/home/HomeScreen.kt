@@ -99,6 +99,8 @@ fun HomeScreen(
     val isDefaultLocation by viewModel.isDefaultLocation.collectAsState()
     val shouldPromptNotifications by viewModel.shouldPromptNotifications.collectAsState()
     val dataSource by viewModel.dataSource.collectAsState()
+    val iqamahEnabled by viewModel.iqamahEnabled.collectAsState()
+    val iqamahMinutes by viewModel.iqamahMinutes.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(dashboard?.currentPeriod?.prayerName) {
@@ -250,6 +252,8 @@ fun HomeScreen(
                                 locationName = locationDisplay,
                                 hijriDate = hijriDateDisplay,
                                 ramadanCounters = ramadanCounters,
+                                iqamahEnabled = iqamahEnabled,
+                                iqamahMinutes = iqamahMinutes,
                                 onLocationClick = onLocationClick,
                                 onCountdownFinished = { viewModel.refreshDashboardImmediately() }
                             )

@@ -445,4 +445,10 @@
     <string name="backup_confirm_title">Yedekten geri yükle</string>
     <string name="backup_confirm_desc">Mevcut kaza, zikir ve ayar verilerin yedekteki bilgilerle değiştirilecek. Devam edilsin mi?</string>
     <string name="backup_summary">Kaza borcu: %1$d • Zikir: %2$d</string>
+    <string name="settings_iqamah_title">İkamet sayacı</string>
+    <string name="settings_iqamah_desc">Namaz vaktinden sonra ikamet okunacak saati gösterir</string>
+    <string name="settings_iqamah_minutes">İkamet süresi</string>
+    <string name="iqamah_minutes_value">%1$d dk</string>
+    <string name="iqamah_time_label">İkamet: %1$s</string>
+    <string name="settings_iqamah_section">İkamet</string>
 </resources>

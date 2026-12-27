@@ -92,6 +92,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
 - [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
 - [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
+- [ ] İkamet sayacı: Ayarlar'dan aç, 5/10/15/20 dk seç; Vakitler hero'sunda aktif/kuşlukta sıradaki vakit için ikamet saati görünür.
 - [ ] Veri Yedeği: JSON dışa aktar → dosyayı sakla → verileri değiştir → geri yükle → ayarlar/kaza/zikirler geri gelir; bozuk dosya hata verir.
 - [ ] Kıble: manuel konumla Güneşle Kıble kartı (gündüz yön tarifi, gece uyarısı); pusula modunda güneş çapraz satırı.
 - [ ] Tesbihat: rehberli kısa/uzun akış, medallion serbest sayaç, tur tamamlanınca haptik, ekran döndürme.
@@ -109,6 +110,16 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 python3 scripts/check_string_mirror.py
 scripts/e2e.sh
 ```
+
+## 4.1 Ertelenen Fiziksel Cihaz Testleri (sonraya bırakıldı)
+
+- Telefon ↔ Wear gerçek Data Layer senkronu (kaza kuyruğu, tema/dil) — paired emülatör veya fiziksel cihaz gerekir.
+- Gerçek manyetometre ile kıble pusulası hizalanması.
+- Kilit ekranı üzerinde tam ekran alarm + Ertele/Durdur.
+- Ana ekran widget ekleme, tema/kerahat/Chronometer görünümü.
+- Karanlık tema (KARANLIK/GALAKSI vb.) ve İngilizce arayüz görsel turu.
+
+Bu maddeler release öncesi fiziksel cihaz turunda işaretlenmeli.
 
 ## 5. Bu Turda Eklenen Test Altyapısı Dışı İyileştirmeler
 

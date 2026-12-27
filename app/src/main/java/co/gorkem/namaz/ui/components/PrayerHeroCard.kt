@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import co.gorkem.namaz.R
 import co.gorkem.namaz.domain.model.PrayerName
 import co.gorkem.namaz.domain.usecase.PrayerDashboardData
+import co.gorkem.namaz.domain.usecase.IqamahCalculator
 import co.gorkem.namaz.domain.usecase.PeriodType
 import co.gorkem.namaz.domain.usecase.RamadanCounters
 import co.gorkem.namaz.ui.theme.HeroCardShape
@@ -64,6 +65,8 @@ fun PrayerHeroCard(
     locationName: String,
     hijriDate: String = "",
     ramadanCounters: RamadanCounters? = null,
+    iqamahEnabled: Boolean = false,
+    iqamahMinutes: Int = 10,
     onLocationClick: () -> Unit = {},
     onCountdownFinished: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -170,6 +173,25 @@ fun PrayerHeroCard(
                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                         color = Color.White.copy(alpha = 0.72f)
                     )
+                }
+                if (iqamahEnabled) {
+                    val useNextPrayer = dashboard.currentPeriod.periodType == PeriodType.KUSLUK ||
+                        dashboard.currentPeriod.prayerName == PrayerName.GUNES
+                    val basePrayer = if (useNextPrayer) dashboard.nextPrayer.prayerName else dashboard.currentPeriod.prayerName
+                    val baseTime = if (useNextPrayer) {
+                        runCatching { LocalTime.parse(dashboard.nextPrayer.prayerTime, TIME_FORMAT) }.getOrNull()
+                    } else {
+                        dashboard.currentPeriod.startTime
+                    }
+                    if (baseTime != null) {
+                        val iqamahTime = IqamahCalculator.iqamahTime(baseTime, iqamahMinutes).format(TIME_FORMAT)
+                        Text(
+                            text = stringResource(basePrayer.nameRes) + " • " +
+                                stringResource(R.string.iqamah_time_label, iqamahTime),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft
+                        )
+                    }
                 }
             }
 

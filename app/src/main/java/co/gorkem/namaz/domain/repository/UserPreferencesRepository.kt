@@ -11,6 +11,8 @@ interface UserPreferencesRepository {
     suspend fun setPrayerVoiceEnabled(enabled: Boolean)
     suspend fun setFullScreenAlarmEnabled(enabled: Boolean) = Unit
     suspend fun setOngoingNotificationEnabled(enabled: Boolean) = Unit
+    suspend fun setIqamahEnabled(enabled: Boolean) = Unit
+    suspend fun setIqamahMinutes(minutes: Int) = Unit
     suspend fun setCalculationMethod(method: Int)
     suspend fun setSchool(school: Int)
     suspend fun setUseLocalCalculation(enabled: Boolean)

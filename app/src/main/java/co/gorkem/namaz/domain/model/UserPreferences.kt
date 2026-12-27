@@ -15,6 +15,8 @@ data class UserPreferences(
     val prayerVoiceEnabled: Boolean = false,
     val fullScreenAlarmEnabled: Boolean = true,
     val ongoingNotificationEnabled: Boolean = false,
+    val iqamahEnabled: Boolean = false,
+    val iqamahMinutes: Int = 10,
     val calculationMethod: Int = 13,
     val school: Int = 0,
     val useLocalCalculation: Boolean = false,

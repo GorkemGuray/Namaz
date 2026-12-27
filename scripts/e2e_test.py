@@ -360,6 +360,10 @@ def phone_flow(phone: Device, runner: TestRunner):
         phone.scroll_to(text="Yedeği Dışa Aktar")
         assert phone.has_text(text="Yedeği Geri Yükle"), "Yedek geri yükleme butonu yok"
         phone.screenshot(runner.artifacts, "07b_ayarlar_yedek")
+        phone.scroll_to(text="İkamet sayacı")
+        phone.tap(text="İkamet sayacı")
+        assert phone.wait_for(text="İkamet süresi", timeout=5), "İkamet süresi seçenekleri açılmadı"
+        phone.screenshot(runner.artifacts, "07c_iqamah")
     runner.step("Ayarlar: sürekli bildirim + tam ekran test alarmı", settings_notifications)
 
     def offline_mode():
@@ -369,6 +373,7 @@ def phone_flow(phone: Device, runner: TestRunner):
         phone.tap(desc="Geri")
         assert phone.wait_for(text="Vakitler", timeout=8)
         assert phone.wait_for(contains="Diyanet • çevrimdışı", timeout=10), "Çevrimdışı kaynak çipi yok"
+        assert phone.wait_for(contains="İkamet:", timeout=8), "Hero'da ikamet saati görünmedi"
         phone.screenshot(runner.artifacts, "08_offline_kaynak")
         phone.tap(desc="Ayarlar")
         assert phone.wait_for(text="Ayarlar", timeout=8)

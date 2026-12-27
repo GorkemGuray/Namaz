@@ -105,6 +105,13 @@
 - [x] Düzeltme: Wear `dataItems` başlangıç taramasında `/namaz_qada_data` dalı iç içe yanlış koşuldaydı; artık kaza verisi de açılışta okunuyor
 - [ ] **Kalan doğrulama:** Fiziksel cihaz veya paired emülatör ile telefon↔Wear gerçek Data Layer senkron testi (emülatörler paired değil; birim testleri ve kuyruk mantığı hazır)
 
+### F9 — İkamet Vakti Göstergesi ✅
+- [x] `UserPreferences.iqamahEnabled` / `iqamahMinutes` (DataStore anahtarları; varsayılan kapalı / 10 dk)
+- [x] `IqamahCalculator` (vakit + dakika, 0..60 sınırlama, gece sarması) + 3 test
+- [x] Ayarlar'da **İkamet sayacı** bölümü: açma switch'i + 5/10/15/20 dk seçenekleri (`IqamahSettingsGroup`)
+- [x] Vakitler hero'sunda aktif/kuşlukta sıradaki vaktin **"Öğle • İkamet: 13:23"** satırı
+- [x] E2E: Ayarlar'da ikamet toggle/süre seçenekleri ve Vakitler hero'sunda "İkamet:" doğrulaması
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
@@ -116,7 +123,8 @@
 7. **QadaSettingsGroup** eski ayar bileşeni kodda duruyor (SettingsScreen'den kaldırıldı); ileride silinebilir.
 8. **Eski `domain/calculator`** dosyaları (app) hâlâ duruyor ve testleri var; offline akış artık `:core` Diyanet motorunu kullanıyor. İleride sadeleştirilebilir.
 9. **Wear fontları:** Playfair/Amiri sadece app'te; Wear sistem fontu kullanıyor (boyut için). İstenirse Wear'a Playfair eklenebilir.
-10. **Cihaz üstü görsel doğrulama:** Telefon ve Wear emülatörlerinde yapıldı (bkz. F6). Tam ekran alarm ekranı ve gerçek saat senkronu emülatörde tetiklenmedi; fiziksel cihaz/paired emülatör testi sonraki adım.
+10. **Ertelenen fiziksel cihaz testleri (kullanıcı kararı, 27 Ara 2026):** Fiziksel telefon + Wear cihazında şunlar sonraya bırakıldı — telefon↔Wear gerçek Data Layer senkronu (kaza kuyruğu + tema/dil), gerçek manyetometre pusula hizalanması, kilit ekranı tam ekran alarm/erteleme, widget ekleme/tema/Chronometer, karanlık tema ve İngilizce arayüz görsel turu. E2E emülatör testleri ve birim testleri bu maddelerin yerine geçmez; release öncesi fiziksel cihaz turu yapılmalı.
+11. **Cihaz üstü görsel doğrulama:** Telefon ve Wear emülatörlerinde yapıldı (bkz. F6). Tam ekran alarm ekranı ve gerçek saat senkronu emülatörde tetiklenmedi; fiziksel cihaz/paired emülatör testi sonraki adım.
 
 ## Hızlı Doğrulama Komutları
 
@@ -128,6 +136,8 @@ python3 scripts/check_string_mirror.py
 ```
 
 ## Değişen / Eklenen Ana Dosyalar
+
+**Yeni (F9):** `IqamahCalculator.kt`, `IqamahCalculatorTest.kt`, `IqamahSettingsGroup.kt`.
 
 **Yeni (F7):** `domain/model/AppBackup.kt`, `data/backup/BackupCodec.kt`, `domain/usecase/BackupUseCase.kt`, `ui/screens/settings/BackupSettingsGroup.kt`, `core/.../QiblaSolar.kt`, `core/src/test/.../QiblaSolarTest.kt`, `app/src/test/.../BackupUseCaseTest.kt`, `ui/screens/settings/SystemHealthCard.kt`, `wear/.../PrayerQadaComplicationService.kt`, `scripts/e2e.sh`, `scripts/e2e_test.py`, `docs/15-test-ortami-ve-e2e.md`.
 

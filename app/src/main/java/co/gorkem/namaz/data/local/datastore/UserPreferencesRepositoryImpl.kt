@@ -31,6 +31,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val PRAYER_VOICE_ENABLED = booleanPreferencesKey("prayer_voice_enabled")
         val FULL_SCREEN_ALARM_ENABLED = booleanPreferencesKey("full_screen_alarm_enabled")
         val ONGOING_NOTIFICATION_ENABLED = booleanPreferencesKey("ongoing_notification_enabled")
+        val IQAMAH_ENABLED = booleanPreferencesKey("iqamah_enabled")
+        val IQAMAH_MINUTES = intPreferencesKey("iqamah_minutes")
         val CALCULATION_METHOD = intPreferencesKey("calculation_method")
         val SCHOOL = intPreferencesKey("school")
         val USE_LOCAL_CALCULATION = booleanPreferencesKey("use_local_calculation")
@@ -71,6 +73,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 prayerVoiceEnabled = prefs[PRAYER_VOICE_ENABLED] ?: false,
                 fullScreenAlarmEnabled = prefs[FULL_SCREEN_ALARM_ENABLED] ?: true,
                 ongoingNotificationEnabled = prefs[ONGOING_NOTIFICATION_ENABLED] ?: false,
+                iqamahEnabled = prefs[IQAMAH_ENABLED] ?: false,
+                iqamahMinutes = prefs[IQAMAH_MINUTES] ?: 10,
                 calculationMethod = prefs[CALCULATION_METHOD] ?: 13,
                 school = prefs[SCHOOL] ?: 0,
                 useLocalCalculation = prefs[USE_LOCAL_CALCULATION] ?: false,
@@ -116,6 +120,14 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setOngoingNotificationEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[ONGOING_NOTIFICATION_ENABLED] = enabled }
+    }
+
+    override suspend fun setIqamahEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[IQAMAH_ENABLED] = enabled }
+    }
+
+    override suspend fun setIqamahMinutes(minutes: Int) {
+        dataStore.edit { prefs -> prefs[IQAMAH_MINUTES] = minutes.coerceIn(0, 60) }
     }
 
     override suspend fun setCalculationMethod(method: Int) {
