@@ -1,7 +1,7 @@
 {
-  "version": "1.3.4",
-  "versionCode": 14,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.4",
-  "releaseNotes": "fix(ui): faz UI-2 ortak durum bilesenleri, calendar, zikir persistence ve wear tile erisilebilirlik  ",
-  "appSha256": "71b4ced34126f5f9381908e12367a73864cc00fcf995776ff417cb657268787f"
+  "version": "1.3.5",
+  "versionCode": 15,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.5",
+  "releaseNotes": "fix(ui): faz UI-3 qada onayi, tema mirror, qibla sensor lifecycle ve tesbihat notu  ",
+  "appSha256": "5af6a83878251ae12358637446498ee066c05d58a105135ae3d7f184a880ea6f"
 }
