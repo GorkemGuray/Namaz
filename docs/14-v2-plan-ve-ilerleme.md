@@ -187,6 +187,11 @@
 - [x] README, PRIVACY.md, Play/website dokümanları yeni URL'lere güncellendi (privacy: `https://namaz.gorkem.co/privacy.html`)
 - [ ] Kullanıcı adımları: DNS CNAME `namaz` → `gorkemguray.github.io`; GitHub Pages Custom domain `namaz.gorkem.co` + Enforce HTTPS; site deploy sonrası Play Console privacy URL'sini güncelle
 
+### F17 — Cloudflare Pages deploy + güncel site görselleri ✅
+- [x] Site görselleri v2.0 ekran görüntüleriyle yenilendi (telefon: Vakitler, Takvim, Kıble, Tesbihat; saat: ana ekran) — `website/*.png|webp` + `fastlane` ekran görüntüleri
+- [x] Cloudflare Pages projesi `namaz` oluşturuldu ve `wrangler pages deploy website --project-name namaz --branch main` ile deploy edildi (`namaz-8ks.pages.dev`)
+- [x] `namaz.gorkem.co` custom domain Pages projesine eklendi (API, durum: pending) — DNS CNAME kaydı `namaz` → `namaz-8ks.pages.dev` kullanıcı tarafından Cloudflare DNS panelinden eklenecek (wrangler OAuth token'ında DNS yazma yetkisi yok)
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
