@@ -1,7 +1,7 @@
 {
-  "version": "1.3.1",
-  "versionCode": 11,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.1",
-  "releaseNotes": "fix(release): imzali R8 surum, sha256 dogrulamali guncelleme, exact bildirim ve wear iyilestirmeleri  ",
-  "appSha256": "7ae2f5d4dd2202a668756a44d249d41ee392e811ea24c43f26c1cff70c98f82c"
+  "version": "1.3.2",
+  "versionCode": 12,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.2",
+  "releaseNotes": "feat: wear lokal hesap, bagimsiz arka plan yenileme, ozel zikir UI ve ozel gun alarmi  ",
+  "appSha256": "34031690abac2f4ee0f2b4465399fbb2ea75544018ff946cf5dd60e9298b6853"
 }
