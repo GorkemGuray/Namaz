@@ -1,7 +1,7 @@
 {
-  "version": "1.3.6",
-  "versionCode": 16,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.6",
-  "releaseNotes": "chore: remove accidental example app archives from repo  ",
-  "appSha256": "04e580057e7d01f1cd537f1e688c7a8cb07c8123fefd9ce55ed41ff05bd368d2"
+  "version": "1.3.7",
+  "versionCode": 17,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.7",
+  "releaseNotes": "feat(ui): yardim bolumu, wear tile gorsel stiller ve wear tema kontrast testi  ",
+  "appSha256": "8c9354b6d4e382c11a320f0387e73bc482e6cfedd3d394b41d4e5421958daa1d"
 }
