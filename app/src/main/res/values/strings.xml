@@ -12,7 +12,6 @@
 
     <!-- Home Screen -->
     <string name="home_title">Namaz Vakitleri</string>
-    <string name="home_use_my_location">Konumumu Kullan</string>
     <string name="home_today_prayers">Bugünün Vakitleri</string>
     <string name="home_unknown_error">Bilinmeyen hata</string>
     <string name="home_in_prayer_time">vaktindesiniz</string>
@@ -72,7 +71,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>
-    <string name="qada_tracker_title">Kaza Takibi</string>
     <string name="qada_total_debt">Toplam Kaza Borcu</string>
     <string name="qada_decrease">Borcu Azalt</string>
     <string name="qada_increase">Borcu Artır</string>
@@ -93,8 +91,6 @@
     <string name="settings_source_aladhan_desc">Resmi Aladhan API; internet yoksa Diyanet çevrimdışı motoru devreye girer</string>
     <string name="settings_source_local">Diyanet Çevrimdışı</string>
     <string name="settings_source_local_desc">Cihaz içi Diyanet motoru ile internetsiz hesaplama</string>
-    <string name="settings_local_calculation">Lokal Hesaplama</string>
-    <string name="settings_local_calculation_desc">İnternet olmadan konum bazlı hesaplama. Açıkken API kullanılmaz. Kapalıyken internetsiz otomatik lokal hesaplamaya geçilir.</string>
     <string name="school_hanafi">Hanefi</string>
     <string name="school_shafi">Şafii</string>
 
@@ -117,8 +113,6 @@
     <string name="compass_east">D</string>
     <string name="compass_south">G</string>
     <string name="compass_west">B</string>
-    <string name="compass_north_full">KUZEY</string>
-    <string name="qibla_arrow_label">KABE</string>
     <string name="qibla_static_instruction">Cihazı bu yöne çevirin</string>
     <string name="qibla_sensor_accuracy">Sensör doğruluğu: %1$s</string>
     <string name="qibla_accuracy_high">İyi</string>
@@ -141,7 +135,6 @@
     <string name="period_vakti">Namazı</string>
     <string name="period_sabah">Sabah</string>
     <string name="period_kusluk">Kuşluk</string>
-    <string name="period_kerahati">Kerahati</string>
 
     <!-- Prayer Names -->
     <string name="prayer_imsak">İmsak</string>
@@ -152,7 +145,6 @@
     <string name="prayer_yatsi">Yatsı</string>
 
     <!-- Prayer List -->
-    <string name="prayer_next_badge">Sıradaki</string>
 
     <!-- Notification Prayer Names -->
     <string name="notification_prayer_imsak">İmsak</string>
@@ -204,8 +196,6 @@
     <!-- Default Location -->
     <string name="default_city">İstanbul</string>
     <string name="location_unknown_city">Konumunuz</string>
-    <string name="default_district">Fatih</string>
-    <string name="default_timezone">Europe/Istanbul</string>
 
     <!-- Widget -->
     <string name="widget_name">Namaz Vakitleri Widget</string>
@@ -214,18 +204,10 @@
     <!-- Widget Configuration -->
     <string name="widget_settings_title">Widget Ayarları</string>
     <string name="widget_settings_desc">Ana ekran widget\'ınızı kişiselleştirin.</string>
-    <string name="widget_setting_theme">Widget Teması</string>
-    <string name="widget_theme_app">Uygulama Teması</string>
-    <string name="widget_theme_app_desc">Uygulamanın yeşil/mavi manevi renk paletini kullanır.</string>
-    <string name="widget_theme_glass">Yarı Saydam Cam Efekti</string>
-    <string name="widget_theme_glass_desc">Modern ve şık yarı saydam cam tasarımı.</string>
-    <string name="widget_theme_dynamic">Dinamik Renkler</string>
-    <string name="widget_theme_dynamic_desc">Duvar kağıdınıza göre değişen Material You renkleri (Android 12+).</string>
     <string name="widget_setting_layout">Widget Arayüzü</string>
     <string name="widget_layout_auto">Otomatik (Boyuta Göre)</string>
     <string name="widget_layout_compact">Kompakt (Sabit)</string>
     <string name="widget_layout_detailed">Geniş (Sabit)</string>
-    <string name="widget_layout_expanded">@string/widget_layout_detailed</string>
     <string name="widget_settings_save">Ayarları Kaydet</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_emerald_oasis">Emerald Oasis</string>
@@ -271,7 +253,6 @@
     <string name="zikirmatik_hide_meaning">Anlamı Gizle</string>
     <string name="error_local_calculation_failed">Lokal hesaplama yapılamadı</string>
     <string name="error_prayer_times_fetch_failed">Vakitler alınamadı</string>
-    <string name="error_no_internet_offline">İnternet bağlantısı yok (Çevrimdışı)</string>
     <string name="error_unknown">Bilinmeyen hata</string>
     <string name="error_today_times_not_found">Bugünün vakitleri bulunamadı</string>
     <string name="loading">Yükleniyor...</string>
@@ -294,7 +275,6 @@
     <string name="home_no_data_desc">Konum ve bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="home_default_location_banner">Varsayılan konum gösteriliyor: İstanbul</string>
     <string name="home_default_location_action">Şehir seç</string>
-    <string name="home_offline_banner">Çevrimdışı — kayıtlı vakitler gösteriliyor</string>
     <string name="location_permission_manual_city">Manuel şehir seç</string>
     <string name="location_permission_later_desc">Konum izni vermeden de şehir seçerek devam edebilirsiniz.</string>
     <string name="city_clear_recent">Tümünü Sil</string>
@@ -304,8 +284,6 @@
     <string name="qibla_map_title">Kıble Yönü Haritası</string>
     <string name="qibla_map_close">Haritayı kapat</string>
     <string name="qibla_map_legend">Yeşil çizgi: bulunduğunuz yerden Kabe yönü</string>
-    <string name="qibla_map_you">Konumunuz</string>
-    <string name="qibla_map_kaaba">Kabe</string>
     <string name="qibla_map_mode">Harita türünü değiştir</string>
     <string name="qibla_go_to_my_location">Konumuma Git</string>
     <string name="qibla_open_map">Haritada Gör</string>
@@ -313,7 +291,6 @@
     <string name="settings_location_desc">Namaz vakitleri ve kıble yönü için kullanılan konum</string>
     <string name="settings_change">Değiştir</string>
     <string name="settings_source_imsakiyem_note">Çevrimdışı Diyanet motoru 81 il ve 972 ilçe için resmi vakitlere uyumlu hesaplama yapar. Hesaplama yöntemi ve mezhep ayarları yalnızca Aladhan için geçerlidir.</string>
-    <string name="qada_tracker_desc">Kıldığınız kaza borçlarını her vakit için artı veya eksi ile takip edin.</string>
     <string name="qada_confirm_decrease">Bu vaktin kaza borcunu azaltmak istiyor musunuz?</string>
     <string name="zikirmatik_long_tesbihat">Uzun Tesbihat</string>
     <string name="zikirmatik_short_tesbihat">Kısa Tesbihat</string>
@@ -328,7 +305,6 @@
     <string name="zikirmatik_reading">Okunuşu</string>
     <string name="zikirmatik_meaning">Anlamı</string>
     <string name="zikirmatik_success">Başarıyla tamamlandı</string>
-    <string name="zikirmatik_free_unlimited">Sınırsız</string>
     <string name="update_checking">Güncellemeler kontrol ediliyor…</string>
     <string name="update_failed">Güncelleme kontrolü yapılamadı</string>
     <string name="update_available">Yeni sürüm mevcut: v%1$s (Şu an: v%2$s)</string>
@@ -338,13 +314,11 @@
     <string name="update_check_button">Güncellemeleri Kontrol Et</string>
     <string name="update_verify_failed">Güncelleme doğrulanamadı</string>
     <string name="update_install_permission">Bilinmeyen uygulama kurulumuna izin verin</string>
-    <string name="update_checking_progress">Kontrol ediliyor…</string>
     <string name="notification_enable_card_title">Vakit bildirimleri kapalı</string>
     <string name="notification_enable_card_desc">Namaz vakitlerinde hatırlatma almak için bildirimleri açın.</string>
     <string name="notification_enable_action">Aç</string>
     <string name="zikirmatik_prev">Geri</string>
     <string name="zikirmatik_next">İleri</string>
-    <string name="zikirmatik_reset_step">Adımı Sıfırla</string>
     <string name="zikirmatik_reset_all">Başa Dön</string>
     <string name="zikirmatik_continue">Devam Et</string>
     <string name="zikirmatik_reset_counter">Sıfırla</string>
@@ -473,5 +447,4 @@
     <string name="widget_mini_desc">Sıradaki vakit ve kalan süre (1x1).</string>
     <string name="widget_list_label">Namaz Vakitleri • Günlük Liste</string>
     <string name="widget_list_desc">Günün tüm namaz vakitleri tek widget\'ta.</string>
-    <string name="widget_list_next_label">Sıradaki</string>
 </resources>

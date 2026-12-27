@@ -12,7 +12,6 @@
 
     <!-- Home Screen -->
     <string name="home_title">Prayer Times</string>
-    <string name="home_use_my_location">Use My Location</string>
     <string name="home_today_prayers">Today\'s Prayer Times</string>
     <string name="home_unknown_error">Unknown error</string>
     <string name="home_in_prayer_time">is now</string>
@@ -72,7 +71,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="qada_tracker_title">Missed Prayers Tracker</string>
     <string name="qada_total_debt">Total Missed Prayers</string>
     <string name="qada_decrease">Decrease Debt</string>
     <string name="qada_increase">Increase Debt</string>
@@ -93,8 +91,6 @@
     <string name="settings_source_aladhan_desc">Official Aladhan API; falls back to the offline Diyanet engine without internet</string>
     <string name="settings_source_local">Diyanet Offline</string>
     <string name="settings_source_local_desc">Offline calculation on device with the Diyanet engine</string>
-    <string name="settings_local_calculation">Local Calculation</string>
-    <string name="settings_local_calculation_desc">Calculate prayer times locally without internet. When on, API is not used. When off, automatically falls back to local calculation if no internet.</string>
     <string name="school_hanafi">Hanafi</string>
     <string name="school_shafi">Shafi</string>
 
@@ -117,8 +113,6 @@
     <string name="compass_east">E</string>
     <string name="compass_south">S</string>
     <string name="compass_west">W</string>
-    <string name="compass_north_full">NORTH</string>
-    <string name="qibla_arrow_label">KAABA</string>
     <string name="qibla_static_instruction">Turn device this way</string>
     <string name="qibla_sensor_accuracy">Sensor accuracy: %1$s</string>
     <string name="qibla_accuracy_high">Good</string>
@@ -141,7 +135,6 @@
     <string name="period_vakti">Prayer</string>
     <string name="period_sabah">Morning</string>
     <string name="period_kusluk">Late Morning</string>
-    <string name="period_kerahati">Karahat</string>
 
     <!-- Prayer Names -->
     <string name="prayer_imsak">Fajr</string>
@@ -152,7 +145,6 @@
     <string name="prayer_yatsi">Isha</string>
 
     <!-- Prayer List -->
-    <string name="prayer_next_badge">Next</string>
 
     <!-- Notification Prayer Names -->
     <string name="notification_prayer_imsak">Fajr Prayer</string>
@@ -204,8 +196,6 @@
     <!-- Default Location -->
     <string name="default_city">Istanbul</string>
     <string name="location_unknown_city">Your Location</string>
-    <string name="default_district">Fatih</string>
-    <string name="default_timezone">Europe/Istanbul</string>
 
     <!-- Widget -->
     <string name="widget_name">Prayer Times Widget</string>
@@ -214,18 +204,10 @@
     <!-- Widget Configuration -->
     <string name="widget_settings_title">Widget Settings</string>
     <string name="widget_settings_desc">Customize your home screen widget.</string>
-    <string name="widget_setting_theme">Widget Theme</string>
-    <string name="widget_theme_app">App Theme</string>
-    <string name="widget_theme_app_desc">Uses the application\'s spiritual green/blue/gold color palette.</string>
-    <string name="widget_theme_glass">Glassmorphism</string>
-    <string name="widget_theme_glass_desc">Sleek and modern semi-transparent background overlay.</string>
-    <string name="widget_theme_dynamic">Dynamic Colors</string>
-    <string name="widget_theme_dynamic_desc">Material You colors that change based on your wallpaper (Android 12+).</string>
     <string name="widget_setting_layout">Widget Layout</string>
     <string name="widget_layout_auto">Automatic (Based on Size)</string>
     <string name="widget_layout_compact">Compact (Fixed)</string>
     <string name="widget_layout_detailed">Expanded (Fixed)</string>
-    <string name="widget_layout_expanded">@string/widget_layout_detailed</string>
     <string name="widget_settings_save">Save Settings</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_emerald_oasis">Emerald Oasis</string>
@@ -271,7 +253,6 @@
     <string name="zikirmatik_hide_meaning">Hide Meaning</string>
     <string name="error_local_calculation_failed">Local calculation failed</string>
     <string name="error_prayer_times_fetch_failed">Failed to fetch prayer times</string>
-    <string name="error_no_internet_offline">No internet connection (Offline)</string>
     <string name="error_unknown">Unknown error</string>
     <string name="error_today_times_not_found">Today\'s prayer times not found</string>
     <string name="loading">Loading...</string>
@@ -294,7 +275,6 @@
     <string name="home_no_data_desc">Check your location and connection, then try again.</string>
     <string name="home_default_location_banner">Showing default location: Istanbul</string>
     <string name="home_default_location_action">Choose city</string>
-    <string name="home_offline_banner">Offline — showing saved prayer times</string>
     <string name="location_permission_manual_city">Choose city manually</string>
     <string name="location_permission_later_desc">You can continue by choosing a city without granting location permission.</string>
     <string name="city_clear_recent">Clear all</string>
@@ -304,8 +284,6 @@
     <string name="qibla_map_title">Qibla Direction Map</string>
     <string name="qibla_map_close">Close map</string>
     <string name="qibla_map_legend">Green line: direction from your location to the Kaaba</string>
-    <string name="qibla_map_you">Your location</string>
-    <string name="qibla_map_kaaba">Kaaba</string>
     <string name="qibla_map_mode">Change map type</string>
     <string name="qibla_go_to_my_location">Go to my location</string>
     <string name="qibla_open_map">View on map</string>
@@ -313,7 +291,6 @@
     <string name="settings_location_desc">Location used for prayer times and Qibla direction</string>
     <string name="settings_change">Change</string>
     <string name="settings_source_imsakiyem_note">The offline Diyanet engine matches official times for 81 provinces and 972 districts. Calculation method and school settings only apply to Aladhan.</string>
-    <string name="qada_tracker_desc">Track missed prayers for each prayer time with plus or minus.</string>
     <string name="qada_confirm_decrease">Decrease the missed prayer count for this prayer?</string>
     <string name="zikirmatik_long_tesbihat">Long Tasbih</string>
     <string name="zikirmatik_short_tesbihat">Short Tasbih</string>
@@ -328,7 +305,6 @@
     <string name="zikirmatik_reading">Recitation</string>
     <string name="zikirmatik_meaning">Meaning</string>
     <string name="zikirmatik_success">Completed successfully</string>
-    <string name="zikirmatik_free_unlimited">Unlimited</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_failed">Update check failed</string>
     <string name="update_available">New version available: v%1$s (Current: v%2$s)</string>
@@ -338,13 +314,11 @@
     <string name="update_check_button">Check for Updates</string>
     <string name="update_verify_failed">Update could not be verified</string>
     <string name="update_install_permission">Allow installing unknown apps</string>
-    <string name="update_checking_progress">Checking…</string>
     <string name="notification_enable_card_title">Prayer notifications are off</string>
     <string name="notification_enable_card_desc">Enable notifications to receive reminders at prayer times.</string>
     <string name="notification_enable_action">Enable</string>
     <string name="zikirmatik_prev">Back</string>
     <string name="zikirmatik_next">Next</string>
-    <string name="zikirmatik_reset_step">Reset step</string>
     <string name="zikirmatik_reset_all">Back to start</string>
     <string name="zikirmatik_continue">Continue</string>
     <string name="zikirmatik_reset_counter">Reset</string>
@@ -473,5 +447,4 @@
     <string name="widget_mini_desc">Next prayer and remaining time (1x1).</string>
     <string name="widget_list_label">Prayer Times • Daily List</string>
     <string name="widget_list_desc">All of today\'s prayer times in one widget.</string>
-    <string name="widget_list_next_label">Next</string>
 </resources>

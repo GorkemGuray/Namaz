@@ -156,6 +156,14 @@
 - [x] Testler: `QadaPendingQueueTest` (6) + `WearQadaPayloadParseTest` (5) + tüm kapılar yeşil.
 - [ ] Fiziksel paired cihazda temiz kuyruk testi hâlâ gerekli (saat adb bağlanınca).
 
+### F13 — Repo temizliği, README ve F-Droid analizi ✅
+- [x] Kök dizindeki geçici dosyalar kaldırıldı: `aar_contents.txt`, `classes_dump.txt`, `jars.txt`, `compass.jpeg`, `kerahat.jpg`, `test_maplibre.gradle`, `scratch/`
+- [x] IDE/araç klasörleri git'ten çıkarıldı ve `.gitignore` genişletildi: `.idea/`, `.agents/`, `.codegraph/`, `.commandcode/`, `scratch/`
+- [x] Ölü kod silindi: `QadaSettingsGroup.kt`, eski `domain/calculator/` (PrayerTimeCalculator, SolarCalculations, CalculationMethod + testleri) — Diyanet çevrimdışı motoru bunların yerini almıştı
+- [x] Kullanılmayan 27 string anahtarı TR/EN'den temizlendi (414 → 387 anahtar, mirror yeşil)
+- [x] README v2.0 özellikleriyle baştan yazıldı (49 test dosyası, 4 sekme, F9–F12, widget ailesi, Wear kuyruğu, pil/konum, test komutları)
+- [x] `docs/16-fdroid-yayin-hazirligi.md`: GPLv3 uygun, GMS (`play-services-location`, `play-services-wearable`) ve self-updater engelleri, `fdroid` flavor planı, Fastlane metadata ve `fdroiddata` tarif taslağı
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.

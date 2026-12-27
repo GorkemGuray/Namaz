@@ -4,6 +4,8 @@
 > Proje kökü: `/Users/gorkem/Desktop/Android_Kurs/Namaz`
 > Mevcut durum: `assembleDebug` (app + wear + core) başarılı, 30 test dosyası yeşil.
 
+> **F-Droid hazırlığı:** [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md) — lisans, GMS bağımlılığı engeli, flavor planı ve metadata.
+
 Bu klasör, daha önce dağınık halde bulunan bilgileri (README.md, AGENTS.md, CI-CD-PLAN.md, `docs/superpowers/`) tek bir tutarlı dokümantasyon setinde toplar ve eksik alanları tamamlar.
 
 ## Mevcut Dokümantasyon Durumu (Gap Analizi)

@@ -56,3 +56,13 @@ skills-lock.json
 .reasonix/
 
 example apps/
+
+# IDE (tümü)
+.idea/
+
+# Agent / araç yerel ayarları
+.agents/
+.codegraph/
+.commandcode/
+.scratch/
+scratch/

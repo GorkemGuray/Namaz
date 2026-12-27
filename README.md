@@ -1,113 +1,120 @@
 <div align="center">
   <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="128" height="128" alt="Namaz Vakitleri Logo"/>
   <h1>Namaz Vakitleri</h1>
-  <p><b>Android &amp; Wear OS için Konum Bazlı Namaz Vakitleri Uygulaması</b></p>
-  <p>Jetpack Compose + Clean Architecture + MVVM — ücretsiz ve açık kaynak (GPLv3)</p>
+  <p><b>Android &amp; Wear OS için konum bazlı namaz vakitleri, kaza takibi, tesbihat ve kıble uygulaması</b></p>
+  <p>Jetpack Compose · Clean Architecture · MVVM · GPLv3</p>
 
   [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-%237F52FF?logo=kotlin)](https://kotlinlang.org)
   [![Compose](https://img.shields.io/badge/Compose%20BOM-2026.05-%234285F4?logo=jetpackcompose)](https://developer.android.com/compose)
   [![AGP](https://img.shields.io/badge/AGP-9.4.0-%233DDC84?logo=android)](https://developer.android.com/build)
-  [![KSP](https://img.shields.io/badge/KSP-2.2.10--2.0.2-%237952D6?logo=google-developer-zone)](https://kotlinlang.org/docs/ksp-overview.html)
-  [![Gradle](https://img.shields.io/badge/Gradle-9.6.0-%2302303A?logo=gradle)](https://gradle.org)
   [![API](https://img.shields.io/badge/minSdk-24%20|%20targetSdk-36-brightgreen)](https://developer.android.com/tools/releases/platforms)
   [![Release](https://img.shields.io/github/v/release/GorkemGuray/Namaz)](https://github.com/GorkemGuray/Namaz/releases/latest)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-30%20files%20passing-success)](docs/05-test-ve-kalite.md)
+  [![Tests](https://img.shields.io/badge/tests-49%20files%20passing-success)](docs/05-test-ve-kalite.md)
 </div>
 
 ---
 
 ## 📥 İndir
 
-Hazır APK'lar her sürümde otomatik derlenip yayınlanır — kod derlemenize gerek yok:
+Hazır APK'lar her sürümde GitHub Actions tarafından derlenip yayınlanır:
 
 - 📱 **Telefon:** [`Namaz-{sürüm}-app-release.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
 - ⌚ **Akıllı saat:** [`Namaz-{sürüm}-wear-release.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
 
-Uygulama yeni sürümü kendisi de haber verir: ana ekrandaki banner veya Ayarlar → "Güncellemeleri Kontrol Et".
+Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki banner veya **Ayarlar → Güncellemeleri Kontrol Et**.
 
-> **Minimum gereksinim:** Android 7.0 (API 24) ve üzeri telefonlar · Wear OS 4.0 (API 30) ve üzeri saatler.
+> **Minimum gereksinim:** Android 7.0 (API 24+) telefon · Wear OS 4.0 (API 30+) saat.
+> **F-Droid:** Yayın hazırlığı devam ediyor; lisans-dışı bağımlılık analizi ve plan [`docs/16-fdroid-yayin-hazirligi.md`](docs/16-fdroid-yayin-hazirligi.md).
 
 ---
 
-## ✨ Öne Çıkan Özellikler
+## ✨ Özellikler
 
-### 🕰️ Konum Bazlı Vakitler — İki Kaynak
+### 🕌 Namaz Vakitleri — İki Veri Kaynağı
 | # | Kaynak | Kapsam | İnternet |
 |---|--------|--------|:---:|
-| 1 | **Aladhan API** *(varsayılan)* | Dünya geneli — resmi API; internet yoksa Diyanet çevrimdışı motoruna düşer | ✓ |
-| 2 | **Diyanet Çevrimdışı** | 81 il / 972 ilçe — cihaz içi Diyanet uyumlu motor (2026–2050) | ✗ |
+| 1 | **Aladhan API** *(varsayılan)* | Dünya geneli; internet yoksa çevrimdışı Diyanet motoruna düşer | ✓ |
+| 2 | **Diyanet Çevrimdışı** | 82 il / 973 ilçe — cihaz içi Diyanet uyumlu motor (MIT portu) | ✗ |
 
-Türkçe karakter ve büyük/küçük harf sorunları çözülmüştür (`kırklareli`, `üsküdar`, `kadıköy` yazsanız dahi bulur); çevrimdışı yerel ilçe araması da çalışır.
-
-<p align="center">
-  <img src="website/app_screenshot_home.png" width="240" alt="Ana ekran"/>
-  <img src="website/app_screenshot_calendar.png" width="240" alt="Aylık takvim"/>
-  <img src="website/app_screenshot_qibla.png" width="240" alt="Kıble pusulası"/>
-  <img src="website/app_screenshot_zikirmatik.png" width="240" alt="Zikirmatik"/>
-</p>
-
-### 🎨 11 Tema — Her Ekranda Senkronize
-Telefondan seçtiğiniz tema anında akıllı saatinize ve ana ekran widget'ınıza yansır. İlk 4 tema aydınlık/karanlık moda uyum sağlar, diğer 7'si sabit görünümlüdür.
-
-Emerald Oasis *(varsayılan)* · Sapphire Night · Amber Sands · Monochrome Platinum · Yumuşak Aydınlık · Tam Aydınlık · Saman Kâğıdı · Karanlık · Galaksi · Gün Batımı · Amber Gece
-
-### 📿 Zikirmatik, Kaza Takibi, Ramazan ve Kandiller
-- **Namaz Tesbihatı:** Diyanet rehberine uygun, Arapça + Türkçe okunuş + anlam, 33'lük adım adım rehberli akış.
-- **Serbest Sayaç:** Hedefli (33/99/100/1000) veya sınırsız, ilerleme halkası, haptik geri bildirim.
-- **Kaza Takibi:** 6 vakit için kalıcı sayaçlar (Ayarlar'da).
-- **Ramazan Modu:** Ramazan ayında sahur/iftar çift sayacı.
-- **Cuma/Kandil:** Özel gün sabahı bildirim + ana ekranda banner. Kandil takvimi guard test ile denetlenir.
-
-### 🔊 Ezan Sesi
-Ayarlardaki "Ezan sesi" açıldığında bildirimler sesli kanaldan gelir: CC0 lisanslı ezan kaydı, ilk 10 saniyede kademeli yükselir. "Sesi Dene" butonuyla önizleme yapılabilir.
-
-### 🧭 Kıble Pusulası ve Harita
-- **Sin/Cos yumuşatma:** 360°→0° sarmalamasında titremez; histerezisli hizalanma algısı (≤4° gir, ≥6.5° çık).
-- **Hizalanma efektleri:** ±5°'de titreşim + glow + parçacıklar.
-- **MapLibre harita:** Kabe yönünü zümrüt Great Circle hattıyla sokak seviyesinde gösterir.
-- Manyetometre yoksa statik yön + derece ile çalışır.
-
-### ⌚ Wear OS — Telefon Olmadan da Çalışır
-- **Senkronizasyon:** Vakit + konum + tema + dil Data Layer API ile saate anında iletilir.
-- **Bağımsız mod:** Telefon yoksa saat kendi GPS'iyle Aladhan veya Diyanet'ten çeker.
-- **2×3 ızgara**, SwipeDismissableNavHost, kıble pusulası, zikirmatik, Tile ve kadran komplikasyonları (native geri sayım dahil).
+- Aylık vakitler Room'da önbelleklenir; ay değişiminde otomatik yenilenir.
+- Türkçe karakter / büyük-küçük harf duyarlı arama (`kırklareli`, `üsküdar`, `kadıköy`).
+- **Kerahat vakitleri** (Güneş doğuşu +45 dk, Öğle −45 dk, Akşam −45 dk) hesaplanıp ana ekranda ve widget'ta gösterilir.
 
 <p align="center">
-  <img src="website/wear_screenshot_home.png" width="220" alt="Wear OS ana ekran"/>
+  <img src="website/app_screenshot_home.png" width="230" alt="Ana ekran"/>
+  <img src="website/app_screenshot_calendar.png" width="230" alt="Aylık takvim"/>
+  <img src="website/app_screenshot_qibla.png" width="230" alt="Kıble pusulası"/>
+  <img src="website/app_screenshot_zikirmatik.png" width="230" alt="Zikirmatik"/>
 </p>
 
-### 📱 Glance Widget — Pil Dostu
-- **Native Chronometer:** Geri sayım Launcher/SystemUI tarafından işletilir — uygulama uyurken **%0 CPU, %0 wake lock**.
-- **Kerahat modu:** Kerahatte kart kırmızıya döner, hedef kerahat bitişine ayarlanır.
-- **Dakikalık tick + vakit geçiş alarmı**, reboot sonrası otomatik yeniden kurulum.
+### 🧭 Navigasyon ve Tasarım
+- **4 sekmeli alt navigasyon:** Vakitler · Tesbihat · Kaza · Kıble.
+- **Ayarlar** ve **Takvim**, Vakitler üst barındaki ikonlardan açılan alt ekranlardır.
+- **"Zümrüt & Kâğıt"** tasarım dili: zümrüt, kâğıt ve pirinç paleti; Playfair Display başlıklar.
+- **11 tema:** Emerald Oasis (varsayılan), Sapphire Night, Amber Sands, Monochrome Platinum, Yumuşak Aydınlık, Tam Aydınlık, Saman Kâğıdı, Karanlık, Galaksi, Gün Batımı, Amber Gece. Sistem dinamik renkleri (Monet) devre dışıdır.
+- **TR / EN** tam çeviri (387 string anahtarı mirror denetimli).
 
-### 🔔 Bildirimler ve Güncelleme
-- 6 vakit için ayrı zamanlanmış bildirim + özel gün (kandil/cuma) sabah hatırlatıcısı.
-- Uygulama içi güncelleme kontrolü: yeni sürümde ana ekranda banner, tek dokunuşla GitHub Releases.
+### 🕋 Kıble
+- **Gerçek manyetometre pusulası:** sin/cos tabanlı azimuth smoothing, 360°→0° sarmalama sorunu yok; histerezisli hizalanma (≤4° gir, ≥6.5° çık), ±5°'de titreşim + glow.
+- **Güneşle Kıble:** güneş azimutu/yüksekliği ve gölge yönünden kıbleye göre dönüş açısı; manyetometresiz cihazda gündüz/gece kartı, pusulada çapraz kontrol satırı.
+- **MapLibre harita:** Kabe'ye zümrüt Great Circle hattı.
+- Manuel şehir seçiliyken GPS beklenmez; GPS için 4 sn timeout.
 
----
+### 📿 Tesbihat, Kaza ve İbadet Takibi
+- **Namaz Tesbihatı:** Diyanet rehberine uygun kısa ve uzun akış; Arapça, okunuş ve anlam.
+- **Serbest Sayaç:** Hedefli (33/99/100/1000) veya sınırsız; 33 boncuklu medallion halka, "Tur N", haptik geri bildirim.
+- **Kaza merkezi:** Ayrı Kaza sekmesi; 5 vakit (İmsak, Öğle, İkindi, Akşam, Yatsı — Güneş hariç), +/- sayacı, geri al, geçmiş kaydı, "Kaç yıldır?" borç hesaplama.
+- **İkamet sayacı:** Ayarlar'dan açılır, 5/10/15/20 dk; Vakitler hero'sunda `Öğle • İkamet: 13:28`.
+- **Hicri takvim düzeltmesi:** Ayarlar'dan ±3 gün kaydırma; ay/yıl sınırı doğru hesaplanır.
+- **Ramazan modu:** Hicri 9. ayda sahur/iftar çift sayacı.
+- **Cuma/kandil:** Sabah 09:00 bildirimi + ana ekranda banner.
 
-## 🔋 Arka Plan ve Pil
+### 🔔 Alarm, Bildirim ve Rahatsız Etmeyin
+- **Tam ekran alarm:** Kilit ekranı üzerinde açılır; Durdur / Ertele (vakit bitimine 15 dk kala Ertele yok).
+- **Vakit başına uyarı modu:** Varsayılan / Bildirim / Ezan / Sessiz. "Ezan" global ses kapalı olsa bile ses çalar.
+- **Ezan sesi:** CC0 kayıt, ilk 10 saniyede kademeli yükselme; "Sesi Dene".
+- **İkamet bildirimi:** İkamet saati geldiğinde ayrı bildirim.
+- **Namaz vaktinde sessize alma:** Vakit öncesi (0/5/10 dk) ve süre (15/20/30/45 dk) seçilir; Rahatsız Etmeyin erişimi ile alarm penceresi başlar/önceki durum geri yüklenir.
+- **Sürekli Chronometer bildirimi** (isteğe bağlı) ve **özel gün bildirimleri**.
 
-Üç yedekli konum mekanizması, hiçbiri pili yormaz:
+### 📱 Widget Ailesi
+| Widget | Boyut | İçerik |
+|--------|-------|--------|
+| **Ana widget** | 2×2+ | Sıradaki vakit, saat, native Chronometer, kerahat modu; otomatik/kompakt/geniş + ayar ekranı |
+| **Mini** | 1×1 | Sıradaki vakit, saat, kalan süre, şehir, kerahat rozeti |
+| **Günlük Liste** | 4×4 | Şehir, sıradaki vakit ve günün 6 vakti; sıradaki satır vurgulu |
 
-| Yol | Mekanizma | Pil |
-|-----|-----------|:---:|
-| Dakikalık tick | Önbellek `lastLocation` | ~0 |
-| Periyodik worker | 12 saatte bir, `BATTERY_NOT_LOW` | ~2-3 sn CPU |
-| Pasif dinleyici | 10 km displacement (arka plan izniyle) | Düşük |
+- Geri sayım **native `Chronometer`** ile Launcher/SystemUI tarafından işletilir; uygulama uyurken %0 CPU / %0 wake lock.
+- Dakikalık güncelleme, vakit geçişi alarmı ve reboot sonrası yeniden kurulum.
 
-## 🧪 Test
+### 💾 Veri Yedeği
+- **Ayarlar → Veri Yedeği**: JSON dışa/içe aktarma (SAF dosya seçici, schema v1).
+- Kapsam: ayarlar (tema, dil, bildirimler, veri kaynağı, konum, ikamet, uyarı modları, sessize alma, hicri düzeltme) + kaza sayaçları + zikirler.
+- Geri yüklemede onay diyaloğu ve özet; kaza geçmişi temizlenir; eski v1 yedeklerle geriye dönük uyumludur.
 
-30 test dosyası (mobil 23, Wear 6, paylaşılan 1) — TDD zorunludur, her görev test yeşili + commit ile biter:
+### ⌚ Wear OS
+- **Senkron:** Vakit, konum, tema, dil, kaza sayıları Data Layer API ile iletilir; **işlem kimliği + telefon tarafı dedupe** ile tekrar güvenli kaza kuyruğu, bağlantı gelince otomatik gönderim.
+- **Bağımsız mod:** Telefon yoksa saat kendi GPS'i ve seçili veri kaynağıyla çalışır.
+- **Ekranlar:** 2×3 vakit ızgarası, Kıble, Zikirmatik (medallion), Kaza (deep link `open_route=qada`), kerahat banner'ı.
+- **Tile + komplikasyonlar:** Vakit, geri sayım ve kaza borcu komplikasyonları; telefonla senkron.
 
-```bash
-./gradlew test                 # Tümü
-./gradlew :app:test            # Sadece mobil
-./gradlew :wear:test           # Sadece Wear OS
-./gradlew :core:test           # Sadece paylaşılan modül
-```
+### 🔋 Konum ve Pil Dostu Arka Plan
+- **Pasif dinleyici:** 10 km yer değişimi / 15 dk aralık; yalnızca anlamlı hareketlerde uyanır (arka plan konum izniyle).
+- **Dakikalık widget tick'i:** Önbellekteki `lastLocation` okunur (~0 pil); önbellek boşsa 5 dk backoff'lu dengeli güç isteği.
+- **12 saatlik periyodik worker:** Pil düşük değilse çalışır; 10 km altında ağ isteği yapılmaz.
+- **Uyarı:** Manuel şehir seçiliyse otomatik konum takibi durur; sahayı takip için "Konumumu Kullan" modu açık ve arka plan konum izni verilmiş olmalıdır.
+
+### 💻 Teknik Kalite
+- **49 test dosyası** (app 32, wear 13, core 4) — TDD yaklaşımı, `./gradlew test`.
+- **E2E emülatör testi:** 16 adım (telefon 11 + Wear 5) — `scripts/e2e.sh`, kılavuz [`docs/15`](docs/15-test-ortami-ve-e2e.md).
+- **Lint kapısı:** `:app:lintDebug :wear:lintDebug` 0 error; string mirror denetimi (`scripts/check_string_mirror.py`).
+- **Clean Architecture:** `:app` (Android + Compose), `:wear` (Wear OS), `:core` (saf JVM: kıble, güneş, hicri, Diyanet motoru, API/sabitler).
+- **Veritabanı:** Room v8 (`prayer_time`, `zikir`, `qada_prayer`, `qada_history`), DataStore Preferences.
+
+<p align="center">
+  <img src="website/wear_screenshot_home.png" width="200" alt="Wear OS ana ekran"/>
+</p>
 
 ---
 
@@ -121,55 +128,83 @@ cd Namaz
 ./gradlew assembleDebug        # Mobil + Wear OS + core
 ./gradlew :app:assembleDebug   # Sadece mobil
 ./gradlew :wear:assembleDebug  # Sadece Wear OS
+./gradlew test                 # Tüm birim testleri
+./gradlew :app:lintDebug :wear:lintDebug
+python3 scripts/check_string_mirror.py
 ```
 
-Emülatör konum testi ve diğer ipuçları: [`docs/05-test-ve-kalite.md`](docs/05-test-ve-kalite.md).
+Emülatör E2E testi:
+
+```bash
+scripts/e2e.sh                 # Derle + emülatörleri başlat + kur + 16 adım
+SKIP_BUILD=1 scripts/e2e.sh    # Mevcut APK'ları kullan
+scripts/e2e.sh --skip-wear     # Sadece telefon (11 adım)
+```
+
+Ayrıntılı test kılavuzu ve fiziksel cihaz kontrol listesi: [`docs/15-test-ortami-ve-e2e.md`](docs/15-test-ortami-ve-e2e.md).
+
+---
 
 ## 📐 Mimari
 
 ```
+Namaz/
+├── app/     Mobil uygulama (Jetpack Compose + Hilt + Room + Glance + MapLibre)
+├── wear/    Wear OS uygulaması (Wear Compose + Tile + Complication)
+├── core/    Saf JVM paylaşılan modül (Diyanet offline motoru, kıble/güneş/hicri, API DTO)
+├── website/ Tanıtım sitesi + statik SEO şehir sayfaları (GitHub Pages)
+├── scripts/ E2E test altyapısı ve string mirror denetimi
+└── docs/    Mimari, veri akışı, test, roadmap ve oturum notları
+```
+
+```
 ┌─────────────────────────────────────┐
-│  UI Layer (Compose)                 │  <- ui/screens/, ui/components/
+│  UI Layer (Compose)                 │  ui/screens, ui/components, ui/theme
+│  ViewModel + UiState                │  ui/state, screens/*ViewModel
 ├─────────────────────────────────────┤
-│  Domain Layer                       │  <- usecase / repository / model
+│  Domain Layer                       │  usecase (Iqamah, PrayerAlert, Backup,
+│  Repository interfaces + Models     │  QiblaSolar, GetPrayerDashboard...)
 ├─────────────────────────────────────┤
-│  Shared (:core, saf JVM)            │  <- kıble, API/DTO, konum matematiği
+│  Data Layer                         │  repository impl, Room, DataStore, Remote
 ├─────────────────────────────────────┤
-│  Data Layer                         │  <- repository / remote / local
-│  Local: Room v6 + DataStore         │
-├─────────────────────────────────────┤
-│  DI (Hilt) │ Services │ Util        │
+│  Services / DI / Util               │  workers, alarms, widget, Wear sync
 └─────────────────────────────────────┘
 ```
 
 | Bileşen | Teknoloji |
 |---------|-----------|
-| UI | Jetpack Compose, Wear Compose Material 3, Glance |
+| UI | Jetpack Compose, Material 3, Wear Compose, Glance 1.1 |
 | DI | Hilt 2.59.2 |
 | Network | Retrofit 2.11, OkHttp 4.12, Gson 2.14 |
 | Async | Coroutines 1.11, Flow |
-| Database | Room 2.8.4 · Storage: DataStore 1.2.1 |
-| Arka plan | WorkManager 2.11.2, AlarmManager |
-| Konum | FusedLocationProviderClient 21.3.0 |
+| Yerel veri | Room 2.8.4 (v8), DataStore 1.2.1 |
+| Arka plan | WorkManager 2.11.2, AlarmManager (exact-alarm fallback'li) |
+| Konum | FusedLocationProviderClient 21.3 |
+| Saat | Wear Compose Material 3 1.6, Horologist 0.7.15, play-services-wearable 20.0.1 |
 | Harita | MapLibre Compose 0.12.1 |
-| CI/CD | GitHub Actions (tag → APK + Release + site) |
+| CI/CD | GitHub Actions: release (tag → APK + Release), website, string mirror |
 
-Detaylı dokümantasyon: [`docs/`](docs/README.md) — mimari, veri akışı, widget zinciri, Wear protokolü, test envanteri, roadmap.
+Detaylar: [`docs/README.md`](docs/README.md) — mimari, veri kaynakları, arka plan/widget/bildirim zinciri, Wear protokolü, test envanteri, v2.0 ilerleme kaydı (`docs/14`) ve test ortamı (`docs/15`).
+
+---
 
 ## 🤝 Katkıda Bulunma
 
-1. Fork + branch açın (`feat/kisa-aciklama`).
-2. TDD: önce/yana test yazın, `./gradlew test` yeşil olmalı.
-3. Her görev tek commit ile biter; `git status` temiz olmalı.
-4. Yorum satırı yazmayın (proje konvansiyonu); string'ler `strings.xml` + `values-en` mirror'lı olmalı.
-5. Pull request açın — CI ve inceleme sonrası birleştirilir.
+1. Fork + branch (`feat/kisa-aciklama`).
+2. TDD: önce/yanda test yazın; `./gradlew test` yeşil olmalı.
+3. `./gradlew :app:lintDebug :wear:lintDebug` ve `python3 scripts/check_string_mirror.py` geçmeli.
+4. Her görev tek commit ile biter, `git status` temiz bırakılır.
+5. Yorum satırı proje konvansiyonu olarak kullanılmaz; yeni stringler `values/strings.xml` + `values-en/strings.xml` olarak eklenir.
+6. Pull request açın.
 
 ## 📄 Lisans
 
 Bu proje **GNU General Public License v3.0 (GPLv3)** ile lisanslanmıştır — bkz. [LICENSE](LICENSE).
 
-Özetle: kullanabilir, değiştirebilir ve dağıtabilirsiniz; ancak dağıttığınız her türev çalışmanın da **kaynak kodunu açık** tutmak zorundasınız (copyleft).
+Özetle: kullanabilir, değiştirebilir ve dağıtabilirsiniz; dağıttığınız her türev çalışmanın kaynak kodu da GPLv3 olarak açık olmalıdır.
+
+Çevrimdışı Diyanet motoru, MIT lisanslı [zencefilefendi](https://github.com/zencefilefendi) veri/motor portundan türetilmiştir; lisans ve atıf notları [`docs/14-v2-plan-ve-ilerleme.md`](docs/14-v2-plan-ve-ilerleme.md) içinde tutulur.
 
 ## 🌐 Tanıtım Sitesi
 
-[`website/`](website/) — GitHub Pages'te `gorkemguray.github.io/Namaz`: her şehir için statik SEO sayfaları (hibrit prerendering) + canlı vakit sorgulama. Detay: [docs/06](docs/06-website-seo-cicd.md).
+[`website/`](website/) — GitHub Pages: her şehir için statik SEO sayfaları (hibrit prerendering) + canlı vakit sorgulama. Detay: [`docs/06-website-seo-cicd.md`](docs/06-website-seo-cicd.md).
