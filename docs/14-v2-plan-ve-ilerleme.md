@@ -88,6 +88,14 @@
 - [x] **Sistem Sağlığı kartı** (Ayarlar): bildirim izni / kesin alarm izni / pil optimizasyonu durumu + sistem ayarına yönlendirme (`SystemHealthCard.kt`)
 - [x] **Alarmı Test Et** butonu (tam ekran alarmı anında açar); bildirim ayar satırları tüm satıra tıklanabilir (`toggleable`)
 - [x] Test kılavuzu: `docs/15-test-ortami-ve-e2e.md`
+
+### F7 — Veri Yedeği ve Güneşle Kıble ✅
+- [x] **Veri Yedeği / Geri Yükleme:** `AppBackup` modeli, `BackupCodec` (JSON, schema v1), `BackupUseCase` (ayarlar + kaza sayaçları + zikirler; geri yüklemede kaza geçmişi temizlenir, zikirler yeniden yazılır, dil değişirse ekran yeniden oluşturulur), `BackupSettingsGroup` (SAF ile dışa/içe aktarma + onay diyaloğu + özet), Ayarlar'a "Veri Yedeği" bölümü
+- [x] `BackupUseCaseTest` (codec roundtrip/geçersiz şema, export, import + durum uygulama) — 4 test
+- [x] **Güneşle Kıble:** `:core/QiblaSolar.kt` (güneş azimut/yükseklik, gölge yönü, bağıl dönüş açısı) + 7 test; `QiblaUiState` solar alanı; `QiblaViewModel` solar hesaplama; `QiblaScreen` güneş kartı ve pusula modunda güneş çapraz kontrol satırı (TR/EN)
+- [x] **Kıble konum hatası düzeltmesi:** Manuel şehir seçiliyken GPS beklemek yerine doğrudan manuel konum kullanılır; GPS yoksa en fazla 4 sn beklenir, kayıtlı otomatik konuma düşer
+- [x] E2E: Şehir seçimi (Silivri) sonrası Kıble güneş yönlendirmesi ve Ayarlar Veri Yedeği butonları doğrulanıyor (16/16 geçti, son çalıştırma 27 Ara 2026)
+- [x] **Kıble render düzeltmeleri:** Crossfade artık her sensör ölçümünde yeniden başlamıyor (state `kind` ile gruplanıyor); pusula ölçümleri canlı güncelleniyor, ekran boş kalmıyor. Konum yüklenirken LoadJob iptali + manuel şehir önceliği; manyetometre varsa ilk durum Loading'de takılmıyor.
 - [x] `app/schemas/.../8.json` üretildi (Room schema export)
 
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
@@ -113,6 +121,8 @@ python3 scripts/check_string_mirror.py
 ```
 
 ## Değişen / Eklenen Ana Dosyalar
+
+**Yeni (F7):** `domain/model/AppBackup.kt`, `data/backup/BackupCodec.kt`, `domain/usecase/BackupUseCase.kt`, `ui/screens/settings/BackupSettingsGroup.kt`, `core/.../QiblaSolar.kt`, `core/src/test/.../QiblaSolarTest.kt`, `app/src/test/.../BackupUseCaseTest.kt`, `ui/screens/settings/SystemHealthCard.kt`, `wear/.../PrayerQadaComplicationService.kt`, `scripts/e2e.sh`, `scripts/e2e_test.py`, `docs/15-test-ortami-ve-e2e.md`.
 
 **Yeni:** `core/.../offline/DiyanetOfflineEngine.kt`, `core/src/main/resources/diyanet_offline_db.json`, `core/src/test/.../DiyanetOfflineEngineTest.kt`, `QadaHistoryEntity.kt`, `QadaHistoryEntry.kt`, `QadaDebtCalculator.kt`, `KazaScreen.kt`, `KazaViewModel.kt`, `ZumrutComponents.kt`, `PrayerAlarmActivity.kt`, `PrayerAlarmActionReceiver.kt`, `WearActionListenerService.kt`, `WearQadaScreen.kt`, `app/schemas/.../8.json`, `QadaDebtCalculatorTest.kt`.
 

@@ -426,4 +426,23 @@
     <string name="health_status_on">Ready</string>
     <string name="health_status_off">Off</string>
     <string name="health_action_open">Open</string>
+    <string name="qibla_solar_title">Qibla with the Sun</string>
+    <string name="qibla_solar_position">Sun: %1$d° • Qibla: %2$d°</string>
+    <string name="qibla_solar_turn_right">Facing the sun, turn %1$d° right to the Qibla.</string>
+    <string name="qibla_solar_turn_left">Facing the sun, turn %1$d° left to the Qibla.</string>
+    <string name="qibla_solar_aligned">The sun is exactly in the Qibla direction.</string>
+    <string name="qibla_solar_shadow">Shadow direction: %1$d°</string>
+    <string name="qibla_solar_night">The sun is below the horizon. Use the map view at night.</string>
+    <string name="qibla_solar_hint">Without a compass, use the sun and its shadow to find the Qibla.</string>
+    <string name="settings_backup_title">Data Backup</string>
+    <string name="backup_desc">Your qada counts, dhikrs and settings are stored in a single JSON file that you can keep on your device or drive.</string>
+    <string name="backup_export">Export Backup</string>
+    <string name="backup_import">Restore Backup</string>
+    <string name="backup_export_success">Backup saved.</string>
+    <string name="backup_export_error">Could not save backup.</string>
+    <string name="backup_import_success">Backup restored successfully.</string>
+    <string name="backup_import_error">File could not be read or is not a valid backup.</string>
+    <string name="backup_confirm_title">Restore from backup</string>
+    <string name="backup_confirm_desc">Your current qada, dhikr and settings data will be replaced with the backup. Continue?</string>
+    <string name="backup_summary">Qada debt: %1$d • Dhikr: %2$d</string>
 </resources>

@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
@@ -73,6 +75,7 @@ import co.gorkem.namaz.R
 import co.gorkem.namaz.ui.components.QiblaCompass
 import co.gorkem.namaz.ui.components.QiblaDegreeDisplay
 import co.gorkem.namaz.ui.state.QiblaUiState
+import co.gorkem.namaz.ui.state.SolarQiblaGuidance
 import co.gorkem.namaz.ui.theme.LocalPrayerContext
 import co.gorkem.namaz.ui.theme.prayerAmbientColor
 import kotlin.math.cos
@@ -123,13 +126,20 @@ fun QiblaScreen(
                 .statusBarsPadding()
                 .padding(start = 4.dp, top = 12.dp)
         )
+        val qiblaKind = when (uiState) {
+            is QiblaUiState.Loading -> "loading"
+            is QiblaUiState.CompassActive -> "compass"
+            is QiblaUiState.StaticDirection -> "static"
+            is QiblaUiState.Error -> "error"
+            is QiblaUiState.LocationRequired -> "location"
+        }
         Crossfade(
-            targetState = uiState,
+            targetState = qiblaKind,
             animationSpec = tween(400),
             label = "qibla_state"
-        ) { state ->
-            when (state) {
-                is QiblaUiState.Loading -> {
+        ) { kind ->
+            when (kind) {
+                "loading" -> {
                     val infiniteTransition = rememberInfiniteTransition(label = "")
                     val pulseAlpha by infiniteTransition.animateFloat(
                         initialValue = 0.2f,
@@ -215,7 +225,8 @@ fun QiblaScreen(
                     }
                 }
 
-                is QiblaUiState.CompassActive -> {
+                "compass" -> {
+                    val state = uiState as? QiblaUiState.CompassActive ?: return@Crossfade
                     var isAligned by remember { mutableStateOf(false) }
 
                     val targetAligned = if (isAligned) {
@@ -295,14 +306,31 @@ fun QiblaScreen(
                                 sensorAccuracy = state.sensorAccuracy
                             )
                         }
+
+                        state.solarGuidance?.let { solar ->
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.qibla_solar_position,
+                                    Math.round(solar.sunAzimuthDeg).toInt(),
+                                    Math.round(state.qiblaDirection.bearing).toInt()
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
 
-                is QiblaUiState.StaticDirection -> {
+                "static" -> {
+                    val state = uiState as? QiblaUiState.StaticDirection ?: return@Crossfade
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .statusBarsPadding(),
+                            .statusBarsPadding()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 56.dp, bottom = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -338,10 +366,22 @@ fun QiblaScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             textAlign = TextAlign.Center
                         )
+
+                        state.solarGuidance?.let { solar ->
+                            Spacer(modifier = Modifier.height(18.dp))
+                            QiblaSolarCard(
+                                guidance = solar,
+                                qiblaBearing = state.qiblaDirection.bearing,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp)
+                            )
+                        }
                     }
                 }
 
-                is QiblaUiState.Error -> {
+                "error" -> {
+                    val state = uiState as? QiblaUiState.Error ?: return@Crossfade
                     var isRetrying by remember { mutableStateOf(false) }
 
                     Column(
@@ -417,7 +457,7 @@ fun QiblaScreen(
                     }
                 }
 
-                is QiblaUiState.LocationRequired -> {
+                "location" -> {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -646,5 +686,79 @@ private fun getVibrator(context: Context): Vibrator? {
     } else {
         @Suppress("DEPRECATION")
         context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+}
+
+
+@Composable
+private fun QiblaSolarCard(
+    guidance: SolarQiblaGuidance,
+    qiblaBearing: Double,
+    modifier: Modifier = Modifier
+) {
+    androidx.compose.material3.Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.qibla_solar_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (guidance.isDay) {
+                Text(
+                    text = stringResource(
+                        R.string.qibla_solar_position,
+                        Math.round(guidance.sunAzimuthDeg).toInt(),
+                        Math.round(qiblaBearing).toInt()
+                    ),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
+                val turn = Math.round(guidance.relativeTurnDeg).toInt()
+                val turnText = when {
+                    turn == 0 -> stringResource(R.string.qibla_solar_aligned)
+                    turn > 0 -> stringResource(R.string.qibla_solar_turn_right, turn)
+                    else -> stringResource(R.string.qibla_solar_turn_left, -turn)
+                }
+                Text(
+                    text = turnText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = stringResource(
+                        R.string.qibla_solar_shadow,
+                        Math.round(guidance.shadowAzimuthDeg).toInt()
+                    ),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.qibla_solar_night),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Text(
+                text = stringResource(R.string.qibla_solar_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }

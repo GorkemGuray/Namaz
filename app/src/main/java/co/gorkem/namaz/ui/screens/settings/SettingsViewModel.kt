@@ -6,6 +6,9 @@ import co.gorkem.namaz.R
 import co.gorkem.namaz.data.local.datastore.UserPreferences
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.domain.model.PrayerName
+import co.gorkem.namaz.data.backup.BackupCodec
+import co.gorkem.namaz.domain.model.AppBackup
+import co.gorkem.namaz.domain.usecase.BackupUseCase
 import co.gorkem.namaz.domain.usecase.GetQadaCountsUseCase
 import co.gorkem.namaz.domain.usecase.ToggleQadaUseCase
 import co.gorkem.namaz.ui.theme.AppThemeSelection
@@ -22,7 +25,8 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     getQadaCountsUseCase: GetQadaCountsUseCase,
-    private val toggleQadaUseCase: ToggleQadaUseCase
+    private val toggleQadaUseCase: ToggleQadaUseCase,
+    private val backupUseCase: BackupUseCase
 ) : ViewModel() {
 
     val qadaCounts: StateFlow<Map<PrayerName, Int>> = getQadaCountsUseCase()
@@ -152,4 +156,12 @@ class SettingsViewModel @Inject constructor(
             toggleQadaUseCase.resetAll()
         }
     }
+
+    suspend fun exportBackupJson(): Result<String> = runCatching {
+        backupUseCase.exportJson(co.gorkem.namaz.BuildConfig.VERSION_NAME)
+    }
+
+    fun previewBackup(json: String): Result<AppBackup> = BackupCodec.decode(json)
+
+    suspend fun restoreBackup(json: String): Result<AppBackup> = backupUseCase.importJson(json)
 }

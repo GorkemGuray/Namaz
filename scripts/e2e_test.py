@@ -32,7 +32,7 @@ class Device:
 
     def adb(self, *args, timeout=30, check=False):
         cmd = ["adb", "-s", self.serial, *map(str, args)]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
         if check and result.returncode != 0:
             raise RuntimeError(f"{self.name} adb failed: {' '.join(cmd)}\n{result.stderr}")
         return result.stdout
@@ -44,7 +44,7 @@ class Device:
         for attempt in range(3):
             result = subprocess.run(
                 ["android", "layout", "--device", self.serial, "--flat"],
-                capture_output=True, text=True, timeout=60
+                capture_output=True, text=True, errors="replace", timeout=60
             )
             out = result.stdout
             start = out.find("[")
@@ -143,6 +143,25 @@ class Device:
                 return
         raise AssertionError(f"{self.name}: kaydırma sonrası bulunamadı text={text!r} desc={desc!r}")
 
+    def tap_containing_card(self, text: str):
+        nodes = self.layout()
+        text_nodes = [n for n in nodes if text in n.get("text", "")]
+        if not text_nodes:
+            raise AssertionError(f"{self.name}: metin yok: {text!r}")
+        point = self._center(text_nodes[0])
+        candidates = []
+        for n in nodes:
+            if "CLICKABLE" not in n.get("interactions", []):
+                continue
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+            if not m:
+                continue
+            x1, y1, x2, y2 = map(int, m.groups())
+            if x1 <= point[0] <= x2 and y1 <= point[1] <= y2:
+                candidates.append(((x2 - x1) * (y2 - y1), n))
+        target = min(candidates, key=lambda item: item[0])[1] if candidates else text_nodes[0]
+        self.tap_node(target)
+
     def tap_text_center(self, text: str):
         nodes = self.find_all(text=text)
         if not nodes:
@@ -208,13 +227,13 @@ def install_apks(phone: Device, wear: Device, skip_wear: bool, keep_state: bool 
     print("📦 APK kurulumu")
     if not APP_APK.exists():
         raise SystemExit(f"APK yok: {APP_APK}")
-    res = subprocess.run(["adb", "-s", phone.serial, "install", "-r", str(APP_APK)], capture_output=True, text=True)
+    res = subprocess.run(["adb", "-s", phone.serial, "install", "-r", str(APP_APK)], capture_output=True, text=True, errors="replace")
     if res.returncode != 0:
         raise SystemExit(f"Telefon APK kurulamadı: {res.stderr}\n{res.stdout}")
     if not skip_wear:
         if not WEAR_APK.exists():
             raise SystemExit(f"Wear APK yok: {WEAR_APK}")
-        res = subprocess.run(["adb", "-s", wear.serial, "install", "-r", str(WEAR_APK)], capture_output=True, text=True)
+        res = subprocess.run(["adb", "-s", wear.serial, "install", "-r", str(WEAR_APK)], capture_output=True, text=True, errors="replace")
         if res.returncode != 0:
             raise SystemExit(f"Wear APK kurulamadı: {res.stderr}\n{res.stdout}")
     if not keep_state:
@@ -338,6 +357,9 @@ def phone_flow(phone: Device, runner: TestRunner):
         phone.screenshot(runner.artifacts, "07_alarm")
         phone.tap(text="Durdur")
         assert phone.wait_for(text="Ayarlar", timeout=8), "Alarmdan Ayarlar'a dönülemedi"
+        phone.scroll_to(text="Yedeği Dışa Aktar")
+        assert phone.has_text(text="Yedeği Geri Yükle"), "Yedek geri yükleme butonu yok"
+        phone.screenshot(runner.artifacts, "07b_ayarlar_yedek")
     runner.step("Ayarlar: sürekli bildirim + tam ekran test alarmı", settings_notifications)
 
     def offline_mode():
@@ -410,9 +432,28 @@ def phone_flow(phone: Device, runner: TestRunner):
         phone.screenshot(runner.artifacts, "10_sehir_arama")
         phone.key("4")
         time.sleep(0.3)
-        phone.key("4")
-        assert phone.wait_for(text="Vakitler", timeout=8), "Konum seçiciden Vakitler'e dönülemedi"
-    runner.step("Şehir arama (çevrimdışı TR ilçe)", city_search)
+        phone.tap_containing_card("Silivri")
+        assert phone.wait_for(text="Vakitler", timeout=8), "Konum seçilemedi"
+        assert phone.wait_for(contains="İstanbul - Silivri", timeout=10), "Seçilen konum Vakitler'e yansımadı"
+        phone.screenshot(runner.artifacts, "11_silivri")
+    runner.step("Şehir arama + seçim (çevrimdışı TR ilçe)", city_search)
+
+    def qibla_solar():
+        phone.tap(text="Kıble", near_bottom=True)
+        assert phone.wait_for(text="Kıble", timeout=6)
+        deadline = time.time() + 10
+        found = False
+        while time.time() < deadline:
+            try:
+                if phone.has_text(contains="Güneş yönü") or phone.has_text(text="Güneşle Kıble"):
+                    found = True
+                    break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        assert found, "Kıble güneş yönlendirmesi görünmedi"
+        phone.screenshot(runner.artifacts, "12_kible_gunes")
+    runner.step("Kıble güneş yönlendirmesi", qibla_solar)
 
     def no_crash():
         logs = phone.fatal_logs()

@@ -24,6 +24,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
+SKIP_WEAR=0
+for arg in "$@"; do
+  if [[ "$arg" == "--skip-wear" ]]; then
+    SKIP_WEAR=1
+  fi
+done
+
 if [[ "${SKIP_BUILD:-0}" != "1" ]]; then
   echo "🔨 APK'lar derleniyor..."
   ./gradlew :app:assembleDebug :wear:assembleDebug --console=plain -q
@@ -35,7 +42,7 @@ if ! device_online "$PHONE_SERIAL"; then
   STARTED_PHONE=1
 fi
 
-if ! device_online "$WEAR_SERIAL"; then
+if [[ "$SKIP_WEAR" != "1" ]] && ! device_online "$WEAR_SERIAL"; then
   echo "⌚ Wear emülatörü başlatılıyor: $WEAR_AVD"
   android emulator start "$WEAR_AVD"
   STARTED_WEAR=1

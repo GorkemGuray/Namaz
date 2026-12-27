@@ -52,7 +52,7 @@ python3 scripts/e2e_test.py --phone emulator-5554 --wear emulator-5556
 
 Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png`).
 
-### Neyi test ediyor? (15 adım, uçtan uca)
+### Neyi test ediyor? (16 adım, uçtan uca)
 
 **Telefon (TR):**
 1. Vakitler ekranı + vakit listesi açılır (izin diyalogları kapatılır).
@@ -60,18 +60,19 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 3. Tesbihat sekmesi → rehberli akış → Serbest Sayaç + medallion.
 4. Kaza: 5 vakit satırı, `+` → "Geri Al" snackbar'ı → geri al; Borç Hesapla → "1 yıl" → "Her vakit için öneri: 365" → iptal.
 5. Kıble sekmesi + Takvim (geri okuyla Vakitler'e dönüş).
-6. Ayarlar: Sistem Sağlığı kartı, bildirimleri açma, **sürekli geri sayım bildirimi** (`dumpsys notification` ile `namaz_ongoing_countdown` doğrulaması), **Alarmı Test Et** → tam ekran "Vakit Geldi" → Durdur.
+6. Ayarlar: Sistem Sağlığı kartı, bildirimleri açma, **sürekli geri sayım bildirimi** (`dumpsys notification` ile `namaz_ongoing_countdown` doğrulaması), **Alarmı Test Et** → tam ekran "Vakit Geldi" → Durdur, **Veri Yedeği** butonlarının varlığı.
 7. Veri kaynağı: Diyanet Çevrimdışı ↔ Aladhan geçişi ve kaynak çipi.
 8. Uçak modu: Aladhan seçiliyken ağ kapalı yeniden açılışta offline Diyanet yedeğiyle vakitlerin gelmesi.
-9. Şehir arama: konum seçici → "silivri" → "İstanbul / Silivri, Türkiye" sonucu (çevrimdışı TR ilçe araması).
-10. Logcat'te FATAL kontrolü.
+9. Şehir arama + seçim: konum seçici → "silivri" → "İstanbul / Silivri, Türkiye" sonucu; seçince Vakitler'de Silivri görünür (çevrimdışı TR ilçe araması).
+10. Kıble sekmesi: manuel Silivri konumuyla pusula ve **"Güneş yönü: ... • Kıble: ..."** çapraz kontrol satırı görünür.
+11. Logcat'te FATAL kontrolü.
 
 **Wear OS (EN, temiz veri):**
-11. Ana ekran + bağımsız offline Diyanet vakitleri (Fajr, Dhuhr...).
-12. `open_route=qada` deep link ile Kaza ekranı.
-13. Kaza `+` / `−` ve toplam borç güncellemesi.
-14. Uygulamayı kapatıp açınca kaza sayacının kalıcılığı.
-15. Logcat'te FATAL kontrolü.
+12. Ana ekran + bağımsız offline Diyanet vakitleri (Fajr, Dhuhr...).
+13. `open_route=qada` deep link ile Kaza ekranı.
+14. Kaza `+` / `−` ve toplam borç güncellemesi.
+15. Uygulamayı kapatıp açınca kaza sayacının kalıcılığı.
+16. Logcat'te FATAL kontrolü.
 
 ### Bilinen test sınırlamaları (manuel test gerekir)
 
@@ -79,7 +80,8 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - **Widget:** `adb shell cmd appwidget` ile widget ekleme desteklenmiyor; ana ekranda manuel eklenip tema/kerahat/Chronometer kontrol edilmeli.
 - **Gerçek zamanlı vakit bildirimi:** Vakit saati gelmeden WorkManager/Alarm tetiklenmesi manuel beklenir; **Alarmı Test Et** butonu tam ekran alarmı, "Sesi Dene" bildirim + ezan sesini doğrular.
 - **Dil/tema/karanlık mod:** E2E varsayılan TR/EN ve Emerald temasıyla çalışır; Karanlık/Galaksi temaları ve İngilizce telefon arayüzü manuel veya ayrı senaryoyla kontrol edilmelidir.
-- **Kıble pusulası:** Emülatörde sensör/mock konum (`adb emu geo fix` API 36'da çalışmıyor) nedeniyle "Konum alınıyor..." kalabilir; statik/gerçek cihaz testi gerekir.
+- **Kıble pusulası:** Emülatörde manuel şehir seçilerek pusula + güneş çapraz satırı doğrulanır; manyetometresiz cihazdaki "Güneşle Kıble" kartı ve gerçek pusula hizalanması fiziksel cihazda test edilmelidir.
+- **Veri yedeği dosya seçici:** SAF sistem dosya seçici UI'ı E2E'de otomatik sürülmez; dışa/içe aktarma kodu `BackupUseCaseTest` ile, dosya seçici akışı manuel test edilir.
 
 ## 3. Manuel Test Kontrol Listesi
 
@@ -90,6 +92,8 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
 - [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
 - [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
+- [ ] Veri Yedeği: JSON dışa aktar → dosyayı sakla → verileri değiştir → geri yükle → ayarlar/kaza/zikirler geri gelir; bozuk dosya hata verir.
+- [ ] Kıble: manuel konumla Güneşle Kıble kartı (gündüz yön tarifi, gece uyarısı); pusula modunda güneş çapraz satırı.
 - [ ] Tesbihat: rehberli kısa/uzun akış, medallion serbest sayaç, tur tamamlanınca haptik, ekran döndürme.
 - [ ] Ayarlar: Sistem Sağlığı kartı izin durumlarını doğru gösterir, "Aç" butonları ilgili sistem ekranına gider.
 - [ ] Tema: 11 tema ve karanlık mod; özellikle Kaza/Tesbihat/Ayarlar kontrastı.
@@ -112,4 +116,5 @@ scripts/e2e.sh
 - Ayarlar'da bildirim satırları (ezan sesi, tam ekran alarm, sürekli geri sayım) tüm satıra tıklanabilir hale getirildi (`toggleable`, erişilebilirlik).
 - **Alarmı Test Et** butonu: tam ekran alarm ekranını anında açar.
 - `scripts/e2e.sh` + `scripts/e2e_test.py`: otomatik emülatör başlatma, APK kurulumu, 15 adımlık E2E, ekran görüntüsü ve logcat FATAL kontrolü.
-- Önceki tur: artık yıl imza düzeltmesi, Wear `PrayerQadaComplicationService` + `open_route=qada` deep link.
+- Bu tur: Veri Yedeği/Geri Yükleme (`BackupUseCase`, SAF UI), Güneşle Kıble (`QiblaSolar` + kart), Kıble manuel konum/GPS timeout düzeltmesi.
+- Önceki tur: artık yıl imza düzeltmesi, Wear `PrayerQadaComplicationService` + `open_route=qada` deep link, Sistem Sağlığı kartı, Alarmı Test Et.

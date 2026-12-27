@@ -324,6 +324,13 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSection(title = stringResource(R.string.settings_backup_title)) {
+                BackupSettingsGroup(
+                    viewModel = viewModel,
+                    currentLanguage = preferences.language
+                )
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             UpdateCheckButton()

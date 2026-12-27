@@ -8,6 +8,8 @@ import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.domain.model.LocationInfo
 import co.gorkem.namaz.domain.usecase.QiblaUseCase
+import co.gorkem.namaz.core.QiblaSolar
+import co.gorkem.namaz.ui.state.SolarQiblaGuidance
 import co.gorkem.namaz.service.LocationTracker
 import co.gorkem.namaz.service.QiblaSensorManager
 import co.gorkem.namaz.ui.state.QiblaUiState
@@ -26,6 +28,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.abs
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @HiltViewModel
 class QiblaViewModel @Inject constructor(
@@ -41,6 +45,7 @@ class QiblaViewModel @Inject constructor(
 
     private var qiblaDirection: co.gorkem.namaz.domain.model.QiblaDirection? = null
     private var sensorJob: kotlinx.coroutines.Job? = null
+    private var loadJob: kotlinx.coroutines.Job? = null
     private var lastLocation: LocationInfo? = null
 
     init {
@@ -64,24 +69,30 @@ class QiblaViewModel @Inject constructor(
     }
 
     private fun loadQibla() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        sensorJob?.cancel()
+        sensorJob = null
+        loadJob = viewModelScope.launch {
             _uiState.value = QiblaUiState.Loading
 
-            val location = if (locationTracker.hasLocationPermission()) {
-                locationTracker.getCurrentLocation()
+            val prefs = preferencesRepository.preferences.first()
+            val info = if (prefs.manualCityName.isNotBlank()) {
+                prefs.getLocationInfo()
             } else {
-                null
-            }
-
-            val info = if (location != null) {
-                LocationInfo(
-                    latitude = location.latitude,
-                    longitude = location.longitude,
-                    timezone = "UTC"
-                )
-            } else {
-                val prefs = preferencesRepository.preferences.first()
-                if (prefs.manualCityName.isNotEmpty() || prefs.lastAutoCityName.isNotEmpty()) {
+                val location = if (locationTracker.hasLocationPermission()) {
+                    kotlinx.coroutines.withTimeoutOrNull(4_000L) {
+                        locationTracker.getCurrentLocation()
+                    }
+                } else {
+                    null
+                }
+                if (location != null) {
+                    LocationInfo(
+                        latitude = location.latitude,
+                        longitude = location.longitude,
+                        timezone = ZoneId.systemDefault().id
+                    )
+                } else if (prefs.lastAutoCityName.isNotEmpty()) {
                     prefs.getLocationInfo()
                 } else {
                     null
@@ -96,18 +107,36 @@ class QiblaViewModel @Inject constructor(
             lastLocation = info
             qiblaDirection = qiblaUseCase(info.latitude, info.longitude)
 
+            val solarGuidance = buildSolarGuidance(info, qiblaDirection!!.bearing)
+            _uiState.value = QiblaUiState.StaticDirection(
+                qiblaDirection = qiblaDirection!!,
+                userLocation = info,
+                solarGuidance = solarGuidance
+            )
             if (sensorManager.hasMagnetometer()) {
-                startCompassMode(info)
-            } else {
-                _uiState.value = QiblaUiState.StaticDirection(
-                    qiblaDirection = qiblaDirection!!,
-                    userLocation = info
-                )
+                startCompassMode(info, solarGuidance)
             }
         }
     }
 
-    private fun startCompassMode(userLocation: LocationInfo) {
+    private fun buildSolarGuidance(location: LocationInfo, qiblaBearing: Double): SolarQiblaGuidance? {
+        return try {
+            val zone = runCatching { ZoneId.of(location.timezone) }.getOrDefault(ZoneId.systemDefault())
+            val now = ZonedDateTime.now(zone)
+            val sun = QiblaSolar.sunPosition(now, location.latitude, location.longitude)
+            SolarQiblaGuidance(
+                sunAzimuthDeg = sun.azimuthDeg,
+                sunAltitudeDeg = sun.altitudeDeg,
+                shadowAzimuthDeg = sun.shadowAzimuthDeg,
+                relativeTurnDeg = QiblaSolar.relativeTurnDegrees(sun.azimuthDeg, qiblaBearing),
+                isDay = sun.isDay
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun startCompassMode(userLocation: LocationInfo, solarGuidance: SolarQiblaGuidance? = null) {
         sensorJob?.cancel()
         sensorJob = sensorManager.getOrientationEvents()
             .catch { e ->
@@ -120,7 +149,8 @@ class QiblaViewModel @Inject constructor(
                     is QiblaSensorManager.QiblaOrientation.MagnetometerUnavailable -> {
                         _uiState.value = QiblaUiState.StaticDirection(
                             qiblaDirection = qiblaDirection!!,
-                            userLocation = userLocation
+                            userLocation = userLocation,
+                            solarGuidance = solarGuidance ?: buildSolarGuidance(userLocation, qiblaDirection!!.bearing)
                         )
                     }
                     is QiblaSensorManager.QiblaOrientation.Available -> {
@@ -136,7 +166,8 @@ class QiblaViewModel @Inject constructor(
                             sensorAccuracy = orientation.sensorAccuracy,
                             magneticFieldStrength = orientation.magneticFieldStrength,
                             isMagneticDistorted = orientation.isMagneticDistorted,
-                            needsCalibration = orientation.needsCalibration
+                            needsCalibration = orientation.needsCalibration,
+                            solarGuidance = solarGuidance ?: buildSolarGuidance(userLocation, qibla.bearing)
                         )
                     }
                 }
@@ -162,12 +193,14 @@ class QiblaViewModel @Inject constructor(
     fun resumeSensor() {
         val loc = lastLocation ?: return
         if (sensorManager.hasMagnetometer() && (_uiState.value is QiblaUiState.CompassActive || _uiState.value is QiblaUiState.StaticDirection)) {
-            startCompassMode(loc)
+            val direction = qiblaDirection
+            startCompassMode(loc, direction?.let { buildSolarGuidance(loc, it.bearing) })
         }
     }
 
     override fun onCleared() {
         sensorJob?.cancel()
+        loadJob?.cancel()
         super.onCleared()
     }
 }

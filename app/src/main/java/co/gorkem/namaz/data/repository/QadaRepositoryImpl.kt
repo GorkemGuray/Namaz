@@ -125,6 +125,10 @@ class QadaRepositoryImpl @Inject constructor(
         return true
     }
 
+    override suspend fun clearHistory() {
+        qadaHistoryDao?.deleteAll()
+    }
+
     override suspend fun addDebtToAll(count: Int): Map<PrayerName, Int> {
         val safeCount = count.coerceAtLeast(1)
         val now = System.currentTimeMillis()

@@ -426,4 +426,23 @@
     <string name="health_status_on">Hazır</string>
     <string name="health_status_off">Kapalı</string>
     <string name="health_action_open">Aç</string>
+    <string name="qibla_solar_title">Güneşle Kıble</string>
+    <string name="qibla_solar_position">Güneş yönü: %1$d° • Kıble: %2$d°</string>
+    <string name="qibla_solar_turn_right">Güneşe dönükken kıbleye %1$d° sağa dön.</string>
+    <string name="qibla_solar_turn_left">Güneşe dönükken kıbleye %1$d° sola dön.</string>
+    <string name="qibla_solar_aligned">Güneş tam kıble yönünde.</string>
+    <string name="qibla_solar_shadow">Gölgenin yönü: %1$d°</string>
+    <string name="qibla_solar_night">Güneş şu an ufkun altında. Gece için harita görünümünü kullanabilirsin.</string>
+    <string name="qibla_solar_hint">Pusula olmadan güneş ve gölge yönüyle kıbleyi bulabilirsin.</string>
+    <string name="settings_backup_title">Veri Yedeği</string>
+    <string name="backup_desc">Kaza sayaçların, zikirlerin ve ayarların tek bir JSON dosyasında saklanır. Dosyayı cihazında veya sürücünde tutabilirsin.</string>
+    <string name="backup_export">Yedeği Dışa Aktar</string>
+    <string name="backup_import">Yedeği Geri Yükle</string>
+    <string name="backup_export_success">Yedek kaydedildi.</string>
+    <string name="backup_export_error">Yedek kaydedilemedi.</string>
+    <string name="backup_import_success">Yedek başarıyla geri yüklendi.</string>
+    <string name="backup_import_error">Dosya okunamadı veya geçerli bir yedek değil.</string>
+    <string name="backup_confirm_title">Yedekten geri yükle</string>
+    <string name="backup_confirm_desc">Mevcut kaza, zikir ve ayar verilerin yedekteki bilgilerle değiştirilecek. Devam edilsin mi?</string>
+    <string name="backup_summary">Kaza borcu: %1$d • Zikir: %2$d</string>
 </resources>

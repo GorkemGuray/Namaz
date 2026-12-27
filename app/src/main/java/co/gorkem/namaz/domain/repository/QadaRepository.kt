@@ -23,4 +23,5 @@ interface QadaRepository {
     suspend fun undoComplete(prayerName: String): Boolean = false
     suspend fun undoAdd(prayerName: String): Boolean = false
     suspend fun addDebtToAll(count: Int): Map<PrayerName, Int> = emptyMap()
+    suspend fun clearHistory() = Unit
 }
