@@ -51,13 +51,15 @@ class WearDataLayerService @Inject constructor(
     private val lock = Any()
     private val qadaFlushMutex = kotlinx.coroutines.sync.Mutex()
     @Volatile
-    private var pendingQada: Map<String, Int> = emptyMap()
+    private var pendingQada: List<PendingQadaAction> = emptyList()
 
     private val dataListener = DataClient.OnDataChangedListener { events ->
         updateFromDataItems(events)
     }
 
     companion object {
+        private const val PHONE_CAPABILITY = "namaz_phone_app"
+
         fun parsePrayerData(json: String): WearPrayerData? {
             return try {
                 WearPrayerData.fromJson(json)
@@ -73,6 +75,18 @@ class WearDataLayerService @Inject constructor(
         if (isListening) return
         isListening = true
         dataClient.addListener(dataListener)
+        runCatching {
+            val capabilityClient = Wearable.getCapabilityClient(context)
+            capabilityClient.addListener({ capability ->
+                if (capability.nodes.isNotEmpty()) {
+                    scope.launch { flushPendingQada() }
+                }
+            }, PHONE_CAPABILITY)
+            capabilityClient.getCapability(PHONE_CAPABILITY, com.google.android.gms.wearable.CapabilityClient.FILTER_REACHABLE)
+                .addOnSuccessListener { capability ->
+                    if (capability.nodes.isNotEmpty()) scope.launch { flushPendingQada() }
+                }
+        }
         
         scope.launch {
             try {
@@ -212,10 +226,7 @@ class WearDataLayerService @Inject constructor(
     }
 
     private fun applyQadaCounts(counts: Map<String, Int>) {
-        val merged = counts.toMutableMap()
-        pendingQada.forEach { (name, delta) ->
-            merged[name] = ((merged[name] ?: 0) + delta).coerceAtLeast(0)
-        }
+        val merged = QadaPendingQueue.applyPending(counts, pendingQada)
         _qadaCounts.value = merged
         scope.launch {
             runCatching {
@@ -231,7 +242,12 @@ class WearDataLayerService @Inject constructor(
         val updatedCounts = current + (prayerName to updatedValue)
         _qadaCounts.value = updatedCounts
         val pendingSnapshot = synchronized(lock) {
-            pendingQada = QadaPendingQueue.merge(pendingQada, prayerName, delta)
+            pendingQada = QadaPendingQueue.add(
+                pendingQada,
+                prayerName,
+                delta,
+                java.util.UUID.randomUUID().toString()
+            )
             pendingQada
         }
         scope.launch {
@@ -270,11 +286,7 @@ class WearDataLayerService @Inject constructor(
             }.getOrDefault(false)
             if (!sent) return@withLock
             val remaining = synchronized(lock) {
-                val rem = pendingQada.toMutableMap()
-                snapshot.forEach { (name, delta) ->
-                    val left = (rem[name] ?: 0) - delta
-                    if (left == 0) rem.remove(name) else rem[name] = left
-                }
+                val rem = QadaPendingQueue.removeSent(pendingQada, snapshot)
                 pendingQada = rem
                 rem
             }

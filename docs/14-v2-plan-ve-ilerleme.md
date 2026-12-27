@@ -148,6 +148,14 @@
 - ❌ Kalan manuel: planlı bildirim/ezan zamanı, sessize alma penceresi, fiziksel Günlük Liste widget'ı, Wear tile/komplikasyon/zikirmatik/kıble, tema/EN turu.
 - Fiziksel testte bulunan eksik düzeltildi: yedek JSON F9–F11 ayarlarını da kapsıyor (F7b).
 
+### F8b — Kuyruk güvenliği ve bağlantı tetiklemesi ✅
+- [x] Kuyruk artık delta-map yerine **işlem listesi** (`PendingQadaAction(id, prayerName, delta)`): her dokunuşta UUID üretilir, başarılı gönderimde yalnızca gönderilen kimlikler kuyruktan düşer.
+- [x] Telefon tarafı `parseWearQadaBatch`: `id,prayer,delta;...` biçimini parse eder; eski `prayer|delta` ve `prayer:delta` biçimleri uyumlu kalır.
+- [x] Telefon `WearActionListenerService`: son 100 işlem kimliği SharedPreferences'te tutulur; aynı kimlik tekrar gelirse uygulanmaz (retry/duplicate güvenliği).
+- [x] Telefon `res/values/wear.xml` ile `namaz_phone_app` capability'si yayınlanıyor; saat `CapabilityClient` dinleyicisi + ilk `getCapability` ile telefon erişilebilir olunca kuyruğu otomatik boşaltıyor.
+- [x] Testler: `QadaPendingQueueTest` (6) + `WearQadaPayloadParseTest` (5) + tüm kapılar yeşil.
+- [ ] Fiziksel paired cihazda temiz kuyruk testi hâlâ gerekli (saat adb bağlanınca).
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.

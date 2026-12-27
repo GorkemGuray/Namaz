@@ -171,7 +171,7 @@ Cihazlar: Pixel 9 Pro (Android 17, kablosuz ADB), SM-L310 Galaxy Watch7 (Wear OS
 - [x] Wear'da İmsak + → toplam 3, telefon Kaza ekranında anında 3 ("Güncellendi: İmsak").
 
 ### Sorunlar / Doğrulanamayanlar
-- [!] **F8 çevrimdışı kuyruk fiziksel testi:** Saatte uçak modu açılıp hızlı bir + dokunuşu zamanlandı; bağlantı dönüşünde telefonda beklenenden fazla kaza eklendi (İmsak 3→7, Öğle 0→1, İkindi 0→1). Kuyruk birleştirme birim testleri geçiyor ancak sahte uçak modu senaryosu otomatik dokunuş/gecikmeli event ile güvenilir değildi; temiz bir paired cihaz testiyle yeniden incelenmeli (olası çoklu/gecikmeli input veya kuyruk tekrarı ayrımı yapılmalı).
+- [!] **F8 çevrimdışı kuyruk fiziksel testi (ilk deneme):** Saatte uçak modu açılıp hızlı bir + dokunuşu zamanlandı; bağlantı dönüşünde telefonda beklenenden fazla kaza eklendi (İmsak 3→7, Öğle 0→1, İkindi 0→1). Otomatik dokunuş/gecikmeli event kaynaklı olabilir; F8b ile kuyruk işlem kimliği + telefon dedupe + CapabilityClient bağlantı tetiklemesi eklendi. **Temiz paired cihaz testi ile yeniden doğrulanacak.**
 - [ ] Planlı vakit bildirimi + ezan sesi + ikamet bildirimi gerçek zamanı gelince test edilmedi (test alarmı doğrulandı).
 - [ ] Sessize alma penceresinin gerçek başlangıç/bitiş anı beklenmedi (erişim izni ve ayar UI doğrulandı).
 - [ ] Günlük Liste widget'ı fiziksel launcher'da boş alan bulunamadığı için eklenemedi (emülatörde doğrulandı).
