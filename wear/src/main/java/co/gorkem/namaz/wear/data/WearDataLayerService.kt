@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,6 +37,7 @@ class WearDataLayerService @Inject constructor(
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val PRAYER_DATA_KEY = stringPreferencesKey("prayer_data_json")
     private val QADA_DATA_KEY = stringPreferencesKey("qada_counts_json")
+    private val PENDING_QADA_KEY = stringPreferencesKey("pending_qada_actions")
 
     private val _prayerData = MutableStateFlow<WearPrayerData?>(null)
     val prayerData: StateFlow<WearPrayerData?> = _prayerData.asStateFlow()
@@ -45,6 +47,11 @@ class WearDataLayerService @Inject constructor(
 
     private val _qadaCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
     val qadaCounts: StateFlow<Map<String, Int>> = _qadaCounts.asStateFlow()
+
+    private val lock = Any()
+    private val qadaFlushMutex = kotlinx.coroutines.sync.Mutex()
+    @Volatile
+    private var pendingQada: Map<String, Int> = emptyMap()
 
     private val dataListener = DataClient.OnDataChangedListener { events ->
         updateFromDataItems(events)
@@ -81,20 +88,24 @@ class WearDataLayerService @Inject constructor(
                     if (cachedQada != null) {
                         parseQadaJson(cachedQada)?.let { _qadaCounts.value = it }
                     }
+                    pendingQada = QadaPendingQueue.decode(prefs[PENDING_QADA_KEY])
                 }
             } catch (e: Exception) {
             }
+            scope.launch { flushPendingQada() }
         }
 
         dataClient.dataItems.addOnSuccessListener { items ->
             for (item in items) {
+                if (item.uri.path == "/namaz_qada_data") {
+                    val dataMap = com.google.android.gms.wearable.DataMapItem.fromDataItem(item).dataMap
+                    val qadaJson = dataMap.getString("qada_json") ?: continue
+                    parseQadaJson(qadaJson)?.let { applyQadaCounts(it) }
+                    _isPhoneConnected.value = true
+                    continue
+                }
                 if (item.uri.path == "/namaz_prayer_data") {
                     val dataMap = com.google.android.gms.wearable.DataMapItem.fromDataItem(item).dataMap
-                    if (item.uri.path == "/namaz_qada_data") {
-                        val qadaJson = dataMap.getString("qada_json") ?: continue
-                        parseQadaJson(qadaJson)?.let { applyQadaCounts(it) }
-                        continue
-                    }
                     val json = dataMap.getString("prayer_json") ?: continue
                     val data = parsePrayerData(json)
                     if (data != null) {
@@ -105,6 +116,7 @@ class WearDataLayerService @Inject constructor(
                     }
                 }
             }
+            scope.launch { flushPendingQada() }
         }
     }
 
@@ -136,6 +148,7 @@ class WearDataLayerService @Inject constructor(
             }
         }
         events.release()
+        scope.launch { flushPendingQada() }
     }
 
     private fun savePrayerDataToDisk(json: String) {
@@ -199,10 +212,14 @@ class WearDataLayerService @Inject constructor(
     }
 
     private fun applyQadaCounts(counts: Map<String, Int>) {
-        _qadaCounts.value = counts
+        val merged = counts.toMutableMap()
+        pendingQada.forEach { (name, delta) ->
+            merged[name] = ((merged[name] ?: 0) + delta).coerceAtLeast(0)
+        }
+        _qadaCounts.value = merged
         scope.launch {
             runCatching {
-                context.wearPrayerDataStore.edit { prefs -> prefs[QADA_DATA_KEY] = qadaToJson(counts) }
+                context.wearPrayerDataStore.edit { prefs -> prefs[QADA_DATA_KEY] = qadaToJson(merged) }
             }
         }
         requestComplicationUpdate()
@@ -211,23 +228,59 @@ class WearDataLayerService @Inject constructor(
     fun sendQadaAction(prayerName: String, delta: Int) {
         val current = _qadaCounts.value
         val updatedValue = ((current[prayerName] ?: 0) + delta).coerceAtLeast(0)
-        applyQadaCounts(current + (prayerName to updatedValue))
-        val payload = "$prayerName|$delta".toByteArray(Charsets.UTF_8)
+        val updatedCounts = current + (prayerName to updatedValue)
+        _qadaCounts.value = updatedCounts
+        val pendingSnapshot = synchronized(lock) {
+            pendingQada = QadaPendingQueue.merge(pendingQada, prayerName, delta)
+            pendingQada
+        }
         scope.launch {
-            try {
-                val nodes = com.google.android.gms.tasks.Tasks.await(
+            runCatching {
+                context.wearPrayerDataStore.edit { prefs ->
+                    prefs[QADA_DATA_KEY] = qadaToJson(updatedCounts)
+                    prefs[PENDING_QADA_KEY] = QadaPendingQueue.encode(pendingSnapshot)
+                }
+            }
+            requestComplicationUpdate()
+            flushPendingQada()
+        }
+    }
+
+    private suspend fun flushPendingQada() {
+        qadaFlushMutex.withLock {
+            val snapshot = synchronized(lock) { pendingQada }
+            if (snapshot.isEmpty()) return@withLock
+            val node = try {
+                com.google.android.gms.tasks.Tasks.await(
                     Wearable.getNodeClient(context).connectedNodes,
                     5,
                     java.util.concurrent.TimeUnit.SECONDS
+                ).firstOrNull()
+            } catch (_: Exception) {
+                null
+            } ?: return@withLock
+            val payload = QadaPendingQueue.encode(snapshot).toByteArray(Charsets.UTF_8)
+            val sent = runCatching {
+                com.google.android.gms.tasks.Tasks.await(
+                    Wearable.getMessageClient(context).sendMessage(node.id, "/namaz_qada_action", payload),
+                    5,
+                    java.util.concurrent.TimeUnit.SECONDS
                 )
-                nodes.forEach { node ->
-                    runCatching {
-                        com.google.android.gms.tasks.Tasks.await(
-                            Wearable.getMessageClient(context).sendMessage(node.id, "/namaz_qada_action", payload),
-                            5,
-                            java.util.concurrent.TimeUnit.SECONDS
-                        )
-                    }
+                true
+            }.getOrDefault(false)
+            if (!sent) return@withLock
+            val remaining = synchronized(lock) {
+                val rem = pendingQada.toMutableMap()
+                snapshot.forEach { (name, delta) ->
+                    val left = (rem[name] ?: 0) - delta
+                    if (left == 0) rem.remove(name) else rem[name] = left
+                }
+                pendingQada = rem
+                rem
+            }
+            try {
+                context.wearPrayerDataStore.edit { prefs ->
+                    prefs[PENDING_QADA_KEY] = QadaPendingQueue.encode(remaining)
                 }
             } catch (_: Exception) {
             }

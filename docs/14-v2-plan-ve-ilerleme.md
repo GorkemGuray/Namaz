@@ -98,12 +98,19 @@
 - [x] **Kıble render düzeltmeleri:** Crossfade artık her sensör ölçümünde yeniden başlamıyor (state `kind` ile gruplanıyor); pusula ölçümleri canlı güncelleniyor, ekran boş kalmıyor. Konum yüklenirken LoadJob iptali + manuel şehir önceliği; manyetometre varsa ilk durum Loading'de takılmıyor.
 - [x] `app/schemas/.../8.json` üretildi (Room schema export)
 
+### F8 — Wear Kaza Senkron Kuyruğu ✅ (kod + birim testleri)
+- [x] `QadaPendingQueue` (wear): vakit başına delta birleştirme (net 0 → kaldır), `k:v` biçiminde seri hale getirme; 5 birim testi
+- [x] Wear `WearDataLayerService`: `pending_qada_actions` DataStore kalıcılığı; `flushPendingQada()` (Mutex, tek düğüme tek batch mesaj, başarıda snapshot temizleme, başarısızlıkta kuyruk korunur); `startListening` ve telefon verisi gelince otomatik flush; gelen kaza sayıları bekleyen delta ile birleştirilerek gösterilir
+- [x] Telefon `WearActionListenerService`: batch payload (`IMSAK:2,AKSAM:-1`) + eski `prayer|delta` uyumluluğu; `parseWearQadaActions` saf fonksiyon + 3 test
+- [x] Düzeltme: Wear `dataItems` başlangıç taramasında `/namaz_qada_data` dalı iç içe yanlış koşuldaydı; artık kaza verisi de açılışta okunuyor
+- [ ] **Kalan doğrulama:** Fiziksel cihaz veya paired emülatör ile telefon↔Wear gerçek Data Layer senkron testi (emülatörler paired değil; birim testleri ve kuyruk mantığı hazır)
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
 2. **Yurt dışı offline:** Offline motor yalnızca Türkiye ilçeleri için birebir kalibre. Diğer ülkelerde Aladhan online birincil; çevrimdışı fallback genel astronomik yaklaşımdır (kaynak çipi kullanıcıyı bilgilendirir).
 3. **Tam ekran alarm Play politikası:** `USE_FULL_SCREEN_INTENT` alarm/hatırlatıcı gerekçesiyle manifest'te; Play Console'da gerekçe beyanı gerekebilir. İstenirse ayardan kapatılabilir.
-4. **Kaza sync çakışması:** Şu an saatte iyimser güncelleme + telefon mesajı var; telefon kapalıyken yapılan saat değişiklikleri kuyruğa alınmıyor (telefon bağlanınca son mesaj kaybolabilir). İleri iş: DataStore'da bekleyen işlem kuyruğu + delta-bazlı birleştirme.
+4. **Kaza sync kuyruğu (F8):** Saatte bekleyen işlemler DataStore kuyruğunda tutulup bağlantı gelince batch mesajla gönderiliyor (birim testli). Fiziksel/paired cihazla uçtan uca doğrulama hâlâ yapılmalı; telefon çevrimdışıyken saatte yapılan değişiklikler telefon açılınca uygulanır.
 5. **Kaza veri modeli:** Her borç 1 satır (`qada_prayers`). 30 yıllık borç hesaplama 54.750 satır ekler; `insertAll` ile batch yapılıyor ama çok büyük yıllar (80 yıl = 146.000 satır) yavaş olabilir. İleri iş: vakit başına `count` kolonlu özet tablo.
 6. **Wear komplikasyon/tile:** 5 komplikasyon (4 vakit + Kaza Borcu) ve tile mevcut. Tile hâlâ sıradaki vakti gösteriyor; kaza bilgisi tile'a eklenmedi (opsiyonel).
 7. **QadaSettingsGroup** eski ayar bileşeni kodda duruyor (SettingsScreen'den kaldırıldı); ileride silinebilir.

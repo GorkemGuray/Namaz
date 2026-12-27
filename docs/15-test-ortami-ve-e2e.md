@@ -76,7 +76,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 
 ### Bilinen test sınırlamaları (manuel test gerekir)
 
-- **Telefon ↔ Wear gerçek Data Layer senkronu:** İki emülatör paired değilse mesaj/DataItem köprüsü fiziksel cihazda veya Wear eşleştirmesi yapılmış emülatörde test edilmeli. Birim testleri `WearDataLayerParseTest`, `WearPrayerRepositoryTest` ve `WearSyncMappingTest` kapsar.
+- **Telefon ↔ Wear gerçek Data Layer senkronu:** İki emülatör paired değilse mesaj/DataItem köprüsü fiziksel cihazda veya Wear eşleştirmesi yapılmış emülatörde test edilmeli. Birim testleri `WearDataLayerParseTest`, `WearPrayerRepositoryTest`, `WearSyncMappingTest`, `QadaPendingQueueTest` ve `WearQadaPayloadParseTest` kapsar. Kuyruk: saatte `+`/`−` yap → telefon yokken DataStore `pending_qada_actions` dolu kalır → paired telefon bağlanınca batch mesaj gönderilir ve telefon tek seferde uygular.
 - **Widget:** `adb shell cmd appwidget` ile widget ekleme desteklenmiyor; ana ekranda manuel eklenip tema/kerahat/Chronometer kontrol edilmeli.
 - **Gerçek zamanlı vakit bildirimi:** Vakit saati gelmeden WorkManager/Alarm tetiklenmesi manuel beklenir; **Alarmı Test Et** butonu tam ekran alarmı, "Sesi Dene" bildirim + ezan sesini doğrular.
 - **Dil/tema/karanlık mod:** E2E varsayılan TR/EN ve Emerald temasıyla çalışır; Karanlık/Galaksi temaları ve İngilizce telefon arayüzü manuel veya ayrı senaryoyla kontrol edilmelidir.
