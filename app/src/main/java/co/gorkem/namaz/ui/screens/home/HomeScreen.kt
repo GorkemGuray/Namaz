@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -78,7 +79,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onLocationClick: () -> Unit,
     onNavigateToTesbihat: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    onPrayerContextChanged: (co.gorkem.namaz.domain.model.PrayerName?) -> Unit = {}
 ) {
     val prayerTimes by viewModel.prayerTimes.collectAsState()
     val dashboard by viewModel.dashboardData.collectAsState()
@@ -93,6 +95,10 @@ fun HomeScreen(
     val isDefaultLocation by viewModel.isDefaultLocation.collectAsState()
     val shouldPromptNotifications by viewModel.shouldPromptNotifications.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(dashboard?.currentPeriod?.prayerName) {
+        onPrayerContextChanged(dashboard?.currentPeriod?.prayerName)
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()

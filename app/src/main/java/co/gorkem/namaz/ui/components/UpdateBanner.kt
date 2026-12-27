@@ -120,7 +120,7 @@ fun UpdateBanner(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                val message = if (checking) {
+                val baseMessage = if (checking) {
                     stringResource(R.string.update_checking)
                 } else if (isError) {
                     stringResource(R.string.update_failed)
@@ -129,6 +129,8 @@ fun UpdateBanner(
                 } else {
                     stringResource(R.string.update_current, currentVer)
                 }
+                val notes = result?.releaseNotes?.takeIf { manualCheck && updateAvailable && it.isNotBlank() }
+                val message = if (notes != null) "$baseMessage\n$notes" else baseMessage
 
                 Text(
                     text = message,

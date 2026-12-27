@@ -30,4 +30,8 @@ class ToggleQadaUseCase @Inject constructor(
     suspend fun decrement(prayerName: String) {
         repository.completeQada(prayerName)
     }
+
+    suspend fun resetAll() {
+        repository.deleteAll()
+    }
 }

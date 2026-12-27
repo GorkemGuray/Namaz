@@ -78,6 +78,10 @@ class QadaUseCasesTest {
                 .minByOrNull { it.dateMillis } ?: return
             update(oldest.copy(isDone = true))
         }
+
+        override suspend fun deleteAll() {
+            listFlow.value = emptyList()
+        }
     }
 
     private lateinit var repository: FakeQadaRepository

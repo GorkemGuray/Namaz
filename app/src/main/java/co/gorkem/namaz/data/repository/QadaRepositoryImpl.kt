@@ -73,4 +73,8 @@ class QadaRepositoryImpl @Inject constructor(
         val oldestUndone = qadaPrayerDao.getOldestUndone(prayerName) ?: return
         qadaPrayerDao.update(oldestUndone.copy(isDone = true))
     }
+
+    override suspend fun deleteAll() {
+        qadaPrayerDao.deleteAll()
+    }
 }

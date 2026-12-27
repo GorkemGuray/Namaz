@@ -1,6 +1,7 @@
 package co.gorkem.namaz.ui.screens.calendar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,6 +78,7 @@ fun CalendarScreen(
 
     val listState = rememberLazyListState()
     val locale = LocalConfiguration.current.locales[0]
+    var selectedDay by remember { mutableStateOf<PrayerTime?>(null) }
 
     LaunchedEffect(prayerTimes, selectedMonth, selectedYear) {
         if (prayerTimes.isNotEmpty()) {
@@ -275,7 +282,7 @@ fun CalendarScreen(
                                         false
                                     }
 
-                                    CalendarRow(item = item, locale = locale)
+                                    CalendarRow(item = item, locale = locale, onClick = { selectedDay = item })
 
                                     if (index < prayerTimes.lastIndex && !isToday && !isNextToday) {
                                         HorizontalDivider(
@@ -290,10 +297,84 @@ fun CalendarScreen(
             }
         }
     }
+
+    selectedDay?.let { day ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { selectedDay = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            val dateParsed = try {
+                LocalDate.parse(day.date, DateTimeUtils.DATE_FORMATTER)
+            } catch (_: Exception) {
+                null
+            }
+            val dateTitle = dateParsed?.format(DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE", locale)) ?: day.date
+            val hijri = if (day.hijriDay.isNotEmpty() && day.hijriMonthNumber in 1..12) {
+                "${day.hijriDay} ${DateTimeUtils.getShortHijriMonth(day.hijriMonthNumber, locale)} ${day.hijriYear}"
+            } else ""
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp)
+            ) {
+                Text(
+                    text = dateTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (hijri.isNotBlank()) {
+                    Text(
+                        text = hijri,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.calendar_day_prayers),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                val names = listOf(
+                    R.string.prayer_imsak,
+                    R.string.prayer_gunes,
+                    R.string.prayer_ogle,
+                    R.string.prayer_ikindi,
+                    R.string.prayer_aksam,
+                    R.string.prayer_yatsi
+                )
+                day.getAllPrayers().forEachIndexed { index, (_, time) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(names[index]),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = time,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun CalendarRow(item: PrayerTime, locale: Locale) {
+private fun CalendarRow(item: PrayerTime, locale: Locale, onClick: () -> Unit = {}) {
     val dateParsed = try {
         LocalDate.parse(item.date, DateTimeUtils.DATE_FORMATTER)
     } catch (_: Exception) {
@@ -322,6 +403,7 @@ private fun CalendarRow(item: PrayerTime, locale: Locale) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = if (isToday) 4.dp else 0.dp, vertical = if (isToday) 2.dp else 0.dp)
             .background(
                 color = rowBg,

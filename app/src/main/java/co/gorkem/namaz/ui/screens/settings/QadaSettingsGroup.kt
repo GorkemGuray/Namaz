@@ -35,6 +35,26 @@ fun QadaSettingsGroup(
     val totalDebt = qadaCounts.values.sum()
     val prayers = PrayerName.values()
     var pendingDecrease by remember { mutableStateOf<PrayerName?>(null) }
+    var showResetConfirm by remember { mutableStateOf(false) }
+
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            title = { Text(stringResource(R.string.qada_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.qada_reset_confirm_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetConfirm = false
+                    viewModel.resetAllQada()
+                }) { Text(stringResource(R.string.common_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
 
     pendingDecrease?.let { prayer ->
         AlertDialog(
@@ -73,6 +93,11 @@ fun QadaSettingsGroup(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
+                if (totalDebt > 0) {
+                    TextButton(onClick = { showResetConfirm = true }) {
+                        Text(stringResource(R.string.qada_reset_all))
+                    }
+                }
                 Text(
                     text = totalDebt.toString(),
                     style = MaterialTheme.typography.titleMedium,

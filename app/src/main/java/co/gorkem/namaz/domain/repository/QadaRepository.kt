@@ -16,4 +16,5 @@ interface QadaRepository {
     suspend fun toggleQada(id: Long)
     suspend fun addQada(prayerName: String, count: Int = 1)
     suspend fun completeQada(prayerName: String)
+    suspend fun deleteAll()
 }

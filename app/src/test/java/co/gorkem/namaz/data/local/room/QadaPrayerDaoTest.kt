@@ -77,6 +77,10 @@ class QadaPrayerDaoTest {
         override suspend fun deleteAllByPrayer(prayerName: String) {
             storage.value = storage.value.filterNot { it.prayerName == prayerName }
         }
+
+        override suspend fun deleteAll() {
+            storage.value = emptyList()
+        }
     }
 
     private lateinit var dao: FakeQadaPrayerDao

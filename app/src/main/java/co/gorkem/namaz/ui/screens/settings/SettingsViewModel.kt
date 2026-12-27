@@ -138,4 +138,10 @@ class SettingsViewModel @Inject constructor(
             toggleQadaUseCase.decrement(prayerName.name)
         }
     }
+
+    fun resetAllQada() {
+        viewModelScope.launch {
+            toggleQadaUseCase.resetAll()
+        }
+    }
 }

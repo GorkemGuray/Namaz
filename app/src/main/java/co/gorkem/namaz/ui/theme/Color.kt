@@ -601,7 +601,7 @@ val GalaksiScheme = darkColorScheme(
 
 val GunBatimiScheme = darkColorScheme(
     primary = Color(0xFFCC4E33),
-    onPrimary = Color(0xFF2E0A03),
+    onPrimary = Color(0xFF000000),
     primaryContainer = Color(0xFF4C1A10),
     onPrimaryContainer = Color(0xFFFFD8D0),
     inversePrimary = Color(0xFF8C2915),

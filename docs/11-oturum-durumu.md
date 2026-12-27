@@ -3,7 +3,7 @@
 > Bu dosya context özetlenirse/oturum kesilirse kaldığımız yeri ve kuralları hatırlatmak için tutulur. İş bitince güncellenir.
 
 ## Güncel Durum
-- Son yayın: **v1.3.5** (UI-1 + UI-2 + UI-3; imzalı release, sha256, lint 0 error)
+- Son yayın: **v1.3.6** (UI-1..UI-3 + kalan UI-4 kod işleri; imzalı release, sha256, lint 0 error)
 - Branch: `main`, uzak repo: `https://github.com/GorkemGuray/Namaz.git`
 - Emülatörler mevcut (başlatılmadı): `Medium_Phone_API_36.1`, `Wear_OS_XL_Round`
 - GitHub secrets tanımlı: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `RELEASE_REPO_TOKEN`
@@ -22,14 +22,15 @@
 - v1.3.3: **Faz UI-1** — derin UI/UX incelemesi + kritik UX/izin/boş-hata/Qibla/Wear düzeltmeleri
 - v1.3.4: **Faz UI-2** — ortak durum bileşenleri, Calendar/Home/Zikirmatik/Settings cilası, zikir persistence + onay/∞, tema semantics, Wear Tile click/semantics, komplikasyon lokalizasyonu, erişilebilirlik
 - v1.3.5: **Faz UI-3** — Qada azaltma onayı + 44dp hedefler, tema mirror/nav bar tint, Qibla sensör lifecycle, Tesbihat Türkçe içerik notu
+- v1.3.6: **Faz UI-4 kod işleri** — LocalPrayerContext wiring, Calendar gün detayı, Qada toplu sıfırlama, HomeUiState ölü kod silme, tema kontrast testi + Gün Batımı düzeltmesi
 - Detaylı bulgu ve plan: `docs/10-ui-ux-derin-inceleme-ve-plan.md`
 
-## Sıradaki: Faz UI-4 / kalan küçük işler
-1. `LocalPrayerContext` / PrayerTints ölü özelliğini bağlama veya temizleme.
-2. Calendar gün detayı, Qada toplu sıfırlama/undo, Settings alt sayfalar / yardım.
-3. Tam Tesbihat EN çevirisi (veya kapsam kararı), kalan hardcoded UI string taraması + CI gate.
-4. Compose screenshot/altyapı testleri, font scale ve 11 tema kontrast kontrolleri.
-5. Website screenshot güncellemesi (emülatör `Medium_Phone_API_36.1`, `Wear_OS_XL_Round`), Wear tile Tiles Material görsel cilası, Wear dil senkronizasyonu.
+## Kalan UI-4 / bakım işleri
+1. Tam Tesbihat EN çevirisi (veya resmi kapsam kararı) ve kalan hardcoded UI string taraması + CI gate.
+2. Settings alt sayfalar / yardım; Qada undo; Calendar gün detayında ek bilgi.
+3. Compose screenshot/altyapı testleri, font scale testleri (tema kontrast testi eklendi ✅).
+4. Website screenshot güncellemesi (emülatör `Medium_Phone_API_36.1`, `Wear_OS_XL_Round`), Wear tile Tiles Material görsel cilası, Wear dil senkronizasyonu.
+5. Release pipeline notu: v1.3.6 push edildi; CI tamamlanınca release asset + version.json doğrulanmalı.
 
 ## UI-2 Tamamlananlar (v1.3.4)
 - `ScreenStates.kt` ortak Error/Empty/Loading/StatusChip bileşenleri; Calendar'da kullanıldı.

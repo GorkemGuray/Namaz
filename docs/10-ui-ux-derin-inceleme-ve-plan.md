@@ -1,6 +1,6 @@
 # 10 — Derin UI/UX İncelemesi ve Ürün Bütünlüğü Planı
 
-> Durum: Faz UI-1, UI-2 tamamlandı; Faz UI-3 büyük bölümü tamamlandı (Ara 2026); kalanlar UI-3/UI-4. Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
+> Durum: Faz UI-1, UI-2, UI-3 tamamlandı; UI-4 kalanları devam ediyor (Ara 2026). Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
 
 ## 1. Teşhis
 
@@ -46,7 +46,7 @@ Kök nedenler:
 | P1-10 | Qada açıklaması yok; geri alma/onay yok | `QadaSettingsGroup` | ✅ UI-3 (açıklama + azaltma onayı + 44dp hedefler); toplu sıfırlama UI-4 |
 | P1-11 | Home dışı ekranlarda boş/hata durumları (Calendar vb.) | `CalendarScreen` | ✅ UI-2 (Calendar retry/empty/today + ortak durum bileşenleri) |
 | P1-12 | Tesbihat içeriği tamamen Türkçe; zikir state persistence yok | `LongTesbihatSteps`, `TesbihatFlow`, VM | ✅ UI-2/UI-3 (persistence, onay, ∞, EN locale’de Türkçe içerik notu); tam EN çeviri UI-4 |
-| P1-13 | Tema geçişi, LocalPrayerContext ölü, hardcoded renkler | `Theme.kt`, `PrayerColors.kt` | 🟡 UI-3: tema mirror prefs + navigation bar icon tint; LocalPrayerContext ölü kodu UI-4 |
+| P1-13 | Tema geçişi, LocalPrayerContext ölü, hardcoded renkler | `Theme.kt`, `PrayerColors.kt` | ✅ UI-3/4: tema mirror + nav bar tint; `LocalPrayerContext` NamazApp/HomeScreen’e bağlandı; 11 tema 4.5:1 kontrast testi eklendi (Gün Batımı onPrimary düzeltildi) |
 | P1-14 | Wear tile düz metin, tıklama yok; komplikasyon preview’leri lokalize değil | `PrayerTileService`, complication services | ✅ UI-2 (click + semantics + lokalize preview/erişilebilirlik + 1800s period); Tiles Material görsel cilası UI-4 |
 
 ### P2 — Polish / teknik
@@ -77,7 +77,8 @@ Kök nedenler:
 - ✅ Qibla pusula Canvas semantiği; Wear Qibla sky/komplikasyon açıklamaları; Wear Home ikon çift okuma düzeltmesi.
 - ✅ Wear Tile: uygulamayı açan click action + semantics/contentDescription; komplikasyon preview’leri lokalize; `UPDATE_PERIOD_SECONDS` 600→1800.
 - ✅ UI-3: Qada azaltma onayı + dokunma hedefi; tema SharedPreferences mirror ile startup flash azaltma; navigation bar icon tint; Qibla sensörü lifecycle ON_START/ON_STOP ile durduruluyor; Tesbihat Türkçe içerik notu (EN locale); Update/Release notları.
-- 🟡 Kalan UI-3/4: Calendar gün detayı, Qada toplu sıfırlama/undo, Settings alt sayfalar, `LocalPrayerContext` ölü özelliği, tam Tesbihat EN çevirisi, Compose screenshot testleri, website görselleri, Wear dil senkronizasyonu, Tiles Material görsel cilası.
+- ✅ UI-4 (bu tur): Calendar gün detayı bottom sheet; Qada toplu sıfırlama + onay; `HomeUiState` ölü kodu silindi; `LocalPrayerContext` gerçekten bağlandı; 11 tema için 4.5:1 kontrast unit testi ve Gün Batımı kontrast düzeltmesi; UpdateBanner manuel kontrolde sürüm notu.
+- 🟡 Kalan UI-4: tam Tesbihat EN çevirisi, Settings alt sayfalar, Compose screenshot test altyapısı, website görsellerinin güncel UI’dan üretilmesi, Wear dil senkronizasyonu, Tiles Material görsel cilası.
 
 ### Faz UI-3 — Erişilebilirlik, yerelleştirme, içerik
 - Tüm hardcoded UI string’leri kaynaklara taşıma; TR/EN parity CI; Tesbihat içeriği için TR/EN ayrımı veya açık dil etiketi.

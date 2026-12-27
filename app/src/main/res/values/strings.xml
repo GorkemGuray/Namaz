@@ -370,4 +370,8 @@
     <string name="common_confirm">Onayla</string>
     <string name="common_cancel">İptal</string>
     <string name="zikirmatik_turkish_content_note">Tesbihat metinleri Türkçe olarak sunulmaktadır.</string>
+    <string name="qada_reset_all">Tümünü Sıfırla</string>
+    <string name="qada_reset_confirm_title">Kaza sayaçlarını sıfırla</string>
+    <string name="qada_reset_confirm_desc">Tüm kaza borçları sıfırlanacak. Emin misiniz?</string>
+    <string name="calendar_day_prayers">Günün Vakitleri</string>
 </resources>

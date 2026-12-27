@@ -46,4 +46,7 @@ interface QadaPrayerDao {
 
     @Query("DELETE FROM qada_prayers WHERE prayerName = :prayerName")
     suspend fun deleteAllByPrayer(prayerName: String)
+
+    @Query("DELETE FROM qada_prayers")
+    suspend fun deleteAll()
 }

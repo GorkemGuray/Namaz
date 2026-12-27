@@ -32,6 +32,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import co.gorkem.namaz.domain.model.PrayerName
+import co.gorkem.namaz.ui.theme.LocalPrayerContext
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -143,6 +148,7 @@ fun NamazApp() {
     val navigator = remember { Navigator(navigationState) }
     val bottomSheetStrategy = remember { BottomSheetSceneStrategy<NavKey>() }
     val currentTheme = rememberAppTheme()
+    var currentPrayerContext by remember { mutableStateOf<PrayerName?>(null) }
 
     val items = remember {
         listOf(
@@ -169,7 +175,8 @@ fun NamazApp() {
             HomeScreen(
                 onLocationClick = { navigator.navigate(AppRoute.CitySelection) },
                 onNavigateToTesbihat = { navigator.navigate(AppRoute.Zikirmatik) },
-                onNavigateToSettings = { navigator.navigate(AppRoute.Settings) }
+                onNavigateToSettings = { navigator.navigate(AppRoute.Settings) },
+                onPrayerContextChanged = { currentPrayerContext = it }
             )
         }
         entry<AppRoute.Qibla> {
@@ -198,6 +205,7 @@ fun NamazApp() {
         }
     }
 
+    CompositionLocalProvider(LocalPrayerContext provides currentPrayerContext) {
     NamazTheme(currentTheme = currentTheme) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -278,5 +286,6 @@ fun NamazApp() {
                 }
             )
         }
+    }
     }
 }
