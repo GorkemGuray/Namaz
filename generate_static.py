@@ -499,6 +499,9 @@ def generate_city_index(cities, lang):
             links_html += f'            <li><a href="{base}{prefix}{param}/">{display}</a></li>\n'
         links_html += '          </ul>\n        </div>\n'
     
+    home_url = f"{BASE_URL_EN}/" if lang == "en" else f"{BASE_URL_TR}/"
+    lang_url = f"{BASE_URL_TR}/sehirler/" if lang == "en" else f"{BASE_URL_EN}/cities/"
+    lang_label = "TR" if lang == "en" else "EN"
     html = f"""<!DOCTYPE html>
 <html lang="{'tr' if lang == 'tr' else 'en'}">
 <head>
@@ -509,12 +512,14 @@ def generate_city_index(cities, lang):
     <link rel="icon" href="{BASE_URL_TR}/app_icon.webp" type="image/webp">
     <link rel="canonical" href="{base}/{out_dir.split('/')[-1]}/">
     <link rel="stylesheet" href="{BASE_URL_TR}/style.css">
+    <script>(function(){{const t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}})();</script>
 </head>
 <body>
     <header class="site-header">
         <div class="container nav-container">
-            <a href="/Namaz/" class="logo"><span>Namaz Vakitleri</span></a>
-            <nav><ul class="nav-links"><li><a href="/Namaz/">{home_label}</a></li></ul></nav>
+            <a href="{home_url}" class="logo"><img src="{BASE_URL_TR}/app_icon.webp" alt="" class="logo-img"><span>Namaz Vakitleri</span></a>
+            <nav><ul class="nav-links"><li><a href="{home_url}">{home_label}</a></li></ul></nav>
+            <div class="nav-actions"><a href="{lang_url}" class="lang-switch-btn">{lang_label}</a></div>
         </div>
     </header>
     <section class="sitemap-section" style="padding:4rem 1rem;max-width:960px;margin:0 auto;">
