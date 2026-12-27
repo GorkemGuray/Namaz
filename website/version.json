@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
-  "versionCode": 4,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.0.4",
-  "releaseNotes": "Namaz Vakitleri uygulamasının ilk kararlı sürümü yayınlandı! Telefon ve Wear OS (akıllı saat) entegrasyonu, konum bazlı otomatik namaz vakti hesaplama, pürüzsüz kıble pusulası, ana ekran widget'ları ve gelişmiş zikirmatik özellikleri eklendi.",
-  "releaseNotesEN": "The first stable version of Namaz Vakitleri is released! Features phone and Wear OS smartwatch integration, location-based automatic calculation, smooth Qibla compass, home screen widgets, and dhikr counter."
+  "version": "1.3.7",
+  "versionCode": 17,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.7",
+  "releaseNotes": "Namaz Vakitleri 1.3.7: yardım bölümü, Wear OS tile görsel iyileştirmeleri ve tema kontrast düzeltmeleri. Kararlı sürüm; GitHub Releases üzerinden telefon ve saat APK'ları indirilebilir.",
+  "releaseNotesEN": "Prayer Times 1.3.7: help section, Wear OS tile visual improvements and theme contrast fixes. Stable release; phone and watch APKs are available via GitHub Releases."
 }

@@ -198,6 +198,13 @@
 - [x] `https://namaz.gorkem.co/privacy.html` → `/privacy` (308 clean URL) çalışıyor; TR/EN gizlilik sayfaları yayında
 - [ ] `namaz.gorkem.co/version.json` şu an eski `1.0.4` — v2.0.0 tag release'inden sonra güncellenmeli; Cloudflare Pages manuel/CI deploy ile `website/` yeniden yüklenmeli (gh-pages güncellemesi Cloudflare'i otomatik beslemiyor)
 
+### F18 — Site v2.0.0 "Zümrüt & Kâğıt" teması ve içerik düzeltmeleri ✅
+- [x] `style.css` Sapphire Night (mavi/terracotta) → **Zümrüt & Kâğıt** (Paper `#FAF5EC`, Emerald `#145B48`, EmeraldDeep `#0E3B32`, Brass `#8A6523`/`#C9A15A`, Ink, koyu zümrüt gece teması) + Playfair Display başlıklar
+- [x] Kırık `/Namaz/` logo linkleri (`/`, `/en/`) düzeltildi; statik şehir sayfası şablonu ve sitemap sayfaları güncellendi
+- [x] Eski içerik temizliği: İmsakiyem/matematiksel motor metinleri Aladhan + çevrimdışı Diyanet (82 il/973 ilçe), Kaza, ikamet, widget ailesi, Wear kuyruğu, Güneşle Kıble, JSON yedek, GPLv3 ile güncellendi
+- [x] Footer lisans hatası düzeltildi (GPLv3 açık kaynak + Gizlilik + Kaynak Kodu linkleri); TR/EN gizlilik sayfaları yeni paletle yenilendi
+- [x] `app.js` canonical şehir URL'leri `/sehir/{city}/` ve `/en/city/{city}/` düzeltildi; fallback sürüm 1.3.7; `version.json` güncel release (v1.3.7) ile yenilendi
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.

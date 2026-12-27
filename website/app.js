@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 1. Dynamic Version Loading
-    const fallbackVersion = '1.0.4';
+    const fallbackVersion = '1.3.7';
     const repoBaseUrl = 'https://github.com/GorkemGuray/Namaz';
 
     const versionElements = document.querySelectorAll('.latest-version-name');
@@ -655,12 +655,14 @@ document.addEventListener('DOMContentLoaded', () => {
             : "https://namaz.gorkem.co/";
             
         if (cityName) {
-            const queryCityKey = isEN ? 'city' : 'sehir';
             const queryPrayerKey = isEN ? 'prayer' : 'vakit';
-            const queryStr = targetVakit 
-                ? `?${queryCityKey}=${encodeURIComponent(cityName.toLowerCase())}&${queryPrayerKey}=${encodeURIComponent(targetVakit.toLowerCase())}`
-                : `?${queryCityKey}=${encodeURIComponent(cityName.toLowerCase())}`;
-            canonical.href = baseUrl + queryStr;
+            const cityBase = isEN
+                ? 'https://namaz.gorkem.co/en/city/'
+                : 'https://namaz.gorkem.co/sehir/';
+            const queryStr = targetVakit
+                ? `?${queryPrayerKey}=${encodeURIComponent(targetVakit.toLowerCase())}`
+                : '';
+            canonical.href = cityBase + encodeURIComponent(cityName.toLowerCase().trim()) + '/' + queryStr;
         } else {
             canonical.href = baseUrl;
         }
