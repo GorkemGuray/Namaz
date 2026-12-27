@@ -6,6 +6,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import co.gorkem.namaz.domain.model.PrayerName
 import co.gorkem.namaz.domain.repository.UserPreferencesRepository
+import co.gorkem.namaz.domain.usecase.PrayerAlertResolver
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -31,8 +32,15 @@ class PrayerNotificationWorker @AssistedInject constructor(
         }
 
         val prefs = userPreferencesRepository.preferences.first()
-        val voiceEnabled = prefs.prayerVoiceEnabled
+        val isIqamah = inputData.getBoolean("is_iqamah", false)
+        val resolved = PrayerAlertResolver.resolve(prayerName, prefs.prayerAlertModes, prefs.prayerVoiceEnabled)
+        val voiceEnabled = if (isIqamah) false else resolved.voiceEnabled
         val windowEnd = inputData.getLong("window_end_ms", 0L)
+
+        if (!isIqamah && !resolved.shouldNotify) {
+            runCatching { notificationScheduler.rescheduleFromCache(cancelExisting = false) }
+            return Result.success()
+        }
 
         NotificationHelper.showPrayerNotification(
             context = applicationContext,
@@ -41,8 +49,9 @@ class PrayerNotificationWorker @AssistedInject constructor(
             cityName = cityName,
             notificationId = notificationId,
             voiceEnabled = voiceEnabled,
-            fullScreenEnabled = prefs.fullScreenAlarmEnabled,
-            windowEndAtMillis = windowEnd
+            fullScreenEnabled = if (isIqamah) false else prefs.fullScreenAlarmEnabled,
+            windowEndAtMillis = windowEnd,
+            isIqamah = isIqamah
         )
 
         NamazWidgetUpdater.update(applicationContext)

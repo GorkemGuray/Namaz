@@ -123,6 +123,7 @@ class HomeViewModel @Inject constructor(
             var lastTheme: Int = -1
             var lastNotificationsEnabled: Boolean? = null
             var lastNotificationMinutesBefore: Int? = null
+            var lastExtrasKey: String? = null
             preferencesRepository.preferences.collect { prefs ->
                 // Silently align toggle with system permission if previously requested and enabled, but now system permission is denied
                 if (prefs.notificationsEnabled && prefs.notificationPermissionRequested &&
@@ -131,8 +132,10 @@ class HomeViewModel @Inject constructor(
                     return@collect
                 }
 
+                val extrasKey = "${prefs.iqamahEnabled}|${prefs.iqamahMinutes}|${prefs.prayerAlertModes}|${prefs.prayerSilenceEnabled}|${prefs.prayerSilenceMinutesBefore}|${prefs.prayerSilenceDurationMinutes}"
                 val notificationsEnabledChanged = lastNotificationsEnabled != null && prefs.notificationsEnabled != lastNotificationsEnabled
                 val notificationMinutesBeforeChanged = lastNotificationMinutesBefore != null && prefs.notificationMinutesBefore != lastNotificationMinutesBefore
+                val extrasChanged = lastExtrasKey != null && extrasKey != lastExtrasKey
                 val themeChanged = lastTheme != -1 && prefs.appTheme != lastTheme
 
                 currentPreferences = prefs
@@ -144,6 +147,7 @@ class HomeViewModel @Inject constructor(
                     !uiPrefs.getBoolean("notification_prompt_dismissed", false)
                 lastNotificationsEnabled = prefs.notificationsEnabled
                 lastNotificationMinutesBefore = prefs.notificationMinutesBefore
+                lastExtrasKey = extrasKey
                 lastTheme = prefs.appTheme
 
                 val cityKey = if (prefs.manualCityName.isNotEmpty()) {
@@ -183,7 +187,7 @@ class HomeViewModel @Inject constructor(
                     if (_prayerTimes.value.isNotEmpty()) {
                         syncToWear(_prayerTimes.value, _locationInfo.value)
                     }
-                } else if (notificationsEnabledChanged || notificationMinutesBeforeChanged) {
+                } else if (notificationsEnabledChanged || notificationMinutesBeforeChanged || extrasChanged) {
                     if (_prayerTimes.value.isNotEmpty()) {
                         scheduleNotifications(_prayerTimes.value, _locationInfo.value)
                     }
@@ -424,13 +428,18 @@ class HomeViewModel @Inject constructor(
 
     private fun scheduleNotifications(prayerTimes: List<PrayerTime>, location: LocationInfo) {
         notificationScheduler.cancelAllNotifications()
-        if (!currentPreferences.notificationsEnabled) return
-
         val prefs = currentPreferences
+        if (!prefs.notificationsEnabled && !prefs.iqamahEnabled && !prefs.prayerSilenceEnabled) return
+
         notificationScheduler.schedulePrayerNotifications(
             prayerTimes = prayerTimes,
             minutesBefore = prefs.notificationMinutesBefore,
-            cityName = location.cityName
+            cityName = location.cityName,
+            iqamahEnabled = prefs.iqamahEnabled,
+            iqamahMinutes = prefs.iqamahMinutes,
+            silenceEnabled = prefs.prayerSilenceEnabled,
+            silenceMinutesBefore = prefs.prayerSilenceMinutesBefore,
+            silenceDurationMinutes = prefs.prayerSilenceDurationMinutes
         )
     }
 

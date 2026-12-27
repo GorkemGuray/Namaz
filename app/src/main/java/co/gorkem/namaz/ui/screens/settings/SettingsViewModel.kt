@@ -111,6 +111,22 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setIqamahMinutes(minutes) }
     }
 
+    fun setPrayerAlertMode(prayerName: String, mode: Int) {
+        viewModelScope.launch { preferencesRepository.setPrayerAlertMode(prayerName, mode) }
+    }
+
+    fun setPrayerSilenceEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setPrayerSilenceEnabled(enabled) }
+    }
+
+    fun setPrayerSilenceMinutesBefore(minutes: Int) {
+        viewModelScope.launch { preferencesRepository.setPrayerSilenceMinutesBefore(minutes) }
+    }
+
+    fun setPrayerSilenceDurationMinutes(minutes: Int) {
+        viewModelScope.launch { preferencesRepository.setPrayerSilenceDurationMinutes(minutes) }
+    }
+
     fun setCalculationMethod(method: Int) {
         viewModelScope.launch {
             preferencesRepository.setCalculationMethod(method)

@@ -451,4 +451,19 @@
     <string name="iqamah_minutes_value">%1$d dk</string>
     <string name="iqamah_time_label">İkamet: %1$s</string>
     <string name="settings_iqamah_section">İkamet</string>
+    <string name="settings_alert_section">Uyarı modu</string>
+    <string name="settings_alert_desc">Her vakit için bildirim, ezan veya sessiz seçin</string>
+    <string name="alert_mode_default">Varsayılan</string>
+    <string name="alert_mode_notification">Bildirim</string>
+    <string name="alert_mode_adhan">Ezan</string>
+    <string name="alert_mode_silent">Sessiz</string>
+    <string name="settings_silence_title">Namaz vaktinde sessize al</string>
+    <string name="settings_silence_desc">Vakit öncesi ve sonrasında telefon sessize alınır</string>
+    <string name="settings_silence_before">Öncesi</string>
+    <string name="settings_silence_duration">Süre</string>
+    <string name="silence_access_needed">Sessize alma için Rahatsız Etmeyin erişimi gerekli</string>
+    <string name="silence_grant_access">Erişim ver</string>
+    <string name="iqamah_notification_title_format">%1$s İkamet Vakti</string>
+    <string name="iqamah_notification_text_format">İkamet saati %1$s • %2$s</string>
+    <string name="minutes_short_format">%1$d dk</string>
 </resources>

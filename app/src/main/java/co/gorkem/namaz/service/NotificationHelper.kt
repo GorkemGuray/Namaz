@@ -116,7 +116,8 @@ object NotificationHelper {
         notificationId: Int,
         voiceEnabled: Boolean = false,
         fullScreenEnabled: Boolean = false,
-        windowEndAtMillis: Long = 0L
+        windowEndAtMillis: Long = 0L,
+        isIqamah: Boolean = false
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
@@ -137,9 +138,17 @@ object NotificationHelper {
         )
 
         val localizedPrayerName = getNotificationPrayerName(context, prayerName)
-        val title = LocaleManager.applyLocale(context).getString(R.string.notification_title_format, localizedPrayerName)
-        val text = LocaleManager.applyLocale(context).getString(R.string.notification_text_format, prayerTime, cityName)
-        val bigText = LocaleManager.applyLocale(context).getString(R.string.notification_big_text_format, localizedPrayerName, prayerTime, cityName)
+        val title = if (isIqamah) {
+            LocaleManager.applyLocale(context).getString(R.string.iqamah_notification_title_format, localizedPrayerName)
+        } else {
+            LocaleManager.applyLocale(context).getString(R.string.notification_title_format, localizedPrayerName)
+        }
+        val text = if (isIqamah) {
+            LocaleManager.applyLocale(context).getString(R.string.iqamah_notification_text_format, prayerTime, cityName)
+        } else {
+            LocaleManager.applyLocale(context).getString(R.string.notification_text_format, prayerTime, cityName)
+        }
+        val bigText = if (isIqamah) text else LocaleManager.applyLocale(context).getString(R.string.notification_big_text_format, localizedPrayerName, prayerTime, cityName)
 
         val prayerColor = getPrayerColor(prayerName)
         val largeIconBitmap = getBitmapFromVectorDrawable(context, getIconResId(prayerName), prayerColor)
@@ -185,7 +194,7 @@ object NotificationHelper {
                     setSilent(true)
                 }
             }
-        if (fullScreenEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (fullScreenEnabled && !isIqamah && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val fullScreenIntent = Intent(context, PrayerAlarmActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(PrayerAlarmActionReceiver.EXTRA_PRAYER_NAME, prayerName.name)

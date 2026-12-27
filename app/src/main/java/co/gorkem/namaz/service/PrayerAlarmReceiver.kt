@@ -39,19 +39,21 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val prayerTime = intent.getStringExtra("prayer_time") ?: return
         val cityName = intent.getStringExtra("city_name") ?: ""
         val notificationId = intent.getIntExtra("notification_id", 0)
-        val workName = uniqueWorkName ?: "prayer_alarm_$notificationId"
+        val isIqamah = intent.getBooleanExtra("is_iqamah", false)
+        val workName = uniqueWorkName ?: if (isIqamah) "iqamah_alarm_$notificationId" else "prayer_alarm_$notificationId"
 
         val data = androidx.work.Data.Builder()
             .putString("prayer_name", prayerNameStr)
             .putString("prayer_time", prayerTime)
             .putString("city_name", cityName)
             .putInt("notification_id", notificationId)
+            .putBoolean("is_iqamah", isIqamah)
             .build()
 
         val request = OneTimeWorkRequestBuilder<PrayerNotificationWorker>()
             .setInputData(data)
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-            .addTag("prayer_notification")
+            .addTag(if (isIqamah) "iqamah_notification" else "prayer_notification")
             .build()
 
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(

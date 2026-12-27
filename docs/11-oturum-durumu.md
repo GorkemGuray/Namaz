@@ -17,6 +17,7 @@
 - **Wear:** Offline Diyanet, kaza ekranı + telefonla iki yönlü senkron (`/namaz_qada_data`, `/namaz_qada_action`), medallion/tur sayacı, güncel tema token'ları.
 - **Doğrulama:** `./gradlew test`, `:app:assembleDebug`, `:wear:assembleDebug`, `:app:lintDebug`, `:wear:lintDebug` (0 error), `scripts/check_string_mirror.py` yeşil.
 - **F8 Wear kaza kuyruğu:** `QadaPendingQueue` + `WearDataLayerService` `pending_qada_actions` kuyruğu ve otomatik flush; telefon batch payload parser. Birim testli; fiziksel/paired cihaz senkron doğrulaması kaldı.
+- **F10 uyarı deneyimi:** Vakit başına uyarı modu (Varsayılan/Bildirim/Ezan/Sessiz), ikamet bildirimi ve namaz vaktinde sessize alma (AlarmManager + Rahatsız Etmeyin erişimi); Ayarlar'da yeni bölüm + E2E görünürlük kontrolü.
 - **E2E test ortamı:** `scripts/e2e.sh` / `scripts/e2e_test.py` ile telefon+Wear emülatöründe 16 adımlık uçtan uca test (16/16 geçti); kılavuz `docs/15-test-ortami-ve-e2e.md`. Yeni: Veri Yedeği/Geri Yükleme (JSON + SAF), Güneşle Kıble kartı (`QiblaSolar`), kıble manuel konum/GPS timeout düzeltmesi, Sistem Sağlığı kartı, Alarmı Test Et, Wear Kaza komplikasyonu + `open_route=qada` deep link, artık yıl düzeltmesi.
 - **Kaldığı yer / sonraki işler:** `docs/14` "Sonraki Agent İçin Notlar" bölümü (artık yıl motor sınırı, kaza sync kuyruğu, emülatör görsel doğrulama, opsiyonel kaza komplikasyonu).
 

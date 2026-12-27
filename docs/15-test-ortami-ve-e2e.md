@@ -92,6 +92,9 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
 - [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
 - [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
+- [ ] Uyarı modu: Ayarlar'da vakit başına Varsayılan/Bildirim/Ezan/Sessiz seç; "Sessiz" seçilen vakit bildirim üretmez, "Ezan" seçilen vakit global ses kapalıyken bile ses çalar.
+- [ ] Sessize alma: Switch aç, öncesi/süre seç; cihazda Rahatsız Etmeyin erişimi ver ve pencere başında/bitişinde telefonun sessize alınıp eski haline döndüğünü doğrula (fiziksel cihaz).
+- [ ] İkamet bildirimi: İkamet açıkken vakit ikamet saatinde "İkamet Vakti" bildirimi gelir.
 - [ ] İkamet sayacı: Ayarlar'dan aç, 5/10/15/20 dk seç; Vakitler hero'sunda aktif/kuşlukta sıradaki vakit için ikamet saati görünür.
 - [ ] Veri Yedeği: JSON dışa aktar → dosyayı sakla → verileri değiştir → geri yükle → ayarlar/kaza/zikirler geri gelir; bozuk dosya hata verir.
 - [ ] Kıble: manuel konumla Güneşle Kıble kartı (gündüz yön tarifi, gece uyarısı); pusula modunda güneş çapraz satırı.

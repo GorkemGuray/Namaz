@@ -33,6 +33,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val ONGOING_NOTIFICATION_ENABLED = booleanPreferencesKey("ongoing_notification_enabled")
         val IQAMAH_ENABLED = booleanPreferencesKey("iqamah_enabled")
         val IQAMAH_MINUTES = intPreferencesKey("iqamah_minutes")
+        val PRAYER_ALERT_MODES = stringPreferencesKey("prayer_alert_modes")
+        val PRAYER_SILENCE_ENABLED = booleanPreferencesKey("prayer_silence_enabled")
+        val PRAYER_SILENCE_MINUTES_BEFORE = intPreferencesKey("prayer_silence_minutes_before")
+        val PRAYER_SILENCE_DURATION_MINUTES = intPreferencesKey("prayer_silence_duration_minutes")
         val CALCULATION_METHOD = intPreferencesKey("calculation_method")
         val SCHOOL = intPreferencesKey("school")
         val USE_LOCAL_CALCULATION = booleanPreferencesKey("use_local_calculation")
@@ -75,6 +79,15 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 ongoingNotificationEnabled = prefs[ONGOING_NOTIFICATION_ENABLED] ?: false,
                 iqamahEnabled = prefs[IQAMAH_ENABLED] ?: false,
                 iqamahMinutes = prefs[IQAMAH_MINUTES] ?: 10,
+                prayerAlertModes = try {
+                    val type = object : TypeToken<Map<String, Int>>() {}.type
+                    gson.fromJson<Map<String, Int>>(prefs[PRAYER_ALERT_MODES] ?: "{}", type) ?: emptyMap()
+                } catch (_: Exception) {
+                    emptyMap()
+                },
+                prayerSilenceEnabled = prefs[PRAYER_SILENCE_ENABLED] ?: false,
+                prayerSilenceMinutesBefore = prefs[PRAYER_SILENCE_MINUTES_BEFORE] ?: 0,
+                prayerSilenceDurationMinutes = prefs[PRAYER_SILENCE_DURATION_MINUTES] ?: 15,
                 calculationMethod = prefs[CALCULATION_METHOD] ?: 13,
                 school = prefs[SCHOOL] ?: 0,
                 useLocalCalculation = prefs[USE_LOCAL_CALCULATION] ?: false,
@@ -128,6 +141,32 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setIqamahMinutes(minutes: Int) {
         dataStore.edit { prefs -> prefs[IQAMAH_MINUTES] = minutes.coerceIn(0, 60) }
+    }
+
+    override suspend fun setPrayerAlertMode(prayerName: String, mode: Int) {
+        dataStore.edit { prefs ->
+            val type = object : TypeToken<Map<String, Int>>() {}.type
+            val current: MutableMap<String, Int> = try {
+                gson.fromJson<Map<String, Int>>(prefs[PRAYER_ALERT_MODES] ?: "{}", type)?.toMutableMap() ?: mutableMapOf()
+            } catch (_: Exception) {
+                mutableMapOf()
+            }
+            val safeMode = mode.coerceIn(0, 3)
+            if (safeMode == 0) current.remove(prayerName) else current[prayerName] = safeMode
+            prefs[PRAYER_ALERT_MODES] = gson.toJson(current)
+        }
+    }
+
+    override suspend fun setPrayerSilenceEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[PRAYER_SILENCE_ENABLED] = enabled }
+    }
+
+    override suspend fun setPrayerSilenceMinutesBefore(minutes: Int) {
+        dataStore.edit { prefs -> prefs[PRAYER_SILENCE_MINUTES_BEFORE] = minutes.coerceIn(0, 30) }
+    }
+
+    override suspend fun setPrayerSilenceDurationMinutes(minutes: Int) {
+        dataStore.edit { prefs -> prefs[PRAYER_SILENCE_DURATION_MINUTES] = minutes.coerceIn(5, 60) }
     }
 
     override suspend fun setCalculationMethod(method: Int) {

@@ -13,6 +13,10 @@ interface UserPreferencesRepository {
     suspend fun setOngoingNotificationEnabled(enabled: Boolean) = Unit
     suspend fun setIqamahEnabled(enabled: Boolean) = Unit
     suspend fun setIqamahMinutes(minutes: Int) = Unit
+    suspend fun setPrayerAlertMode(prayerName: String, mode: Int) = Unit
+    suspend fun setPrayerSilenceEnabled(enabled: Boolean) = Unit
+    suspend fun setPrayerSilenceMinutesBefore(minutes: Int) = Unit
+    suspend fun setPrayerSilenceDurationMinutes(minutes: Int) = Unit
     suspend fun setCalculationMethod(method: Int)
     suspend fun setSchool(school: Int)
     suspend fun setUseLocalCalculation(enabled: Boolean)

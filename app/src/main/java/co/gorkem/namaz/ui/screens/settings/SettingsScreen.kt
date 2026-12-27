@@ -136,6 +136,13 @@ fun SettingsScreen(
                 )
             }
 
+            SettingsSection(title = stringResource(R.string.settings_alert_section)) {
+                PrayerAlertSettingsGroup(
+                    preferences = preferences,
+                    viewModel = viewModel
+                )
+            }
+
             LanguageSettingsGroup(
                 preferences = preferences,
                 viewModel = viewModel

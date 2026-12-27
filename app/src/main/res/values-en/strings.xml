@@ -451,4 +451,19 @@
     <string name="iqamah_minutes_value">%1$d min</string>
     <string name="iqamah_time_label">Iqamah: %1$s</string>
     <string name="settings_iqamah_section">Iqamah</string>
+    <string name="settings_alert_section">Alert mode</string>
+    <string name="settings_alert_desc">Choose notification, adhan or silent per prayer</string>
+    <string name="alert_mode_default">Default</string>
+    <string name="alert_mode_notification">Notification</string>
+    <string name="alert_mode_adhan">Adhan</string>
+    <string name="alert_mode_silent">Silent</string>
+    <string name="settings_silence_title">Silence during prayer</string>
+    <string name="settings_silence_desc">Silences the phone before and after each prayer</string>
+    <string name="settings_silence_before">Before</string>
+    <string name="settings_silence_duration">Duration</string>
+    <string name="silence_access_needed">Do Not Disturb access is required to silence</string>
+    <string name="silence_grant_access">Grant access</string>
+    <string name="iqamah_notification_title_format">%1$s Iqamah</string>
+    <string name="iqamah_notification_text_format">Iqamah at %1$s • %2$s</string>
+    <string name="minutes_short_format">%1$d min</string>
 </resources>

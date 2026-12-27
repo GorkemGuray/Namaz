@@ -112,6 +112,15 @@
 - [x] Vakitler hero'sunda aktif/kuşlukta sıradaki vaktin **"Öğle • İkamet: 13:23"** satırı
 - [x] E2E: Ayarlar'da ikamet toggle/süre seçenekleri ve Vakitler hero'sunda "İkamet:" doğrulaması
 
+### F10 — Vakit Başına Uyarı Modu + Sessize Alma ✅
+- [x] `UserPreferences`: `prayerAlertModes` (vakit→mod JSON), `prayerSilenceEnabled`, `prayerSilenceMinutesBefore` (0/5/10), `prayerSilenceDurationMinutes` (15/20/30/45)
+- [x] `PrayerAlertResolver`: Varsayılan (global ezan ayarı) / Bildirim / Ezan / Sessiz; `PrayerNotificationWorker` moda göre bildirim/ezan/sessiz davranır (sessizde bildirim ve ses atlanır)
+- [x] İkamet bildirimi: `iqamahEnabled` açıkken 5 vakit için `iqamah_*` work/alarm + `%s İkamet Vakti` bildirimi (`NotificationHelper` `isIqamah`); GÜNEŞ hariç
+- [x] Namaz vaktinde sessize alma: `resolvePrayerSilenceWindows` + `PrayerSilenceReceiver` (AlarmManager ile `INTERRUPTION_FILTER_NONE`, bitişte önceki filtre geri yüklenir); `ACCESS_NOTIFICATION_POLICY` izni ve Ayarlar'da "Erişim ver" butonu
+- [x] Ayarlar → **Uyarı modu** (`PrayerAlertSettingsGroup`): 5 vakit için dropdown (Varsayılan/Bildirim/Ezan/Sessiz), sessize alma switch + öncesi/süre çipleri
+- [x] Testler: `PrayerAlertResolverTest` (2), `PrayerExtrasResolversTest` (4: ikamet/ sessizlik planlama)
+- [x] E2E: Ayarlar'da Uyarı modu + sessize alma bölümü görünürlük kontrolü (telefon E2E 11/11 geçti; sessize alma davranışı fiziksel cihazda manuel test)
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
@@ -136,6 +145,8 @@ python3 scripts/check_string_mirror.py
 ```
 
 ## Değişen / Eklenen Ana Dosyalar
+
+**Yeni (F10):** `PrayerAlertResolver.kt`, `PrayerExtrasResolvers.kt`, `PrayerSilenceReceiver.kt`, `PrayerAlertSettingsGroup.kt`, test: `PrayerAlertResolverTest.kt`, `PrayerExtrasResolversTest.kt`.
 
 **Yeni (F9):** `IqamahCalculator.kt`, `IqamahCalculatorTest.kt`, `IqamahSettingsGroup.kt`.
 

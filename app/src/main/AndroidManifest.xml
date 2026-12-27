@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:ignore="UseExactAlarm" />
     <!-- gerekçe: Uygulama içi APK güncelleme kurulumu için gereklidir -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -61,6 +62,10 @@
 
         <receiver
             android:name=".service.PrayerAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.PrayerSilenceReceiver"
             android:exported="false" />
 
         <receiver

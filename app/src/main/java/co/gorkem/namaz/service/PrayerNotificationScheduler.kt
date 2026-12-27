@@ -115,7 +115,12 @@ class PrayerNotificationScheduler @Inject constructor(
     fun schedulePrayerNotifications(
         prayerTimes: List<PrayerTime>,
         minutesBefore: Int,
-        cityName: String
+        cityName: String,
+        iqamahEnabled: Boolean = false,
+        iqamahMinutes: Int = 10,
+        silenceEnabled: Boolean = false,
+        silenceMinutesBefore: Int = 0,
+        silenceDurationMinutes: Int = 15
     ) {
         val zone = prayerTimes.firstOrNull { it.timezone.isNotBlank() }
             ?.let { DateTimeUtils.zoneIdOrDefault(it.timezone) }
@@ -134,7 +139,54 @@ class PrayerNotificationScheduler @Inject constructor(
                     windowEndAtMillis = schedule.windowEndAtMillis
                 )
             }
+        if (iqamahEnabled) {
+            resolveIqamahSchedules(prayerTimes, iqamahMinutes, now).forEach { schedule ->
+                scheduleIqamahNotification(schedule, cityName)
+            }
+        }
+        if (silenceEnabled) {
+            resolvePrayerSilenceWindows(prayerTimes, silenceMinutesBefore, silenceDurationMinutes, now)
+                .forEach { window ->
+                    val code = window.uniqueName.hashCode()
+                    PrayerSilenceReceiver.schedule(context, window.startMillis, PrayerSilenceReceiver.ACTION_START, code)
+                    PrayerSilenceReceiver.schedule(context, window.endMillis, PrayerSilenceReceiver.ACTION_END, code + 1)
+                }
+        }
         scheduleSpecialDayReminders(ZonedDateTime.now())
+    }
+
+    private fun scheduleIqamahNotification(schedule: IqamahSchedule, cityName: String) {
+        val inputData = androidx.work.Data.Builder()
+            .putString("prayer_name", schedule.prayerName.name)
+            .putString("prayer_time", schedule.iqamahTime)
+            .putString("city_name", cityName)
+            .putInt("notification_id", schedule.notificationId)
+            .putBoolean("is_iqamah", true)
+            .build()
+        val workRequest = OneTimeWorkRequestBuilder<PrayerNotificationWorker>()
+            .setInitialDelay(schedule.delayMillis, TimeUnit.MILLISECONDS)
+            .addTag("iqamah_notification")
+            .setInputData(inputData)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            schedule.uniqueWorkName,
+            ExistingWorkPolicy.REPLACE,
+            workRequest
+        )
+        val alarmIntent = android.content.Intent(context, PrayerAlarmReceiver::class.java).apply {
+            putExtra("prayer_name", schedule.prayerName.name)
+            putExtra("prayer_time", schedule.iqamahTime)
+            putExtra("city_name", cityName)
+            putExtra("notification_id", schedule.notificationId)
+            putExtra("unique_work_name", schedule.uniqueWorkName)
+            putExtra("is_iqamah", true)
+        }
+        schedulePrayerAlarm(
+            context = context,
+            triggerAtMillis = schedule.targetDateTime.toInstant().toEpochMilli(),
+            intent = alarmIntent,
+            requestCode = schedule.uniqueWorkName.hashCode()
+        )
     }
 
     suspend fun rescheduleFromCache(cancelExisting: Boolean = true): NotificationReplanOutcome {
@@ -179,7 +231,12 @@ class PrayerNotificationScheduler @Inject constructor(
         schedulePrayerNotifications(
             prayerTimes = allRows.map { it.toDomainModel() },
             minutesBefore = prefs.notificationMinutesBefore,
-            cityName = location.cityName
+            cityName = location.cityName,
+            iqamahEnabled = prefs.iqamahEnabled,
+            iqamahMinutes = prefs.iqamahMinutes,
+            silenceEnabled = prefs.prayerSilenceEnabled,
+            silenceMinutesBefore = prefs.prayerSilenceMinutesBefore,
+            silenceDurationMinutes = prefs.prayerSilenceDurationMinutes
         )
 
         val tomorrowKey = tomorrow.format(DateTimeUtils.DATE_FORMATTER)
@@ -192,6 +249,7 @@ class PrayerNotificationScheduler @Inject constructor(
 
     fun cancelAllNotifications() {
         WorkManager.getInstance(context).cancelAllWorkByTag("prayer_notification")
+        WorkManager.getInstance(context).cancelAllWorkByTag("iqamah_notification")
         WorkManager.getInstance(context).cancelAllWorkByTag("special_day_notification")
         val today = LocalDate.now()
         for (offset in -1L..2L) {
@@ -199,6 +257,11 @@ class PrayerNotificationScheduler @Inject constructor(
             PrayerName.values().forEach { name ->
                 val workName = "prayer_${name.name}_${date}"
                 cancelPrayerAlarm(context, workName.hashCode())
+                val iqamahName = "iqamah_${name.name}_$date"
+                cancelPrayerAlarm(context, iqamahName.hashCode())
+                val silenceName = "silence_${name.name}_$date"
+                PrayerSilenceReceiver.cancel(context, silenceName.hashCode())
+                PrayerSilenceReceiver.cancel(context, silenceName.hashCode() + 1)
             }
             cancelPrayerAlarm(context, "special_day_${date}".hashCode())
         }
