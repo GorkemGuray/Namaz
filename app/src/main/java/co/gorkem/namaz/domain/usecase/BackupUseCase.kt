@@ -49,7 +49,14 @@ class BackupUseCase @Inject constructor(
                 manualDistrictId = prefs.manualDistrictId,
                 manualLatitude = prefs.manualLatitude,
                 manualLongitude = prefs.manualLongitude,
-                manualTimezone = prefs.manualTimezone
+                manualTimezone = prefs.manualTimezone,
+                iqamahEnabled = prefs.iqamahEnabled,
+                iqamahMinutes = prefs.iqamahMinutes,
+                prayerAlertModes = prefs.prayerAlertModes,
+                prayerSilenceEnabled = prefs.prayerSilenceEnabled,
+                prayerSilenceMinutesBefore = prefs.prayerSilenceMinutesBefore,
+                prayerSilenceDurationMinutes = prefs.prayerSilenceDurationMinutes,
+                hijriOffsetDays = prefs.hijriOffsetDays
             ),
             qadaCounts = qadaPrayers.associate { prayer ->
                 prayer.name to (counts[prayer] ?: 0)
@@ -101,6 +108,16 @@ class BackupUseCase @Inject constructor(
             preferencesRepository.clearManualCity()
         }
         preferencesRepository.setNotificationsEnabled(settings.notificationsEnabled)
+        preferencesRepository.setIqamahEnabled(settings.iqamahEnabled)
+        preferencesRepository.setIqamahMinutes(settings.iqamahMinutes.coerceIn(0, 60))
+        val modes = settings.prayerAlertModes ?: emptyMap()
+        PrayerName.values().forEach { prayer ->
+            preferencesRepository.setPrayerAlertMode(prayer.name, (modes[prayer.name] ?: 0).coerceIn(0, 3))
+        }
+        preferencesRepository.setPrayerSilenceEnabled(settings.prayerSilenceEnabled)
+        preferencesRepository.setPrayerSilenceMinutesBefore(settings.prayerSilenceMinutesBefore.coerceIn(0, 30))
+        preferencesRepository.setPrayerSilenceDurationMinutes(settings.prayerSilenceDurationMinutes.coerceIn(5, 60))
+        preferencesRepository.setHijriOffsetDays(settings.hijriOffsetDays.coerceIn(-3, 3))
 
         qadaRepository.deleteAll()
         qadaRepository.clearHistory()

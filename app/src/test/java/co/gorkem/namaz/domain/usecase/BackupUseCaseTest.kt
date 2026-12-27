@@ -37,7 +37,14 @@ class BackupUseCaseTest {
                 appTheme = 7,
                 dataSource = 2,
                 manualCityName = "İstanbul",
-                manualDistrictName = "Silivri"
+                manualDistrictName = "Silivri",
+                iqamahEnabled = true,
+                iqamahMinutes = 15,
+                prayerAlertModes = mapOf("IMSAK" to 3, "OGLE" to 2),
+                prayerSilenceEnabled = true,
+                prayerSilenceMinutesBefore = 5,
+                prayerSilenceDurationMinutes = 20,
+                hijriOffsetDays = -2
             ),
             qadaCounts = mapOf("IMSAK" to 12, "AKSAM" to 3),
             zikirs = listOf(BackupZikir(title = "Sübhanallah", targetCount = 33, currentCount = 7))
@@ -48,6 +55,13 @@ class BackupUseCaseTest {
         assertEquals(7, decoded.settings.appTheme)
         assertEquals(2, decoded.settings.dataSource)
         assertEquals("Silivri", decoded.settings.manualDistrictName)
+        assertTrue(decoded.settings.iqamahEnabled)
+        assertEquals(15, decoded.settings.iqamahMinutes)
+        assertEquals(3, decoded.settings.prayerAlertModes?.get("IMSAK"))
+        assertTrue(decoded.settings.prayerSilenceEnabled)
+        assertEquals(5, decoded.settings.prayerSilenceMinutesBefore)
+        assertEquals(20, decoded.settings.prayerSilenceDurationMinutes)
+        assertEquals(-2, decoded.settings.hijriOffsetDays)
         assertEquals(12, decoded.qadaCounts["IMSAK"])
         assertEquals(1, decoded.zikirs.size)
         assertEquals(7, decoded.zikirs.first().currentCount)
@@ -110,7 +124,14 @@ class BackupUseCaseTest {
                 manualDistrictId = "Ankara|Çankaya",
                 manualLatitude = 39.93,
                 manualLongitude = 32.85,
-                manualTimezone = "Europe/Istanbul"
+                manualTimezone = "Europe/Istanbul",
+                iqamahEnabled = true,
+                iqamahMinutes = 20,
+                prayerAlertModes = mapOf("AKSAM" to 2),
+                prayerSilenceEnabled = true,
+                prayerSilenceMinutesBefore = 10,
+                prayerSilenceDurationMinutes = 30,
+                hijriOffsetDays = 3
             ),
             qadaCounts = mapOf("IMSAK" to 3, "OGLE" to 2, "AKSAM" to 1),
             zikirs = listOf(
@@ -129,6 +150,14 @@ class BackupUseCaseTest {
         assertFalse(prefs.state.value.fullScreenAlarmEnabled)
         assertTrue(prefs.state.value.ongoingNotificationEnabled)
         assertEquals("Ankara", prefs.state.value.manualCityName)
+        assertTrue(prefs.state.value.iqamahEnabled)
+        assertEquals(20, prefs.state.value.iqamahMinutes)
+        assertEquals(2, prefs.state.value.prayerAlertModes["AKSAM"])
+        assertEquals(0, prefs.state.value.prayerAlertModes["IMSAK"] ?: 0)
+        assertTrue(prefs.state.value.prayerSilenceEnabled)
+        assertEquals(10, prefs.state.value.prayerSilenceMinutesBefore)
+        assertEquals(30, prefs.state.value.prayerSilenceDurationMinutes)
+        assertEquals(3, prefs.state.value.hijriOffsetDays)
         assertEquals("Çankaya", prefs.state.value.manualDistrictName)
         assertTrue(qada.historyCleared)
         assertEquals(3, qada.counts[PrayerName.IMSAK.name])
@@ -173,6 +202,17 @@ class BackupUseCaseTest {
         override suspend fun setLastAutoLocation(name: String, districtName: String, latitude: Double, longitude: Double, districtId: String, timezone: String) {}
         override suspend fun updateManualTimezone(timezone: String) { state.value = state.value.copy(manualTimezone = timezone) }
         override suspend fun setLastUpdateCheck() {}
+        override suspend fun setIqamahEnabled(enabled: Boolean) { state.value = state.value.copy(iqamahEnabled = enabled) }
+        override suspend fun setIqamahMinutes(minutes: Int) { state.value = state.value.copy(iqamahMinutes = minutes) }
+        override suspend fun setPrayerAlertMode(prayerName: String, mode: Int) {
+            val current = state.value.prayerAlertModes.toMutableMap()
+            if (mode == 0) current.remove(prayerName) else current[prayerName] = mode
+            state.value = state.value.copy(prayerAlertModes = current)
+        }
+        override suspend fun setPrayerSilenceEnabled(enabled: Boolean) { state.value = state.value.copy(prayerSilenceEnabled = enabled) }
+        override suspend fun setPrayerSilenceMinutesBefore(minutes: Int) { state.value = state.value.copy(prayerSilenceMinutesBefore = minutes) }
+        override suspend fun setPrayerSilenceDurationMinutes(minutes: Int) { state.value = state.value.copy(prayerSilenceDurationMinutes = minutes) }
+        override suspend fun setHijriOffsetDays(days: Int) { state.value = state.value.copy(hijriOffsetDays = days) }
     }
 
     private class FakeQadaRepository : QadaRepository {

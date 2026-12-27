@@ -16,7 +16,14 @@ data class BackupSettings(
     val manualDistrictId: String = "",
     val manualLatitude: Double = 0.0,
     val manualLongitude: Double = 0.0,
-    val manualTimezone: String = ""
+    val manualTimezone: String = "",
+    val iqamahEnabled: Boolean = false,
+    val iqamahMinutes: Int = 10,
+    val prayerAlertModes: Map<String, Int>? = null,
+    val prayerSilenceEnabled: Boolean = false,
+    val prayerSilenceMinutesBefore: Int = 0,
+    val prayerSilenceDurationMinutes: Int = 15,
+    val hijriOffsetDays: Int = 0
 )
 
 data class BackupZikir(

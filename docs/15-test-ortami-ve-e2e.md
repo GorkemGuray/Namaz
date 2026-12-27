@@ -146,3 +146,36 @@ Bu maddeler release öncesi fiziksel cihaz turunda işaretlenmeli.
 - `scripts/e2e.sh` + `scripts/e2e_test.py`: otomatik emülatör başlatma, APK kurulumu, 15 adımlık E2E, ekran görüntüsü ve logcat FATAL kontrolü.
 - Bu tur: Veri Yedeği/Geri Yükleme (`BackupUseCase`, SAF UI), Güneşle Kıble (`QiblaSolar` + kart), Kıble manuel konum/GPS timeout düzeltmesi.
 - Önceki tur: artık yıl imza düzeltmesi, Wear `PrayerQadaComplicationService` + `open_route=qada` deep link, Sistem Sağlığı kartı, Alarmı Test Et.
+
+
+## 6. Fiziksel Cihaz Testi — 27 Ara 2026 (Pixel 9 Pro + Galaxy Watch7)
+
+Cihazlar: Pixel 9 Pro (Android 17, kablosuz ADB), SM-L310 Galaxy Watch7 (Wear OS, kablosuz ADB, paired).
+
+### Doğrulananlar
+- [x] Telefon + Wear debug APK kurulumu; izinler (bildirim, konum) ve Sistem Sağlığı "Hazır".
+- [x] Vakitler, canlı hero geri sayımı, Tesbihat, Kaza, Takvim (Aralık 2026), Ayarlar.
+- [x] Kıble gerçek manyetometre: 150° GD, sapma 155°, "Sensör doğruluğu: Orta", "Güneş yönü: 203° • Kıble: 150°" canlı.
+- [x] İkamet sayacı: 15 dk seçimi → hero "Öğle • İkamet: 13:28".
+- [x] Uyarı modu: İmsak → Sessiz seçimi kaydedildi.
+- [x] Sessize alma: switch açıldı; Rahatsız Etmeyin erişimi sistem ekranından verildi, "Erişim ver" uyarısı kayboldu; Öncesi/Süre seçenekleri göründü.
+- [x] Hicri düzeltme: +1 → hero "18 Recep 1448" → "19 Recep 1448".
+- [x] Tam ekran test alarmı: "Vakit Geldi / Öğle / 13:05 / İstanbul / 10 dk Ertele / Durdur" açıldı, Durdur çalıştı; ekran kapatılıp açıldığında alarm ekranı önde göründü.
+- [x] Veri yedeği: SAF ile `/sdcard/Download/namaz-yedek-2026-12-27.json` oluştu; JSON schema 1 doğru; F9–F11 ayarları (iqamah, alertModes, silence, hijriOffsetDays) ikinci dışa aktarımda yedeğe girdi.
+- [x] Yedek geri yükleme: dosya seçici → özet diyaloğu → Onayla → tüm ayarlar geri geldi (ikamet, İmsak Sessiz, sessize alma, hicri +1).
+- [x] Eski v1 yedek (F9–F11 alanları yok) geri yüklendi; geriye dönük uyumlu, ayarlar temizlendi.
+- [x] Widget (fiziksel): ana widget eklendi, ayar ekranından "Geniş (Sabit)" seçilip kaydedildi (`widget_layout_2`), launcher'da doğru çizildi; Mini 1×1 eklendi ve dakikalık geri sayım 33→30 dk güncellendi.
+- [x] Telefon → Wear: vakit/konum/geri sayım senkronu ("Telefondan senkronize", İstanbul - Silivri, ikindi 20:xx).
+- [x] Telefon kaza +1 → Wear "Kaza · 1" ve Wear Qada ekranında İmsak 1.
+- [x] Wear Qada deep link (`--es open_route qada`) doğrudan Qada ekranını açtı.
+- [x] Wear'da İmsak + → toplam 3, telefon Kaza ekranında anında 3 ("Güncellendi: İmsak").
+
+### Sorunlar / Doğrulanamayanlar
+- [!] **F8 çevrimdışı kuyruk fiziksel testi:** Saatte uçak modu açılıp hızlı bir + dokunuşu zamanlandı; bağlantı dönüşünde telefonda beklenenden fazla kaza eklendi (İmsak 3→7, Öğle 0→1, İkindi 0→1). Kuyruk birleştirme birim testleri geçiyor ancak sahte uçak modu senaryosu otomatik dokunuş/gecikmeli event ile güvenilir değildi; temiz bir paired cihaz testiyle yeniden incelenmeli (olası çoklu/gecikmeli input veya kuyruk tekrarı ayrımı yapılmalı).
+- [ ] Planlı vakit bildirimi + ezan sesi + ikamet bildirimi gerçek zamanı gelince test edilmedi (test alarmı doğrulandı).
+- [ ] Sessize alma penceresinin gerçek başlangıç/bitiş anı beklenmedi (erişim izni ve ayar UI doğrulandı).
+- [ ] Günlük Liste widget'ı fiziksel launcher'da boş alan bulunamadığı için eklenemedi (emülatörde doğrulandı).
+- [ ] Wear tile, komplikasyonlar, zikirmatik, kıble ekranları; tema/karanlık/İngilizce görsel tur; uçak modu offline vakitler telefon fizikselinde ayrıca çalıştırılmadı.
+
+### Fiziksel testte bulunan ve düzeltilen kod sorunu
+- Veri yedeği yeni F9–F11 ayarlarını kapsamıyordu → `BackupSettings`/`BackupUseCase` genişletildi, eski v1 yedekler için `prayerAlertModes` null güvenli yapıldı (F7b).

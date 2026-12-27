@@ -136,6 +136,18 @@
 - [x] Telefon E2E regresyonu: 11/11 geçti (tam telefon+Wear E2E 16/16)
 - [x] Emülatörde launcher doğrulaması (27 Ara 2026): üç widget da seçicide ayrı etiketlerle göründü (manifest `android:label`), ana ekrana eklendi ve doğru çizildi: ana widget (kerahat + Chronometer), Mini 1×1 (kerahat rozeti, sıradaki vakit/saat/kalan süre/şehir), Günlük Liste (şehir, sıradaki vakit, 6 vakit, sıradaki satır vurgulu). Mini min boyutu 40dp yapılarak launcher'da gerçekten 1×1 gösterilmesi sağlandı. Ekran görüntüleri `build/e2e/widget_*.png`.
 
+### F7b — Yedek kapsamı genişletme (fiziksel test bulgusu) ✅
+- [x] `BackupSettings` artık `iqamahEnabled`, `iqamahMinutes`, `prayerAlertModes`, `prayerSilenceEnabled`, `prayerSilenceMinutesBefore`, `prayerSilenceDurationMinutes`, `hijriOffsetDays` alanlarını içeriyor; eski v1 yedeklerde `prayerAlertModes` null güvenli.
+- [x] `BackupUseCase.restore` bu ayarları geri yüklüyor ve yedekte olmayan uyarı modlarını varsayılana (0) çeviriyor.
+- [x] `BackupUseCaseTest` codec roundtrip + import restore yeni alanlarla genişletildi.
+
+### Fiziksel cihaz testi (27 Ara 2026) — özet
+- ✅ Telefon: kurulum, Vakitler/Tesbihat/Kaza/Takvim, gerçek manyetometreli kıble, ikamet, uyarı modu, DND erişimi + sessize alma UI, hicri ±, tam ekran test alarmı, yedek dışa/içe aktarma (yeni alanlar + eski v1 uyumluluğu), ana + mini widget ekleme/çizim.
+- ✅ Wear: telefon→saat vakit senkronu, telefon→saat ve saat→telefon kaza senkronu, Qada deep link.
+- ⚠️ F8 çevrimdışı kuyruk fiziksel testi sahte uçak modu senaryosunda beklenmeyen ek kaza sayıları gösterdi; temiz tekrar testi gerekli (ayrıntı `docs/15` §6).
+- ❌ Kalan manuel: planlı bildirim/ezan zamanı, sessize alma penceresi, fiziksel Günlük Liste widget'ı, Wear tile/komplikasyon/zikirmatik/kıble, tema/EN turu.
+- Fiziksel testte bulunan eksik düzeltildi: yedek JSON F9–F11 ayarlarını da kapsıyor (F7b).
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
