@@ -84,7 +84,7 @@ fun WearQadaScreen(
                         .padding(vertical = 2.dp)
                         .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -98,7 +98,7 @@ fun WearQadaScreen(
                     IconButton(
                         onClick = { viewModel.updateQada(name, -1) },
                         enabled = count > 0,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
@@ -119,7 +119,7 @@ fun WearQadaScreen(
                     )
                     IconButton(
                         onClick = { viewModel.updateQada(name, 1) },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,

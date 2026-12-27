@@ -57,4 +57,5 @@
     <string name="wear_qada_decrease">Decrease debt</string>
     <string name="wear_qada_increase">Increase debt</string>
     <string name="wear_qada_hint">Syncs automatically with your phone</string>
+    <string name="wear_qada_complication_label">Qada Debt</string>
 </resources>

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -315,28 +314,31 @@ fun CountdownDisplay(
         else -> String.format("%02ds", seconds)
     }
 
-    Text(
-        text = displayText,
-        style = MaterialTheme.typography.displaySmall.copy(
-            fontFeatureSettings = "tnum"
-        ),
-        color = textColor,
-        textAlign = TextAlign.Center,
-        modifier = modifier.widthIn(min = 140.dp)
-    )
-
     val subLabel = when {
         hours > 0 -> stringResource(R.string.home_hours_left)
         minutes > 0 -> stringResource(R.string.home_minutes_left)
         else -> stringResource(R.string.home_seconds_left)
     }
-    Text(
-        text = subLabel,
-        style = MaterialTheme.typography.labelSmall,
-        color = textColor.copy(alpha = 0.6f),
-        textAlign = TextAlign.End,
-        modifier = Modifier.padding(top = 2.dp)
-    )
+    Column(
+        horizontalAlignment = if (textAlign == TextAlign.End) Alignment.End else Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        Text(
+            text = displayText,
+            style = MaterialTheme.typography.displaySmall.copy(
+                fontFeatureSettings = "tnum"
+            ),
+            color = textColor,
+            textAlign = textAlign
+        )
+        Text(
+            text = subLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor.copy(alpha = 0.68f),
+            textAlign = textAlign,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
 }
 
 private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")

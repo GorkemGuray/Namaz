@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +29,9 @@ fun WearApp(
     val themeId by viewModel.themeId.collectAsState()
     val navController = androidx.wear.compose.navigation.rememberSwipeDismissableNavController()
     val context = LocalContext.current
+    val initialRoute = remember {
+        (context as? android.app.Activity)?.intent?.getStringExtra("open_route")?.takeIf { it in setOf("home", "qibla", "zikirmatik", "qada") } ?: "home"
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -59,7 +63,7 @@ fun WearApp(
         AppScaffold {
             SwipeDismissableNavHost(
                 navController = navController,
-                startDestination = "home"
+                startDestination = initialRoute
             ) {
                 composable("home") {
                     WearHomeScreen(

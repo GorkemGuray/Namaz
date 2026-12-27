@@ -234,7 +234,7 @@ class DiyanetOfflineEngine(
     private fun resolveDeltas(date: LocalDate, data: DistrictDb): IntArray {
         val har = data.har
         if (har != null) {
-            val doy = (date.dayOfYear - 1).coerceIn(0, 364)
+            val doy = signatureDayIndex(date)
             val idx = min(har.length - 6, doy * 6)
             if (idx >= 0) {
                 return IntArray(6) { k -> har[idx + k].code - 77 }
@@ -245,6 +245,14 @@ class DiyanetOfflineEngine(
             return IntArray(6) { k -> off[k] }
         }
         return IntArray(6)
+    }
+
+    private fun signatureDayIndex(date: LocalDate): Int {
+        if (date.monthValue == 2 && date.dayOfMonth == 29) return 59
+        val leap = java.time.Year.isLeap(date.year.toLong())
+        val dayIndex = date.dayOfYear - 1
+        val normalized = if (leap && date.monthValue > 2) dayIndex - 1 else dayIndex
+        return normalized.coerceIn(0, 364)
     }
 
     private fun formatHour(h: Double): String {

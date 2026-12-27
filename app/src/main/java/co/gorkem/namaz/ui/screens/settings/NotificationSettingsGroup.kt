@@ -224,7 +224,7 @@ fun NotificationSettingsGroup(
                                 val optionText = if (minutes == 0) {
                                     stringResource(R.string.settings_notification_on_time)
                                 } else {
-                                    minutes.toString() + stringResource(R.string.settings_minutes_before)
+                                    minutes.toString() + " " + stringResource(R.string.settings_minutes_before)
                                 }
                                 Text(
                                     text = optionText,

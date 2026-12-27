@@ -57,7 +57,7 @@ fun ZikirmatikScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (mode == 0) stringResource(R.string.zikir_free_counter) else stringResource(R.string.home_tesbihat_vakti),
+                        text = stringResource(R.string.nav_zikirmatik),
                         style = MaterialTheme.typography.titleLarge
                     )
                 },

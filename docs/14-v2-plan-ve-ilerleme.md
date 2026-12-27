@@ -18,7 +18,8 @@
 ### F0 — Veri Kaynağı Geçişi ve Offline Motor ✅
 - [x] `core/src/main/kotlin/co/gorkem/namaz/core/offline/DiyanetOfflineEngine.kt`
 - [x] `core/src/main/resources/diyanet_offline_db.json` (82 il / 973 ilçe, 2.2 MB, MIT)
-- [x] `core/src/test/.../DiyanetOfflineEngineTest.kt` (10 test: vektörler, artık gün, arama, normalize, fallback, yurtdışı)
+- [x] `core/src/test/.../DiyanetOfflineEngineTest.kt` (11 test: vektörler, artık gün/non-leap imza eşlemesi, arama, normalize, fallback, yurtdışı)
+- [x] **Artık yıl düzeltmesi:** `signatureDayIndex()` artık yılda Mart–Aralık günlerini non-leap takvim gününe eşler; 29 Şubat → 1 Mart indeksi. 2028-03-02 / 03-06 vektör testleri eklendi.
 - [x] Imsakiyem silindi: app + wear API servis/DTO/DI/string referansları
 - [x] `PrayerTimeRepositoryImpl` → Aladhan + offline Diyanet; `DiyanetOfflineEngine` Hilt provider
 - [x] Şehir arama: önce yerel Diyanet ilçe araması, yoksa Nominatim (çevrimdışı TR araması çalışır)
@@ -70,6 +71,9 @@
 - [x] `WearApp`: `qada` route; WearHomeScreen'de "Kaza · toplam" butonu
 - [x] Wear Zikirmatik serbest sayaç: 33 boncuklu medalyon, tur sayacı ("Tur N"), hedef döngüsü artık sınırsız sayım
 - [x] Core `WearPrayerData.qadaCounts` alanı + parse desteği
+- [x] **Kaza komplikasyonu:** `PrayerQadaComplicationService` (ShortText/LongText "Kaza Borcu" + toplam); dokununca `open_route=qada` deep link ile doğrudan Kaza ekranı açılır (`WearApp` initialRoute)
+- [x] Kaza qada sayaçları güncellenince komplikasyon/tile yenileme isteği (`requestComplicationUpdate`)
+- [x] `WearQadaScreen` dokunma hedefleri 40dp'ye çıkarıldı
 
 ### F6 — Kalite / Sürüm ✅
 - [x] Sürüm 2.0.0 (app + wear)
@@ -78,20 +82,22 @@
 - [x] `./gradlew :app:lintDebug :wear:lintDebug` 0 error
 - [x] `python3 scripts/check_string_mirror.py` → 357+ anahtar eşleşiyor
 - [x] APK'larda `diyanet_offline_db.json` varlığı doğrulandı (app + wear)
+- [x] **Emülatör görsel doğrulaması:** `Medium_Phone_API_36.1` (temiz kurulum + veri sıfırlama) ve `Wear_OS_XL_Round` — Vakitler, Tesbihat (medallion), Kaza (+/-, hesap sheet'i), Kıble, Takvim (geri oku), Ayarlar (geri oku, yeni switch'ler), çevrimdışı Diyanet kaynağı, Wear Home/Kaza/deep-link; ekran görüntüleriyle kontrol edildi.
+- [x] Görsel turda düzeltilenler: Tesbihat başlığı "Tesbihat", Hero geri sayım alt etiketi satır altına alındı (`CountdownDisplay` Column), "15 dakika önce" boşluğu, Qada komplikasyonu
 - [x] `app/schemas/.../8.json` üretildi (Room schema export)
 
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
-1. **Artık yıl sınırı:** Diyanet motoru orijinal JS ile aynı şekilde `doy` indeksini `0..364` aralığına kırpıyor. 2028-12-31 gibi artık yılların son günü 30 Aralık imzasını kullanıyor olabilir. İyileştirme: artık yıl son günü için ayrı kalibrasyon veya resmi Diyanet doğrulaması.
+1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
 2. **Yurt dışı offline:** Offline motor yalnızca Türkiye ilçeleri için birebir kalibre. Diğer ülkelerde Aladhan online birincil; çevrimdışı fallback genel astronomik yaklaşımdır (kaynak çipi kullanıcıyı bilgilendirir).
 3. **Tam ekran alarm Play politikası:** `USE_FULL_SCREEN_INTENT` alarm/hatırlatıcı gerekçesiyle manifest'te; Play Console'da gerekçe beyanı gerekebilir. İstenirse ayardan kapatılabilir.
 4. **Kaza sync çakışması:** Şu an saatte iyimser güncelleme + telefon mesajı var; telefon kapalıyken yapılan saat değişiklikleri kuyruğa alınmıyor (telefon bağlanınca son mesaj kaybolabilir). İleri iş: DataStore'da bekleyen işlem kuyruğu + delta-bazlı birleştirme.
 5. **Kaza veri modeli:** Her borç 1 satır (`qada_prayers`). 30 yıllık borç hesaplama 54.750 satır ekler; `insertAll` ile batch yapılıyor ama çok büyük yıllar (80 yıl = 146.000 satır) yavaş olabilir. İleri iş: vakit başına `count` kolonlu özet tablo.
-6. **Wear komplikasyon/tile:** Şu an mevcut 4 komplikasyon + tile sıradaki vakti gösteriyor; kaza toplamı için ayrı komplikasyon/tile eklenmedi (opsiyonel sonraki iş).
+6. **Wear komplikasyon/tile:** 5 komplikasyon (4 vakit + Kaza Borcu) ve tile mevcut. Tile hâlâ sıradaki vakti gösteriyor; kaza bilgisi tile'a eklenmedi (opsiyonel).
 7. **QadaSettingsGroup** eski ayar bileşeni kodda duruyor (SettingsScreen'den kaldırıldı); ileride silinebilir.
 8. **Eski `domain/calculator`** dosyaları (app) hâlâ duruyor ve testleri var; offline akış artık `:core` Diyanet motorunu kullanıyor. İleride sadeleştirilebilir.
 9. **Wear fontları:** Playfair/Amiri sadece app'te; Wear sistem fontu kullanıyor (boyut için). İstenirse Wear'a Playfair eklenebilir.
-10. **Cihaz üstü görsel doğrulama:** Bu oturumda emülatörde ekran görüntüsü alınmadı; lint/test/build yeşil. Sonraki adım: `Medium_Phone_API_36.1` ve `Wear_OS_XL_Round` ile görsel kontrol, özellikle Kaza/Tesbihat/Settings geri navigasyonu ve tam ekran alarm.
+10. **Cihaz üstü görsel doğrulama:** Telefon ve Wear emülatörlerinde yapıldı (bkz. F6). Tam ekran alarm ekranı ve gerçek saat senkronu emülatörde tetiklenmedi; fiziksel cihaz/paired emülatör testi sonraki adım.
 
 ## Hızlı Doğrulama Komutları
 

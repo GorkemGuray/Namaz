@@ -74,6 +74,15 @@ class DiyanetOfflineEngineTest {
     }
 
     @Test
+    fun `leap year dates map to non leap signature day`() {
+        val marchSecond = engine.timesForDistrict(LocalDate.of(2028, 3, 2), "İstanbul", "Fatih", istanbul)!!
+        assertEquals("19:03", marchSecond.aksam)
+
+        val marchSixth = engine.timesForDistrict(LocalDate.of(2028, 3, 6), "İstanbul", "Fatih", istanbul)!!
+        assertEquals("07:23", marchSixth.gunes)
+    }
+
+    @Test
     fun `foreign district uses its own timezone data`() {
         val eugene = engine.timesForDistrict(
             LocalDate.of(2026, 12, 27),
