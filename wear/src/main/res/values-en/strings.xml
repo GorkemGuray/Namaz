@@ -25,4 +25,22 @@
     <string name="wear_qibla_waiting">Waiting for location…</string>
     <string name="wear_qibla_aligned">QIBLA</string>
     <string name="wear_countdown_label">Prayer Countdown</string>
+    <string name="wear_unknown_error">An unknown error occurred</string>
+    <string name="wear_default_city">Istanbul</string>
+    <string name="wear_retry">Retry</string>
+    <string name="wear_direction_n">N</string>
+    <string name="wear_direction_e">E</string>
+    <string name="wear_direction_s">S</string>
+    <string name="wear_direction_w">W</string>
+    <string name="wear_calibration_required">Calibration Required</string>
+    <string name="wear_continue">Continue</string>
+    <string name="wear_back">Back</string>
+    <string name="wear_skip">Skip</string>
+    <string name="wear_restart">Restart</string>
+    <string name="wear_done">Done</string>
+    <string name="wear_success">Done</string>
+    <string name="wear_free_counter">Free Counter</string>
+    <string name="wear_reset">Reset</string>
+    <string name="wear_unlimited">Unlimited</string>
+    <string name="wear_target">Target</string>
 </resources>

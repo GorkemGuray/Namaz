@@ -47,19 +47,26 @@ jobs:
           echo "Tag count: ${TAG_COUNT}"
           echo "versionCode=${TAG_COUNT}" >> "$GITHUB_OUTPUT"
 
-      - name: Build debug APKs
+      - name: Build release APKs
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleDebug :wear:assembleDebug \
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+          ./gradlew :app:assembleRelease :wear:assembleRelease \
             -PciVersionName=${{ steps.version.outputs.versionName }} \
             -PciVersionCode=${{ steps.version.outputs.versionCode }} \
             --no-daemon
+          rm -f "$KEYSTORE_PATH"
 
       - name: Rename APKs
         id: artifacts
         run: |
           VERSION="${{ steps.version.outputs.versionName }}"
-          APP_APK="app/build/outputs/apk/debug/app-debug.apk"
-          APP_APK_RENAMED="Namaz-${VERSION}-app-debug.apk"
+          APP_APK="app/build/outputs/apk/release/app-release.apk"
+          APP_APK_RENAMED="Namaz-${VERSION}-app-release.apk"
           if [ -f "$APP_APK" ]; then
             cp "$APP_APK" "$APP_APK_RENAMED"
             echo "appApk=${APP_APK_RENAMED}" >> "$GITHUB_OUTPUT"
@@ -69,8 +76,8 @@ jobs:
             exit 1
           fi
 
-          WEAR_APK="wear/build/outputs/apk/debug/wear-debug.apk"
-          WEAR_APK_RENAMED="Namaz-${VERSION}-wear-debug.apk"
+          WEAR_APK="wear/build/outputs/apk/release/wear-release.apk"
+          WEAR_APK_RENAMED="Namaz-${VERSION}-wear-release.apk"
           if [ -f "$WEAR_APK" ]; then
             cp "$WEAR_APK" "$WEAR_APK_RENAMED"
             echo "wearApk=${WEAR_APK_RENAMED}" >> "$GITHUB_OUTPUT"
@@ -79,6 +86,9 @@ jobs:
             echo "ERROR: Wear APK not found at ${WEAR_APK}"
             exit 1
           fi
+          APP_SHA256=$(sha256sum "$APP_APK_RENAMED" | awk '{print $1}')
+          echo "appSha256=${APP_SHA256}" >> "$GITHUB_OUTPUT"
+          echo "App SHA256: ${APP_SHA256}"
 
       - name: Generate release notes
         id: release_notes
@@ -118,6 +128,7 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.versionName }}"
           VERSION_CODE="${{ steps.version.outputs.versionCode }}"
+          APP_SHA256="${{ steps.artifacts.outputs.appSha256 }}"
           TAG_NAME="${GITHUB_REF_NAME}"
           NOTES=$(git tag -l --format='%(contents)' "${TAG_NAME}" 2>/dev/null | head -5 | tr '\n' ' ' | sed 's/"/\\"/g' || echo "Yeni özellikler ve hata düzeltmeleri.")
 
@@ -126,7 +137,8 @@ jobs:
             "version": "${VERSION}",
             "versionCode": ${VERSION_CODE},
             "releaseUrl": "https://github.com/${{ github.repository }}/releases/tag/${TAG_NAME}",
-            "releaseNotes": "${NOTES}"
+            "releaseNotes": "${NOTES}",
+            "appSha256": "${APP_SHA256}"
           }
           EOF
 

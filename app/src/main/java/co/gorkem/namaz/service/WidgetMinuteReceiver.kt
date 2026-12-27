@@ -108,7 +108,7 @@ class WidgetMinuteReceiver : BroadcastReceiver() {
                     if (nowMs - lastGetCurrentLocationFailMs >= GET_CURRENT_LOCATION_BACKOFF_MS) {
                         if (BuildConfig.DEBUG) Log.d(TAG, "lastLocation is null, falling back to getCurrentLocation")
                         currentLocation = try {
-                            kotlinx.coroutines.withTimeout(8_000L) {
+                            kotlinx.coroutines.withTimeout(5_000L) {
                                 suspendCancellableCoroutine<android.location.Location?> { cont ->
                                     fusedLocationClient.getCurrentLocation(
                                         com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
@@ -119,7 +119,7 @@ class WidgetMinuteReceiver : BroadcastReceiver() {
                                 }
                             }
                         } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
-                            Log.w(TAG, "getCurrentLocation timed out after 8s")
+                            Log.w(TAG, "getCurrentLocation timed out after 5s")
                             null
                         }
 

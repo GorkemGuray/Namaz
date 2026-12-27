@@ -32,3 +32,13 @@
     native <methods>;
 }
 -dontwarn org.maplibre.geojson.**
+
+# Core sync/API DTO models (Gson reflection)
+-keep class co.gorkem.namaz.core.WearPrayerData { *; }
+-keep class co.gorkem.namaz.core.WearPrayerItem { *; }
+-keep class co.gorkem.namaz.core.WearNextPrayer { *; }
+-keep class co.gorkem.namaz.core.WearKerahatInfo { *; }
+-keep class co.gorkem.namaz.core.AladhanResponse { *; }
+-keep class co.gorkem.namaz.core.Aladhan** { *; }
+-keep class co.gorkem.namaz.util.UpdateChecker$VersionInfo { *; }
+-keep class co.gorkem.namaz.domain.model.RecentCity { *; }

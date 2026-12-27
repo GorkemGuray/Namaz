@@ -8,20 +8,28 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import java.io.File
+import java.security.MessageDigest
 
 object UpdateDownloader {
 
     private const val TAG = "UpdateDownloader"
-    private const val FILE_NAME = "Namaz-guncelleme.apk"
 
-    fun downloadAndInstall(context: Context, downloadUrl: String, version: String) {
-        val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+    fun downloadAndInstall(
+        context: Context,
+        downloadUrl: String,
+        version: String,
+        expectedSha256: String = ""
+    ) {
+        val appContext = context.applicationContext
+        val downloadManager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
         if (downloadManager == null) {
-            fallbackToBrowser(context, downloadUrl)
+            fallbackToBrowser(appContext, downloadUrl)
             return
         }
 
@@ -44,33 +52,97 @@ object UpdateDownloader {
                 val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
                 if (id != downloadId) return
 
-                ctx.unregisterReceiver(this)
+                unregisterSafely(appContext, this)
 
                 val query = DownloadManager.Query().setFilterById(downloadId)
                 val cursor = downloadManager.query(query)
-                if (cursor.moveToFirst()) {
-                    val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        installApk(ctx, downloadManager, downloadId, fileName, downloadUrl)
+                var successful = false
+                cursor.use {
+                    if (it.moveToFirst()) {
+                        val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                        successful = status == DownloadManager.STATUS_SUCCESSFUL
                     }
                 }
-                cursor.close()
+                if (!successful) return
+
+                if (!verifySha256(appContext, downloadManager, downloadId, fileName, expectedSha256)) {
+                    Toast.makeText(appContext, "Güncelleme doğrulanamadı", Toast.LENGTH_LONG).show()
+                    return
+                }
+                installApk(appContext, downloadManager, downloadId, fileName, downloadUrl)
             }
         }
 
+        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(
-                onComplete,
-                IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                Context.RECEIVER_EXPORTED
-            )
+            appContext.registerReceiver(onComplete, filter, Context.RECEIVER_EXPORTED)
         } else {
             @Suppress("DEPRECATION")
-            context.registerReceiver(
-                onComplete,
-                IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-            )
+            appContext.registerReceiver(onComplete, filter)
         }
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            unregisterSafely(appContext, onComplete)
+        }, 30 * 60 * 1000L)
+    }
+
+    private fun unregisterSafely(context: Context, receiver: BroadcastReceiver) {
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    private fun verifySha256(
+        context: Context,
+        downloadManager: DownloadManager,
+        downloadId: Long,
+        fileName: String,
+        expectedSha256: String
+    ): Boolean {
+        val expected = expectedSha256.trim().lowercase()
+        if (expected.isEmpty()) return true
+
+        val candidates = mutableListOf<Uri>()
+        val query = DownloadManager.Query().setFilterById(downloadId)
+        val cursor = downloadManager.query(query)
+        cursor.use {
+            if (it.moveToFirst()) {
+                val localUri = it.getString(it.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
+                if (!localUri.isNullOrBlank()) {
+                    candidates += Uri.parse(localUri)
+                }
+            }
+        }
+        val file = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            fileName
+        )
+        if (file.exists()) candidates += Uri.fromFile(file)
+
+        for (uri in candidates) {
+            val digest = try {
+                val md = MessageDigest.getInstance("SHA-256")
+                val stream = if (uri.scheme == "file") {
+                    File(uri.path!!).inputStream()
+                } else {
+                    context.contentResolver.openInputStream(uri)
+                }
+                stream?.use { input ->
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        md.update(buffer, 0, read)
+                    }
+                } ?: continue
+                md.digest().joinToString("") { "%02x".format(it) }
+            } catch (_: Exception) {
+                continue
+            }
+            if (digest == expected) return true
+        }
+        return false
     }
 
     private fun installApk(

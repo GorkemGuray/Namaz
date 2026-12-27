@@ -16,6 +16,7 @@ data class UpdateCheckResult(
     val releaseUrl: String,
     val downloadUrl: String,
     val releaseNotes: String,
+    val appSha256: String = "",
     val isError: Boolean = false
 )
 
@@ -57,7 +58,7 @@ class UpdateChecker(private val gson: Gson = Gson()) {
             val latestVersion = versionInfo.version.removePrefix("v")
             val updateAvailable = isNewerThan(latestVersion, currentVersion)
 
-            val downloadUrl = "$GITHUB_DOWNLOAD_BASE/v$latestVersion/Namaz-$latestVersion-app-debug.apk"
+            val downloadUrl = "$GITHUB_DOWNLOAD_BASE/v$latestVersion/Namaz-$latestVersion-app-release.apk"
             val releaseUrl = versionInfo.releaseUrl.ifEmpty { GITHUB_RELEASES_URL }
 
             if (BuildConfig.DEBUG) Log.d(TAG, "Current: $currentVersion, Latest: $latestVersion, Update available: $updateAvailable")
@@ -70,7 +71,8 @@ class UpdateChecker(private val gson: Gson = Gson()) {
                 downloadUrl = downloadUrl,
                 releaseNotes = (if (isEnglishVersion(currentVersion)) versionInfo.releaseNotesEN else versionInfo.releaseNotes)
                     .ifEmpty { versionInfo.releaseNotes }
-                    .ifEmpty { "Yeni özellikler ve hata düzeltmeleri." }
+                    .ifEmpty { "Yeni özellikler ve hata düzeltmeleri." },
+                appSha256 = versionInfo.appSha256
             )
         } catch (e: Exception) {
             Log.e(TAG, "Failed to check for updates", e)
@@ -110,5 +112,6 @@ private data class VersionInfo(
     val version: String = "",
     val releaseUrl: String = "",
     val releaseNotes: String = "",
-    val releaseNotesEN: String = ""
+    val releaseNotesEN: String = "",
+    val appSha256: String = ""
 )

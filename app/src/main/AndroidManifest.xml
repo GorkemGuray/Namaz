@@ -12,10 +12,11 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:ignore="UseExactAlarm" />
     <!-- gerekçe: Uygulama içi APK güncelleme kurulumu için gereklidir -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".NamazApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_appicon"
@@ -54,6 +55,21 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="co.gorkem.namaz.WIDGET_MINUTE_TICK" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".service.PrayerAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.NotificationBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

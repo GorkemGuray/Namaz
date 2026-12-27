@@ -5,15 +5,15 @@
 Bu pipeline, **Git tag** bazlı çalışan bir GitHub Actions workflow'udur. Amaç, her yeni sürüm etiketi (`v1.2.3`) push'landığında otomatik olarak:
 
 - **`:app`** (telefon) ve **`:wear`** (Wear OS) modüllerinin **debug APK**'larını derlemek
-- APK'ları sürüm bilgisiyle adlandırmak (`Namaz-1.2.3-app-debug.apk`)
+- APK'ları sürüm bilgisiyle adlandırmak (`Namaz-1.2.3-app-release.apk`)
 - GitHub Release sayfası oluşturmak ve APK'ları bu release'e assets olarak eklemek
 
 ### Pipeline sonucu oluşan çıktılar
 
 | Dosya | Açıklama |
 |-------|----------|
-| `Namaz-{versionName}-app-debug.apk` | Telefon modülü debug APK |
-| `Namaz-{versionName}-wear-debug.apk` | Wear OS modülü debug APK |
+| `Namaz-{versionName}-app-release.apk` | Telefon modülü debug APK |
+| `Namaz-{versionName}-wear-release.apk` | Wear OS modülü debug APK |
 
 ---
 
@@ -261,8 +261,8 @@ jobs:
           VERSION="${{ steps.version.outputs.versionName }}"
 
           # Telefon APK
-          APP_APK="app/build/outputs/apk/debug/app-debug.apk"
-          APP_APK_RENAMED="Namaz-${VERSION}-app-debug.apk"
+          APP_APK="app/build/outputs/apk/debug/app-release.apk"
+          APP_APK_RENAMED="Namaz-${VERSION}-app-release.apk"
           if [ -f "$APP_APK" ]; then
             cp "$APP_APK" "$APP_APK_RENAMED"
             echo "appApk=${APP_APK_RENAMED}" >> "$GITHUB_OUTPUT"
@@ -273,8 +273,8 @@ jobs:
           fi
 
           # Wear OS APK
-          WEAR_APK="wear/build/outputs/apk/debug/wear-debug.apk"
-          WEAR_APK_RENAMED="Namaz-${VERSION}-wear-debug.apk"
+          WEAR_APK="wear/build/outputs/apk/debug/wear-release.apk"
+          WEAR_APK_RENAMED="Namaz-${VERSION}-wear-release.apk"
           if [ -f "$WEAR_APK" ]; then
             cp "$WEAR_APK" "$WEAR_APK_RENAMED"
             echo "wearApk=${WEAR_APK_RENAMED}" >> "$GITHUB_OUTPUT"
@@ -475,8 +475,8 @@ git push origin v1.0.0
 ```
 GitHub Repo → Releases
   ├── Namaz 1.0.0        ← Yeni oluşturuldu
-  │   ├── Namaz-1.0.0-app-debug.apk
-  │   ├── Namaz-1.0.0-wear-debug.apk
+  │   ├── Namaz-1.0.0-app-release.apk
+  │   ├── Namaz-1.0.0-wear-release.apk
   │   └── Release notes...
   └── (Gelecek sürümler)
 ```
@@ -583,8 +583,8 @@ Git Tag Push (v1.2.3)
             ▼
 ┌──────────────────────────────┐
 │ Rename APKs                  │
-│ Namaz-1.2.3-app-debug.apk   │
-│ Namaz-1.2.3-wear-debug.apk  │
+│ Namaz-1.2.3-app-release.apk   │
+│ Namaz-1.2.3-wear-release.apk  │
 └──────────┬───────────────────┘
             ▼
 ┌──────────────────────────────┐

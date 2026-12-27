@@ -51,6 +51,10 @@ fun getPreviousPrayer(name: String): String {
     }
 }
 
+fun safeZoneId(timezone: String?): ZoneId {
+    return runCatching { ZoneId.of(timezone.orEmpty()) }.getOrDefault(ZoneId.systemDefault())
+}
+
 fun calculateNextPrayer(
     prayers: List<WearPrayerItem>,
     now: LocalTime = LocalTime.now(),

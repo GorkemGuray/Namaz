@@ -86,8 +86,14 @@ class PrayerComplicationService : SuspendingComplicationDataSourceService() {
     ): ComplicationData {
         val data = resolved.data
         val prayers = data?.prayers ?: emptyList()
+        val zone = co.gorkem.namaz.wear.safeZoneId(data?.timezone)
         val nextPrayer = if (prayers.isNotEmpty()) {
-            co.gorkem.namaz.wear.calculateNextPrayer(prayers)
+            co.gorkem.namaz.wear.calculateNextPrayer(
+                prayers,
+                now = java.time.LocalTime.now(zone),
+                today = java.time.LocalDate.now(zone),
+                zone = zone
+            )
         } else {
             data?.nextPrayer
         }

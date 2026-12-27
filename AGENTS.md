@@ -651,7 +651,7 @@ Projede iki adet otomatik iş akışı (workflow) tanımlıdır:
 - **2. Uygulama Sürümü & Otomatik Release (`release.yml`)**:
   - `v*` formatındaki tag'ler pushlandığında tetiklenir.
   - **Dynamic Versioning**: Tag adından `versionName` (`v1.2.3` -> `1.2.3`) ve tag sayısından `versionCode` türetilip Gradle derlemesine aktarılır.
-  - **Artifacts & Releases**: Derlenen `Namaz-{versionName}-app-debug.apk` ve `Namaz-{versionName}-wear-debug.apk` dosyaları oluşturulan GitHub Release'e yüklenir.
+  - **Artifacts & Releases**: Derlenen `Namaz-{versionName}-app-release.apk` ve `Namaz-{versionName}-wear-release.apk` dosyaları oluşturulan GitHub Release'e yüklenir.
   - **version.json Dağıtımı**: Otomatik olarak yeni sürümü, sürüm kodunu ve tag açıklamalarını içeren `version.json` dosyasını üretip, web sitesi ile birlikte `gh-pages` branch'ine pushlar.
 - **Secrets**: Her iki workflow da repo bazındaki `RELEASE_REPO_TOKEN` secret'ını kullanır.
 

@@ -12,6 +12,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,7 +68,7 @@ fun WearQiblaCalibrationIndicator(
     if (visible) {
         Icon(
             imageVector = Icons.Default.CompassCalibration,
-            contentDescription = "Kalibrasyon Gerekli",
+            contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_calibration_required),
             tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f),
             modifier = modifier.size(16.dp)
         )

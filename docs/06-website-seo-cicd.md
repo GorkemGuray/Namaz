@@ -35,7 +35,7 @@ URL: `/sehir/{city}/`, `/en/city/{city}/` (eski `?sehir=` redirect ile taşını
 Tetikleyici: `main` + `website/**` push. Süreç: `GorkemGuray/Namaz@gh-pages` klonla (yoksa orphan) → `version.json` yedekle/geri yükle → `website/*` kopyala → commit+push. Secret: `RELEASE_REPO_TOKEN`.
 
 ### 2.2 `release.yml` (uygulama)
-Tetikleyici: `v*` tag push. Süreç: JDK 17 + Gradle cache → `versionName=tag-v`, `versionCode=tag sayısı` → `:app:assembleDebug :wear:assembleDebug -PciVersion*` → `Namaz-{v}-app/wear-debug.apk` rename → `softprops/action-gh-release` ile release → `version.json` üretip siteyle `gh-pages`'e push.
+Tetikleyici: `v*` tag push. Süreç: JDK 17 + Gradle cache → `versionName=tag-v`, `versionCode=tag sayısı` → `:app:assembleRelease :wear:assembleRelease -PciVersion*` → `Namaz-{v}-app/wear-release.apk` rename → `softprops/action-gh-release` ile release → `version.json` üretip siteyle `gh-pages`'e push.
 
 Release komutları:
 ```bash

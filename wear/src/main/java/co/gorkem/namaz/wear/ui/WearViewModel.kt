@@ -123,6 +123,7 @@ class WearViewModel @Inject constructor(
     val themeId = _themeId.asStateFlow()
 
     private var standaloneJob: Job? = null
+    private var currentZone: ZoneId = ZoneId.systemDefault()
 
     private fun isFreshData(data: WearPrayerData): Boolean {
         val today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
@@ -135,11 +136,17 @@ class WearViewModel @Inject constructor(
         viewModelScope.launch {
             dataLayerService.prayerData.collect { data ->
                 if (data != null) {
+                    currentZone = co.gorkem.namaz.wear.safeZoneId(data.timezone)
                     _prayerItems.value = data.prayers
                     _cityName.value = data.cityName
                     val next = data.nextPrayer
                     val isNextValid = next != null && (next.targetTimeMillis == 0L || next.targetTimeMillis > System.currentTimeMillis())
-                    _nextPrayerInfo.value = if (isNextValid) next else co.gorkem.namaz.wear.calculateNextPrayer(data.prayers)
+                    _nextPrayerInfo.value = if (isNextValid) next else co.gorkem.namaz.wear.calculateNextPrayer(
+                        data.prayers,
+                        now = java.time.LocalTime.now(currentZone),
+                        today = java.time.LocalDate.now(currentZone),
+                        zone = currentZone
+                    )
                     _kerahatInfo.value = data.kerahat
                     _syncedAtMillis.value = data.timestamp
                     _themeId.value = data.themeId
@@ -165,7 +172,12 @@ class WearViewModel @Inject constructor(
 
     fun refreshNextPrayer() {
         if (_prayerItems.value.isNotEmpty()) {
-            _nextPrayerInfo.value = co.gorkem.namaz.wear.calculateNextPrayer(_prayerItems.value)
+            _nextPrayerInfo.value = co.gorkem.namaz.wear.calculateNextPrayer(
+                _prayerItems.value,
+                now = java.time.LocalTime.now(currentZone),
+                today = java.time.LocalDate.now(currentZone),
+                zone = currentZone
+            )
         }
     }
 
@@ -262,10 +274,16 @@ class WearViewModel @Inject constructor(
             ).collect { result ->
                 if (_isPhoneSource.value) return@collect
                 result.onSuccess { prayers ->
+                    currentZone = ZoneId.systemDefault()
                     _prayerItems.value = prayers
                     _cityName.value = resolved.cityName
                     _isLoading.value = false
-                    _nextPrayerInfo.value = co.gorkem.namaz.wear.calculateNextPrayer(prayers)
+                    _nextPrayerInfo.value = co.gorkem.namaz.wear.calculateNextPrayer(
+                        prayers,
+                        now = java.time.LocalTime.now(currentZone),
+                        today = java.time.LocalDate.now(currentZone),
+                        zone = currentZone
+                    )
                     _kerahatInfo.value = null
                     val nowMillis = System.currentTimeMillis()
                     _syncedAtMillis.value = nowMillis

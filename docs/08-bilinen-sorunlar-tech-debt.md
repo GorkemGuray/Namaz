@@ -54,6 +54,15 @@
 - Veri kaynağı/dil değişimi Home+widget+Wear'ı yeniliyor; ay ve gün geçişi otomatik yeniden yükleniyor.
 - Güncelleme JSON alanları düzeltildi, release'te HTTP body log kapatıldı, Qibla kayıtlı konum fallback'i ve sensör yaşam döngüsü düzeltildi.
 
+## Faz G — Yayın ve Güvenilirlik Sertleştirmesi (Ara 2026)
+
+- Release build'ler artık imzalı ve R8 minified (`assembleRelease`); keystore GitHub Secrets üzerinden CI'a aktarılır.
+- Güncelleme akışı `app-release.apk` indiriyor ve `version.json` içindeki SHA-256 ile indirilen APK'yı doğruluyor; indirme dinleyicisi sızıntısı giderildi.
+- Namaz bildirimleri için `AlarmManager` (exact/inexact fallback) + `PrayerAlarmReceiver` eklendi; WorkManager yedek olarak korunuyor, boot/zaman değişikliğinde yeniden planlanıyor.
+- Yedekleme kuralları konum/tercih verilerini dışlayacak şekilde kapatıldı; release HTTP body logları kapalı.
+- Widget dakikalık tick konum timeout'u 5 sn'ye indirildi, on-demand worker `KEEP` politikasına alındı.
+- Wear tarafında saat dilimi geri sayım/komplikasyon hesaplarına uygulandı, kıble/zikirmatik metinleri string kaynaklarına taşındı, kıble hysteresis + retry eklendi.
+
 ## P2 — İzlenmeli
 
 - School default'u DataStore'da 0 (Şafii). Lokal motor doküman notu eskiden Hanefi varsayımı yazıyordu — tek kaynak DataStore'dur, çelişki giderildi (02 §2.1).

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.material3.*
@@ -219,7 +220,7 @@ private fun WearInteractiveFlow(
                     onClick = { viewModel.nextInteractiveStep() },
                     modifier = Modifier.fillMaxWidth().height(36.dp)
                 ) {
-                    Text("Devam Et", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(co.gorkem.namaz.wear.R.string.wear_continue), style = MaterialTheme.typography.labelSmall)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -278,7 +279,7 @@ private fun WearInteractiveFlow(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Geri",
+                            contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_back),
                             modifier = Modifier.size(16.dp),
                             tint = if (currentStepIndex > 0) MaterialTheme.colorScheme.onSurfaceVariant else Color.Gray.copy(alpha = 0.3f)
                         )
@@ -346,7 +347,7 @@ private fun WearInteractiveFlow(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Atla",
+                            contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_skip),
                             modifier = Modifier.size(16.dp),
                             tint = if (currentStepIndex < totalSteps - 1) MaterialTheme.colorScheme.onSurfaceVariant else Color.Gray.copy(alpha = 0.3f)
                         )
@@ -361,7 +362,7 @@ private fun WearInteractiveFlow(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = "Yeniden Başlat (${currentStepIndex + 1}/$totalSteps)",
+                        text = stringResource(co.gorkem.namaz.wear.R.string.wear_restart) + " (${currentStepIndex + 1}/$totalSteps)",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
                     )
                 }
@@ -386,7 +387,7 @@ private fun WearInteractiveFlow(
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Başarı",
+                    contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_success),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -418,7 +419,7 @@ private fun WearInteractiveFlow(
                 },
                 modifier = Modifier.fillMaxWidth().height(36.dp)
             ) {
-                Text("Bitir", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(co.gorkem.namaz.wear.R.string.wear_done), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -462,7 +463,7 @@ private fun WearFreeCounter(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Serbest Sayaç",
+            text = stringResource(co.gorkem.namaz.wear.R.string.wear_free_counter),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -540,7 +541,7 @@ private fun WearFreeCounter(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Sıfırla",
+                    contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_reset),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )
@@ -561,7 +562,7 @@ private fun WearFreeCounter(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = if (target == 0) "Sınırsız" else "Hedef: $target",
+                    text = if (target == 0) stringResource(co.gorkem.namaz.wear.R.string.wear_unlimited) else stringResource(co.gorkem.namaz.wear.R.string.wear_target) + ": $target",
                     style = MaterialTheme.typography.labelSmall
                 )
             }

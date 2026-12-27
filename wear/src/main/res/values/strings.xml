@@ -25,4 +25,22 @@
     <string name="wear_qibla_waiting">Konum bilgisi bekleniyor…</string>
     <string name="wear_qibla_aligned">KIBLE</string>
     <string name="wear_countdown_label">Geri Sayım (Namaz)</string>
+    <string name="wear_unknown_error">Bilinmeyen bir hata oluştu</string>
+    <string name="wear_default_city">İstanbul</string>
+    <string name="wear_retry">Tekrar Dene</string>
+    <string name="wear_direction_n">K</string>
+    <string name="wear_direction_e">D</string>
+    <string name="wear_direction_s">G</string>
+    <string name="wear_direction_w">B</string>
+    <string name="wear_calibration_required">Kalibrasyon Gerekli</string>
+    <string name="wear_continue">Devam Et</string>
+    <string name="wear_back">Geri</string>
+    <string name="wear_skip">Atla</string>
+    <string name="wear_restart">Yeniden Başlat</string>
+    <string name="wear_done">Bitir</string>
+    <string name="wear_success">Başarı</string>
+    <string name="wear_free_counter">Serbest Sayaç</string>
+    <string name="wear_reset">Sıfırla</string>
+    <string name="wear_unlimited">Sınırsız</string>
+    <string name="wear_target">Hedef</string>
 </resources>

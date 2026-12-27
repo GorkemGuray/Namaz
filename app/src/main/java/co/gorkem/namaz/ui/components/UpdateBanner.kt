@@ -140,7 +140,12 @@ fun UpdateBanner(
                     Button(
                         onClick = {
                             if (UpdateDownloader.requestInstallPermission(context)) {
-                                UpdateDownloader.downloadAndInstall(context, downloadUrl, latestVer)
+                                UpdateDownloader.downloadAndInstall(
+                                    context,
+                                    downloadUrl,
+                                    latestVer,
+                                    result?.appSha256 ?: ""
+                                )
                             }
                         },
                         colors = ButtonDefaults.buttonColors(

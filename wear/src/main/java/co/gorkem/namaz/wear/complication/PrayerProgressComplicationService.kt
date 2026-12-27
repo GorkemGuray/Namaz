@@ -46,7 +46,8 @@ fun resolvePrayerProgressDisplay(
     now: LocalTime = LocalTime.now(),
     today: LocalDate = LocalDate.now(),
     getString: (Int) -> String,
-    prayerNameResolver: (String) -> String
+    prayerNameResolver: (String) -> String,
+    zone: java.time.ZoneId = co.gorkem.namaz.wear.safeZoneId(data?.timezone)
 ): PrayerProgressDisplayData {
     if (data == null || data.prayers.isEmpty()) {
         return PrayerProgressDisplayData(
@@ -59,7 +60,7 @@ fun resolvePrayerProgressDisplay(
     }
 
     val passed = calculatePassedPrayers(data.prayers, now)
-    val nextPrayer = calculateNextPrayer(data.prayers, now, today)
+    val nextPrayer = calculateNextPrayer(data.prayers, now, today, zone)
     val nextPrayerName = nextPrayer?.let { prayerNameResolver(it.name) } ?: getString(R.string.wear_prayer_times)
 
     return PrayerProgressDisplayData(
@@ -196,17 +197,19 @@ class PrayerProgressComplicationService : SuspendingComplicationDataSourceServic
         resolved: co.gorkem.namaz.wear.tile.ResolvedDisplay,
         tapAction: PendingIntent
     ): ComplicationData {
+        val zone = co.gorkem.namaz.wear.safeZoneId(resolved.data?.timezone)
         val displayData = resolvePrayerProgressDisplay(
             data = resolved.data,
-            now = LocalTime.now(),
-            today = LocalDate.now(),
+            now = LocalTime.now(zone),
+            today = LocalDate.now(zone),
             getString = { getString(it) },
-            prayerNameResolver = { prayerNameFromEnum(this, it) }
+            prayerNameResolver = { prayerNameFromEnum(this, it) },
+            zone = zone
         )
 
         val nextPrayer = resolved.data?.let { data ->
             val prayers = data.prayers
-            if (prayers.isNotEmpty()) calculateNextPrayer(prayers) else data.nextPrayer
+            if (prayers.isNotEmpty()) calculateNextPrayer(prayers, LocalTime.now(zone), LocalDate.now(zone), zone) else data.nextPrayer
         }
 
         if (nextPrayer != null) {

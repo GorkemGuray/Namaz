@@ -16,9 +16,11 @@ import co.gorkem.namaz.wear.data.WearPrayerData
 import co.gorkem.namaz.wear.di.WearDataEntryPoint
 import co.gorkem.namaz.wear.prayerNameFromEnum
 import co.gorkem.namaz.wear.resolveEffectiveKerahat
+import co.gorkem.namaz.wear.safeZoneId
 import dagger.hilt.EntryPoints
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 data class PrayerNextDetailDisplayData(
     val prayerName: String,
@@ -54,7 +56,8 @@ fun resolvePrayerNextDetailDisplay(
     isEnglish: Boolean = false,
     getString: (Int) -> String,
     prayerNameResolver: (String) -> String,
-    nowMillis: Long = System.currentTimeMillis()
+    nowMillis: Long = System.currentTimeMillis(),
+    zone: ZoneId = safeZoneId(data?.timezone)
 ): PrayerNextDetailDisplayData {
     if (data == null || data.prayers.isEmpty()) {
         return PrayerNextDetailDisplayData(
@@ -71,7 +74,7 @@ fun resolvePrayerNextDetailDisplay(
         )
     }
 
-    val nextPrayer = calculateNextPrayer(data.prayers, now, today) ?: data.nextPrayer
+    val nextPrayer = calculateNextPrayer(data.prayers, now, today, zone) ?: data.nextPrayer
     if (nextPrayer == null) {
         return PrayerNextDetailDisplayData(
             prayerName = "",
@@ -252,19 +255,21 @@ class PrayerNextDetailComplicationService : SuspendingComplicationDataSourceServ
         tapAction: PendingIntent
     ): ComplicationData {
         val isEn = resources.configuration.locales[0]?.language?.startsWith("en") == true
+        val zone = safeZoneId(resolved.data?.timezone)
         val displayData = resolvePrayerNextDetailDisplay(
             data = resolved.data,
-            now = LocalTime.now(),
-            today = LocalDate.now(),
+            now = LocalTime.now(zone),
+            today = LocalDate.now(zone),
             isEnglish = isEn,
             getString = { getString(it) },
             prayerNameResolver = { prayerNameFromEnum(this, it) },
-            nowMillis = System.currentTimeMillis()
+            nowMillis = System.currentTimeMillis(),
+            zone = zone
         )
 
         val nextPrayer = resolved.data?.let { data ->
             val prayers = data.prayers
-            if (prayers.isNotEmpty()) calculateNextPrayer(prayers) else data.nextPrayer
+            if (prayers.isNotEmpty()) calculateNextPrayer(prayers, LocalTime.now(zone), LocalDate.now(zone), zone) else data.nextPrayer
         }
 
         if (nextPrayer != null) {

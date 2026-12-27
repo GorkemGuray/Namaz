@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import co.gorkem.namaz.core.QiblaDirection
 import kotlin.math.abs
 import kotlin.math.cos
@@ -51,6 +52,10 @@ fun WearActiveQiblaCompass(
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val primary = MaterialTheme.colorScheme.primary
     val textMeasurer = rememberTextMeasurer()
+    val northLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_n)
+    val eastLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_e)
+    val southLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_s)
+    val westLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_w)
 
     val isLevel = abs(pitch) <= 8.0 && abs(roll) <= 8.0
 
@@ -167,7 +172,7 @@ fun WearActiveQiblaCompass(
         rotate(degrees = -animatedAzimuth, pivot = center) {
             drawDegreeTicks(center, outerRadius, onSurfaceVariant)
             drawDegreeLabels(center, outerRadius, onSurfaceVariant, textMeasurer)
-            drawCardinalLabels(center, innerRadius, onSurfaceVariant, textMeasurer, primary)
+            drawCardinalLabels(center, innerRadius, onSurfaceVariant, textMeasurer, primary, northLabel, eastLabel, southLabel, westLabel)
         }
 
         if (!isAligned) {
@@ -227,6 +232,10 @@ fun WearStaticQiblaCompass(
     val primary = MaterialTheme.colorScheme.primary
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
     val textMeasurer = rememberTextMeasurer()
+    val northLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_n)
+    val eastLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_e)
+    val southLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_s)
+    val westLabel = stringResource(co.gorkem.namaz.wear.R.string.wear_direction_w)
 
     Canvas(modifier = modifier) {
         val center = Offset(size.width / 2, size.height / 2)
@@ -257,7 +266,7 @@ fun WearStaticQiblaCompass(
             drawPath(path = arrowPath, color = primary)
         }
 
-        drawCardinalLabels(center, innerRadius, outlineVariant, textMeasurer, primary)
+        drawCardinalLabels(center, innerRadius, outlineVariant, textMeasurer, primary, northLabel, eastLabel, southLabel, westLabel)
         drawKaabaIcon(center, scale = 0.9f)
     }
 }
@@ -385,12 +394,16 @@ private fun DrawScope.drawCardinalLabels(
     radius: Float,
     color: Color,
     textMeasurer: TextMeasurer,
-    primaryColor: Color
+    primaryColor: Color,
+    northLabel: String,
+    eastLabel: String,
+    southLabel: String,
+    westLabel: String
 ) {
-    val labels = listOf("K" to 0, "D" to 90, "G" to 180, "B" to 270)
+    val labels = listOf(northLabel to 0, eastLabel to 90, southLabel to 180, westLabel to 270)
 
     for ((text, deg) in labels) {
-        val labelColor = if (text == "K") {
+        val labelColor = if (deg == 0) {
             Color(0xFFE53935)
         } else {
             color.copy(alpha = 0.7f)

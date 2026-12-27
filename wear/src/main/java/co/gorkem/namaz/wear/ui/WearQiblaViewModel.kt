@@ -62,7 +62,7 @@ class WearQiblaViewModel @Inject constructor(
 
             // 2. Telefondan gelmediyse, saat üzerindeki GPS'i dene
             if (lat == 0.0 && lon == 0.0) {
-                cityName = "Konumunuz"
+                cityName = context.getString(co.gorkem.namaz.wear.R.string.wear_unknown_location)
                 try {
                     val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
                     val cancellationTokenSource = CancellationTokenSource()
@@ -95,7 +95,7 @@ class WearQiblaViewModel @Inject constructor(
             if (lat == 0.0 && lon == 0.0) {
                 lat = 41.0082
                 lon = 28.9784
-                cityName = "İstanbul"
+                cityName = context.getString(co.gorkem.namaz.wear.R.string.wear_default_city)
             }
 
             qiblaDirection = qiblaUseCase(lat, lon)
@@ -117,7 +117,7 @@ class WearQiblaViewModel @Inject constructor(
         sensorManager.getOrientationEvents()
             .catch { e ->
                 _uiState.value = QiblaUiState.Error(
-                    message = e.localizedMessage ?: "Bilinmeyen bir hata oluştu"
+                    message = e.localizedMessage ?: context.getString(co.gorkem.namaz.wear.R.string.wear_unknown_error)
                 )
             }
             .onEach { orientation ->

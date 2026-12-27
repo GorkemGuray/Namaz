@@ -6,6 +6,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.material3.ScreenScaffold
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import co.gorkem.namaz.wear.ui.WearQiblaViewModel
 import co.gorkem.namaz.wear.ui.state.QiblaUiState
 
@@ -37,7 +41,7 @@ fun WearQiblaScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    var lastAlignedState by remember { mutableStateOf(false) }
+    var isAligned by remember { mutableStateOf(false) }
 
     ScreenScaffold(
         timeText = {}, // Pusula modunda saat rozetle çakışmaması için gizlenir
@@ -55,20 +59,25 @@ fun WearQiblaScreen(
             }
             is QiblaUiState.Error -> {
                 Text(
-                    text = state.message,
+                    text = state.message + "\n" + androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry),
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .clickable { viewModel.retry() }
                 )
             }
             is QiblaUiState.LocationRequired -> {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_waiting),
+                    text = androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_waiting) + "\n" +
+                        androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry),
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .clickable { viewModel.retry() }
                 )
             }
             is QiblaUiState.StaticDirection -> {
@@ -98,14 +107,18 @@ fun WearQiblaScreen(
                 }
             }
             is QiblaUiState.CompassActive -> {
-                val targetAligned = state.alignmentDelta <= 5.0
-                
-                LaunchedEffect(targetAligned) {
-                    if (targetAligned && !lastAlignedState) {
-                        vibrate(context, true)
+                val delta = state.alignmentDelta
+                LaunchedEffect(delta) {
+                    val target = if (isAligned) delta <= 6.5 else delta <= 5.0
+                    if (target != isAligned) {
+                        delay(200)
+                        if ((if (isAligned) delta <= 6.5 else delta <= 5.0) == target) {
+                            isAligned = target
+                            if (target) vibrate(context, true)
+                        }
                     }
-                    lastAlignedState = targetAligned
                 }
+                val targetAligned = isAligned
 
                 WearActiveQiblaCompass(
                     deviceAzimuth = state.deviceAzimuth,

@@ -21,8 +21,8 @@
 
 Hazır APK'lar her sürümde otomatik derlenip yayınlanır — kod derlemenize gerek yok:
 
-- 📱 **Telefon:** [`Namaz-{sürüm}-app-debug.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
-- ⌚ **Akıllı saat:** [`Namaz-{sürüm}-wear-debug.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
+- 📱 **Telefon:** [`Namaz-{sürüm}-app-release.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
+- ⌚ **Akıllı saat:** [`Namaz-{sürüm}-wear-release.apk`](https://github.com/GorkemGuray/Namaz/releases/latest)
 
 Uygulama yeni sürümü kendisi de haber verir: ana ekrandaki banner veya Ayarlar → "Güncellemeleri Kontrol Et".
 

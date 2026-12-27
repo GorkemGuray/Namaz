@@ -116,6 +116,7 @@ class PrayerNotificationScheduler @Inject constructor(
                     prayerTime = schedule.prayerTime,
                     cityName = cityName,
                     delayMillis = schedule.delayMillis,
+                    triggerAtMillis = schedule.targetDateTime.toInstant().toEpochMilli(),
                     notificationId = schedule.notificationId,
                     uniqueWorkName = schedule.uniqueWorkName
                 )
@@ -179,6 +180,14 @@ class PrayerNotificationScheduler @Inject constructor(
     fun cancelAllNotifications() {
         WorkManager.getInstance(context).cancelAllWorkByTag("prayer_notification")
         WorkManager.getInstance(context).cancelAllWorkByTag("special_day_notification")
+        val today = LocalDate.now()
+        for (offset in -1L..2L) {
+            val date = today.plusDays(offset).format(DateTimeUtils.DATE_FORMATTER)
+            PrayerName.values().forEach { name ->
+                val workName = "prayer_${name.name}_${date}"
+                cancelPrayerAlarm(context, workName.hashCode())
+            }
+        }
     }
 
     fun scheduleSpecialDayNotification(
@@ -225,20 +234,21 @@ class PrayerNotificationScheduler @Inject constructor(
         prayerTime: String,
         cityName: String,
         delayMillis: Long,
+        triggerAtMillis: Long,
         notificationId: Int,
         uniqueWorkName: String
     ) {
+        val inputData = androidx.work.Data.Builder()
+            .putString("prayer_name", prayerName.name)
+            .putString("prayer_time", prayerTime)
+            .putString("city_name", cityName)
+            .putInt("notification_id", notificationId)
+            .build()
+
         val workRequest = OneTimeWorkRequestBuilder<PrayerNotificationWorker>()
             .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
             .addTag("prayer_notification")
-            .setInputData(
-                androidx.work.Data.Builder()
-                    .putString("prayer_name", prayerName.name)
-                    .putString("prayer_time", prayerTime)
-                    .putString("city_name", cityName)
-                    .putInt("notification_id", notificationId)
-                    .build()
-            )
+            .setInputData(inputData)
             .setConstraints(
                 Constraints.Builder()
                     .setRequiresBatteryNotLow(false)
@@ -250,6 +260,20 @@ class PrayerNotificationScheduler @Inject constructor(
             uniqueWorkName,
             ExistingWorkPolicy.REPLACE,
             workRequest
+        )
+
+        val alarmIntent = android.content.Intent(context, PrayerAlarmReceiver::class.java).apply {
+            putExtra("prayer_name", prayerName.name)
+            putExtra("prayer_time", prayerTime)
+            putExtra("city_name", cityName)
+            putExtra("notification_id", notificationId)
+            putExtra("unique_work_name", uniqueWorkName)
+        }
+        schedulePrayerAlarm(
+            context = context,
+            triggerAtMillis = triggerAtMillis,
+            intent = alarmIntent,
+            requestCode = uniqueWorkName.hashCode()
         )
     }
 }

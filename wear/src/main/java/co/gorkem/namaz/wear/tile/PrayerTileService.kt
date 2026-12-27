@@ -12,8 +12,10 @@ import co.gorkem.namaz.wear.di.WearDataEntryPoint
 import co.gorkem.namaz.wear.calculateNextPrayer
 import co.gorkem.namaz.wear.prayerNameFromEnum
 import co.gorkem.namaz.wear.resolveEffectiveKerahat
+import co.gorkem.namaz.wear.safeZoneId
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.tiles.SuspendingTileService
 import dagger.hilt.EntryPoints
@@ -61,11 +63,15 @@ fun resolveTileTexts(
     source: DisplaySource,
     getString: (Int) -> String,
     prayerNameResolver: (String) -> String,
-    now: LocalTime = LocalTime.now(),
-    today: LocalDate = LocalDate.now(),
-    nowMillis: Long = System.currentTimeMillis()
+    now: LocalTime? = null,
+    today: LocalDate? = null,
+    nowMillis: Long? = null
 ): TileDisplayTexts {
-    val kerahat = resolveEffectiveKerahat(data?.kerahat, data?.timestamp ?: nowMillis, nowMillis)
+    val zone = safeZoneId(data?.timezone)
+    val effectiveNow = now ?: LocalTime.now(zone)
+    val effectiveToday = today ?: LocalDate.now(zone)
+    val effectiveNowMillis = nowMillis ?: System.currentTimeMillis()
+    val kerahat = resolveEffectiveKerahat(data?.kerahat, data?.timestamp ?: effectiveNowMillis, effectiveNowMillis)
     val kerahatBadge = if (kerahat != null && kerahat.isCurrentlyKerahat) {
         "⚠️ " + getString(R.string.wear_kerahat_active) + " (-${kerahat.remainingMinutes}dk)"
     } else {
@@ -75,10 +81,10 @@ fun resolveTileTexts(
     val (text, subText) = if (data == null) {
         getString(R.string.wear_loading) to getString(R.string.wear_prayer_times)
     } else {
-        val nextPrayer = calculateNextPrayer(data.prayers, now, today) ?: data.nextPrayer
+        val computedNext = calculateNextPrayer(data.prayers, effectiveNow, effectiveToday, zone)
+        val nextPrayer = computedNext ?: data.nextPrayer
         if (nextPrayer != null) {
-            val remaining = calculateNextPrayer(data.prayers, now, today)?.remainingMinutes
-                ?: nextPrayer.remainingMinutes
+            val remaining = computedNext?.remainingMinutes ?: nextPrayer.remainingMinutes
             "${prayerNameResolver(nextPrayer.name)}: ${nextPrayer.time}" to
                 (if (source == DisplaySource.CACHE) {
                     getString(R.string.wear_standalone_mode)
