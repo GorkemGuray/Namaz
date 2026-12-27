@@ -1,0 +1,8 @@
+Namaz Vakitleri 2.0.0
+- Yeni 4 sekmeli arayüz: Vakitler, Tesbihat, Kaza, Kıble
+- Diyanet çevrimdışı motoru (82 il, 973 ilçe)
+- Kaza merkezi: 5 vakit, geçmiş, borç hesaplama
+- İkamet sayacı ve bildirimi, vakit başına uyarı modu, namaz vaktinde sessize alma
+- Güneşle Kıble, Hicri tarih ±3 düzeltme, JSON veri yedeği
+- Widget ailesi: Ana, Mini (1x1), Günlük Liste (4x4)
+- Wear OS kaza senkronu, idempotent kuyruk, tile ve komplikasyonlar

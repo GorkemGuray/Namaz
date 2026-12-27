@@ -1,5 +1,8 @@
 package co.gorkem.namaz.ui.components
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,7 +39,6 @@ import co.gorkem.namaz.BuildConfig
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepositoryImpl
 import co.gorkem.namaz.util.UpdateCheckResult
 import co.gorkem.namaz.util.UpdateChecker
-import co.gorkem.namaz.util.UpdateDownloader
 import kotlinx.coroutines.flow.first
 
 @Composable
@@ -143,13 +145,14 @@ fun UpdateBanner(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (UpdateDownloader.requestInstallPermission(context)) {
-                                UpdateDownloader.downloadAndInstall(
-                                    context,
-                                    downloadUrl,
-                                    latestVer,
-                                    result?.appSha256 ?: ""
-                                )
+                            val openUrl = result?.releaseUrl?.takeIf { it.isNotBlank() } ?: downloadUrl
+                            if (openUrl.isNotBlank()) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(openUrl))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
                             }
                         },
                         colors = ButtonDefaults.buttonColors(

@@ -1,0 +1,8 @@
+Prayer Times 2.0.0
+- New 4-tab interface: Times, Tasbih, Qada, Qibla
+- Offline Diyanet engine (82 provinces, 973 districts)
+- Qada center: 5 prayers, history, debt estimator
+- Iqamah timer/notification, per-prayer alert modes, silence during prayer
+- Qibla by the Sun, Hijri date ±3 adjustment, JSON backup
+- Widget family: Main, Mini (1x1), Daily List (4x4)
+- Wear OS qada sync with idempotent queue, tile and complications

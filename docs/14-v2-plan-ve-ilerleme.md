@@ -164,6 +164,14 @@
 - [x] README v2.0 özellikleriyle baştan yazıldı (49 test dosyası, 4 sekme, F9–F12, widget ailesi, Wear kuyruğu, pil/konum, test komutları)
 - [x] `docs/16-fdroid-yayin-hazirligi.md`: GPLv3 uygun, GMS (`play-services-location`, `play-services-wearable`) ve self-updater engelleri, `fdroid` flavor planı, Fastlane metadata ve `fdroiddata` tarif taslağı
 
+### F14 — IzzyOnDroid yayın hazırlığı ✅
+- [x] IzzyOnDroid politika incelemesi (`docs/17`): geliştirici imzalı release APK, Fastlane metadata, izin gerekçeleri, proprietary bileşen notu, AI politikası riski
+- [x] `UpdateDownloader` kaldırıldı + `REQUEST_INSTALL_PACKAGES` izni silindi; güncelleme bildirimi artık GitHub Releases sayfasını tarayıcıda açar (self-updater kuralına uyum)
+- [x] Fastlane metadata: `fastlane/metadata/android/{tr-TR,en-US}` — başlık, kısa/uzun açıklama, ikon, 4 telefon + 1 saat ekran görüntüsü, `changelogs/18.txt`
+- [x] Release ABI filtresi (`arm64-v8a`, `armeabi-v7a`) → release APK 52 MB → 27 MB (Izzy 30 MB sınırı altında)
+- [x] Imzalı release build geçici test keystore ile doğrulandı (imzalı, debug değil, R8 minify başarılı)
+- [x] `PRIVACY.md` gizlilik politikası eklendi
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.

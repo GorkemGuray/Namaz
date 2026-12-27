@@ -25,7 +25,7 @@ Hazır APK'lar her sürümde GitHub Actions tarafından derlenip yayınlanır:
 Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki banner veya **Ayarlar → Güncellemeleri Kontrol Et**.
 
 > **Minimum gereksinim:** Android 7.0 (API 24+) telefon · Wear OS 4.0 (API 30+) saat.
-> **F-Droid:** Yayın hazırlığı devam ediyor; lisans-dışı bağımlılık analizi ve plan [`docs/16-fdroid-yayin-hazirligi.md`](docs/16-fdroid-yayin-hazirligi.md).
+> **IzzyOnDroid:** Başvuru hazırlığı tamamlandı; rehber [`docs/17-izzyondroid-yayin.md`](docs/17-izzyondroid-yayin.md). F-Droid ana deposu analizi için [`docs/16`](docs/16-fdroid-yayin-hazirligi.md). Gizlilik: [`PRIVACY.md`](PRIVACY.md).
 
 ---
 
@@ -107,6 +107,7 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 
 ### 💻 Teknik Kalite
 - **49 test dosyası** (app 32, wear 13, core 4) — TDD yaklaşımı, `./gradlew test`.
+- **Dağıtım:** GitHub Releases (imzalı release APK'lar), Fastlane metadata (`fastlane/metadata/android/{tr-TR,en-US}`), IzzyOnDroid başvuru paketi; uygulama içi güncelleme tarayıcıda Releases sayfasını açar (kendi kendine APK kurmaz).
 - **E2E emülatör testi:** 16 adım (telefon 11 + Wear 5) — `scripts/e2e.sh`, kılavuz [`docs/15`](docs/15-test-ortami-ve-e2e.md).
 - **Lint kapısı:** `:app:lintDebug :wear:lintDebug` 0 error; string mirror denetimi (`scripts/check_string_mirror.py`).
 - **Clean Architecture:** `:app` (Android + Compose), `:wear` (Wear OS), `:core` (saf JVM: kıble, güneş, hicri, Diyanet motoru, API/sabitler).

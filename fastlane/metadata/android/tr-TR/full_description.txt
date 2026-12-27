@@ -1,0 +1,24 @@
+Namaz Vakitleri; Android telefon ve Wear OS saatler için konum bazlı namaz vakitleri, kaza takibi, namaz tesbihatı ve kıble pusulası sunan ücretsiz, reklamsız ve açık kaynak bir uygulamadır.
+
+ÖNE ÇIKAN ÖZELLİKLER
+
+• Namaz Vakitleri: Aladhan API (Diyanet hesaplama yöntemi) veya internetsiz çalışan çevrimdışı Diyanet motoru (82 il, 973 ilçe). Kerahat vakitleri otomatik hesaplanır.
+• Kaza Takibi: 5 vakit için kalıcı borç sayaçları, artır/geri al, geçmiş kaydı ve "kaç yıldır?" borç hesaplama. Kayıtlar cihazda saklanır.
+• Namaz Tesbihatı: Kısa ve uzun rehberli tesbihat akışı; serbest zikirmatik (33/99/100/1000 hedefli veya sınırsız, 33 boncuklu medallion halka ve haptik geri bildirim).
+• Kıble: Gerçek manyetometre ile canlı pusula, hizalanma titreşimi ve "Güneşle Kıble" yönlendirmesi; MapLibre ile Kabe'ye giden hat.
+• Alarm ve Bildirim: Tam ekran alarm (kilit ekranında Durdur/Ertele), vakit başına uyarı modu (varsayılan/bildirim/ezan/sessiz), isteğe bağlı ezan sesi, ikamet sayacı ve ikamet bildirimi, namaz vaktinde sessize alma.
+• Widget Ailesi: Ana widget (2x2+), Mini (1x1) ve Günlük Liste (4x4). Geri sayım native Chronometer ile pil dostu çalışır.
+• Veri Yedeği: Ayarlar, kaza sayaçları ve zikirler JSON olarak dışa/içe aktarılabilir.
+• Hicri Takvim: Hicri tarihi ±3 gün kaydırma; Ramazan modu, Cuma/kandil hatırlatıcıları.
+• 11 Tema ve TR/EN dil desteği; "Zümrüt & Kağıt" tasarım dili.
+• Wear OS: Telefonla senkronizasyon (vakit, tema, dil, kaza), telefon olmadan bağımsız çalışma, kıble, zikirmatik, kaza ekranı, tile ve kadran komplikasyonları.
+
+GİZLİLİK VE PİL
+
+• Reklam, analitik veya izleme yoktur; hesap oluşturmak gerekmez. Verileriniz cihazınızda kalır.
+• Konum yalnızca namaz vakitleri ve kıble yönü için kullanılır. Arka planda sürekli GPS çalışmaz: 10 km'den küçük hareketlerde konum yenilenmez.
+• İzinler: Konum (vakitler/kıble), bildirimler (vakit hatırlatıcıları), kesin alarm (vakit zamanlaması) ve isteğe bağlı olarak Rahatsız Etmeyin erişimi (namaz vaktinde sessize alma).
+
+Ağ erişimi yalnızca Aladhan namaz vakitleri API'si, OpenStreetMap Nominatim yedek şehir araması ve GitHub sürüm kontrolü için kullanılır.
+
+Lisans: GPLv3. Kaynak kod: https://github.com/GorkemGuray/Namaz

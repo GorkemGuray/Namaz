@@ -1,0 +1,24 @@
+Prayer Times is a free, ad-free, open-source Android and Wear OS app for location-based prayer times, qada (missed prayer) tracking, tasbih and a qibla compass.
+
+FEATURES
+
+• Prayer Times: Aladhan API (Diyanet calculation method) or a fully offline Diyanet engine (82 provinces, 973 districts). Kerahat (disliked) times are calculated automatically.
+• Qada Tracker: Persistent counters for the five daily prayers, increment/undo, history and a "how many years?" debt estimator. All data stays on your device.
+• Tasbih: Guided short and long tasbih flows plus a free counter (33/99/100/1000 targets or unlimited, 33-bead medallion ring with haptic feedback).
+• Qibla: Live compass using the real magnetometer, alignment vibration and "Qibla by the Sun" guidance; MapLibre great-circle line to the Kaaba.
+• Alarms & Notifications: Full-screen alarm with Stop/Snooze on the lock screen, per-prayer alert mode (default/notification/adhan/silent), optional adhan audio, iqamah timer and notification, and optional silence during prayer.
+• Widget Family: Main widget (2x2+), Mini (1x1) and Daily List (4x4). Countdown uses a native Chronometer for battery efficiency.
+• Backup: Export and import settings, qada counts and zikirs as JSON.
+• Hijri Calendar: Adjust the Hijri date by ±3 days; Ramadan mode, Friday and holy night reminders.
+• 11 themes and TR/EN localization with an emerald-and-paper design language.
+• Wear OS: Phone sync (prayer times, theme, language, qada), standalone operation without the phone, qibla, tasbih, qada screen, tiles and watch-face complications.
+
+PRIVACY & BATTERY
+
+• No ads, analytics or tracking; no account required. Your data stays on the device.
+• Location is used only for prayer times and qibla direction. No continuous GPS in the background: location is not refreshed for movements under 10 km.
+• Permissions: Location (prayer times/qibla), notifications (prayer reminders), exact alarms (accurate scheduling) and optional Do Not Disturb access (silence during prayer).
+
+Network access is used only for the Aladhan prayer times API, OpenStreetMap Nominatim fallback city search and GitHub release checks.
+
+License: GPLv3. Source code: https://github.com/GorkemGuray/Namaz
