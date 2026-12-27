@@ -192,6 +192,12 @@
 - [x] Cloudflare Pages projesi `namaz` oluşturuldu ve `wrangler pages deploy website --project-name namaz --branch main` ile deploy edildi (`namaz-8ks.pages.dev`)
 - [x] `namaz.gorkem.co` custom domain Pages projesine eklendi (API, durum: pending) — DNS CNAME kaydı `namaz` → `namaz-8ks.pages.dev` kullanıcı tarafından Cloudflare DNS panelinden eklenecek (wrangler OAuth token'ında DNS yazma yetkisi yok)
 
+### F17 doğrulama (27 Ara 2026)
+- [x] `https://namaz.gorkem.co/` canlı (HTTP 200, canonical `namaz.gorkem.co`, Cloudflare Pages)
+- [x] Yeni v2.0 görselleri canlıda (app_screenshot_home.webp yerelle birebir aynı)
+- [x] `https://namaz.gorkem.co/privacy.html` → `/privacy` (308 clean URL) çalışıyor; TR/EN gizlilik sayfaları yayında
+- [ ] `namaz.gorkem.co/version.json` şu an eski `1.0.4` — v2.0.0 tag release'inden sonra güncellenmeli; Cloudflare Pages manuel/CI deploy ile `website/` yeniden yüklenmeli (gh-pages güncellemesi Cloudflare'i otomatik beslemiyor)
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
