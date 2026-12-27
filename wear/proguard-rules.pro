@@ -10,3 +10,4 @@
 -keep class co.gorkem.namaz.core.WearKerahatInfo { *; }
 -keep class co.gorkem.namaz.core.AladhanResponse { *; }
 -keep class co.gorkem.namaz.core.Aladhan** { *; }
+-keep class co.gorkem.namaz.core.offline.DistrictDb { *; }

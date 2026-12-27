@@ -46,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -93,7 +94,8 @@ dependencies {
 }
 
 fun getVersionCode(): Int {
-    return (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 18
+    val base = (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 18
+    return base * 10 + 1
 }
 
 fun getVersionName(): String {

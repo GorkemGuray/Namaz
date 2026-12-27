@@ -68,6 +68,12 @@ class QadaPrayerDaoTest {
                 .minWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })
         }
 
+        override suspend fun getLatestUndone(prayerName: String): QadaPrayerEntity? {
+            return storage.value
+                .filter { it.prayerName == prayerName && !it.isDone }
+                .maxWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })
+        }
+
         override suspend fun getLatestDone(prayerName: String): QadaPrayerEntity? {
             return storage.value
                 .filter { it.prayerName == prayerName && it.isDone }

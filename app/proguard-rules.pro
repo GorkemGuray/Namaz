@@ -9,18 +9,6 @@
 -keepclassmembers class co.gorkem.namaz.data.remote.dto.** {
     <fields>;
 }
--keepclassmembers class co.gorkem.namaz.service.WearPrayerData** {
-    <fields>;
-}
--keepclassmembers class co.gorkem.namaz.service.WearPrayerItem {
-    <fields>;
-}
--keepclassmembers class co.gorkem.namaz.service.WearNextPrayer {
-    <fields>;
-}
--keepclassmembers class co.gorkem.namaz.service.WearKerahatInfo {
-    <fields>;
-}
 
 # 3. Glance AppWidget: preserve Glance widget classes
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget {
@@ -33,12 +21,16 @@
 }
 -dontwarn org.maplibre.geojson.**
 
-# Core sync/API DTO models (Gson reflection)
+# 5. Core sync, API, offline Diyanet DB, backup & update models (Gson reflection)
 -keep class co.gorkem.namaz.core.WearPrayerData { *; }
 -keep class co.gorkem.namaz.core.WearPrayerItem { *; }
 -keep class co.gorkem.namaz.core.WearNextPrayer { *; }
 -keep class co.gorkem.namaz.core.WearKerahatInfo { *; }
 -keep class co.gorkem.namaz.core.AladhanResponse { *; }
 -keep class co.gorkem.namaz.core.Aladhan** { *; }
--keep class co.gorkem.namaz.util.UpdateChecker$VersionInfo { *; }
+-keep class co.gorkem.namaz.core.offline.DistrictDb { *; }
+-keep class co.gorkem.namaz.util.VersionInfo { *; }
 -keep class co.gorkem.namaz.domain.model.RecentCity { *; }
+-keep class co.gorkem.namaz.domain.model.AppBackup { *; }
+-keep class co.gorkem.namaz.domain.model.BackupSettings { *; }
+-keep class co.gorkem.namaz.domain.model.BackupZikir { *; }

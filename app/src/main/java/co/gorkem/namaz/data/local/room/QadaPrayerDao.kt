@@ -41,6 +41,9 @@ interface QadaPrayerDao {
     @Query("SELECT * FROM qada_prayers WHERE prayerName = :prayerName AND isDone = 0 ORDER BY dateMillis ASC, id ASC LIMIT 1")
     suspend fun getOldestUndone(prayerName: String): QadaPrayerEntity?
 
+    @Query("SELECT * FROM qada_prayers WHERE prayerName = :prayerName AND isDone = 0 ORDER BY dateMillis DESC, id DESC LIMIT 1")
+    suspend fun getLatestUndone(prayerName: String): QadaPrayerEntity?
+
     @Query("SELECT * FROM qada_prayers WHERE prayerName = :prayerName AND isDone = 1 ORDER BY dateMillis DESC, id DESC LIMIT 1")
     suspend fun getLatestDone(prayerName: String): QadaPrayerEntity?
 

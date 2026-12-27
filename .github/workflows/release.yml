@@ -44,10 +44,17 @@ jobs:
           echo "Version name: ${VERSION_NAME}"
           echo "versionName=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           TAG_COUNT=$(git tag --list | wc -l | xargs)
-          echo "Tag count: ${TAG_COUNT}"
-          echo "versionCode=${TAG_COUNT}" >> "$GITHUB_OUTPUT"
+          PHONE_VERSION_CODE=$((TAG_COUNT * 10))
+          echo "Tag count: ${TAG_COUNT} (Phone versionCode: ${PHONE_VERSION_CODE}, Wear: $((PHONE_VERSION_CODE + 1)))"
+          echo "baseVersionCode=${TAG_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "versionCode=${PHONE_VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
-      - name: Build release APKs
+      - name: Verify unit tests and string mirror
+        run: |
+          python3 scripts/check_string_mirror.py
+          ./gradlew test --no-daemon
+
+      - name: Build release APKs and AABs
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -55,10 +62,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+          # APKs: ARM ABI filter keeps IzzyOnDroid/GitHub APK under 30 MB
           ./gradlew :app:assembleRelease :wear:assembleRelease \
-            :app:bundleRelease :wear:bundleRelease \
             -PciVersionName=${{ steps.version.outputs.versionName }} \
-            -PciVersionCode=${{ steps.version.outputs.versionCode }} \
+            -PciVersionCode=${{ steps.version.outputs.baseVersionCode }} \
+            --no-daemon
+          # AABs: include all ABIs for Google Play split delivery & pre-launch devices
+          ./gradlew :app:bundleRelease :wear:bundleRelease \
+            -PallAbis=true \
+            -PciVersionName=${{ steps.version.outputs.versionName }} \
+            -PciVersionCode=${{ steps.version.outputs.baseVersionCode }} \
             --no-daemon
           rm -f "$KEYSTORE_PATH"
 
@@ -190,3 +203,11 @@ jobs:
           git add -A
           git diff --staged --quiet || git commit -m "Update website and version to v${VERSION}"
           git push origin gh-pages
+
+      - name: Deploy website & version.json to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public-repo --project-name=namaz --branch=main

@@ -11,7 +11,6 @@ import co.gorkem.namaz.domain.model.QadaHistoryEntry
 import co.gorkem.namaz.domain.model.QadaPrayer
 import co.gorkem.namaz.domain.repository.QadaRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -83,13 +82,7 @@ class QadaRepositoryImpl @Inject constructor(
     override suspend fun addQada(prayerName: String, count: Int) {
         val safeCount = count.coerceAtLeast(1)
         val now = System.currentTimeMillis()
-        qadaPrayerDao.insertAll((1..safeCount).map {
-            QadaPrayerEntity(
-                prayerName = prayerName,
-                dateMillis = now,
-                isDone = false
-            )
-        })
+        insertInChunks(prayerName, safeCount, now)
         recordHistory(prayerName, safeCount, "phone")
     }
 
@@ -116,10 +109,7 @@ class QadaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun undoAdd(prayerName: String): Boolean {
-        val latestUndone = qadaPrayerDao.getAll().first()
-            .filter { it.prayerName == prayerName && !it.isDone }
-            .maxWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })
-            ?: return false
+        val latestUndone = qadaPrayerDao.getLatestUndone(prayerName) ?: return false
         qadaPrayerDao.delete(latestUndone)
         recordHistory(prayerName, -1, "undo")
         return true
@@ -133,15 +123,25 @@ class QadaRepositoryImpl @Inject constructor(
         val safeCount = count.coerceAtLeast(1)
         val now = System.currentTimeMillis()
         qadaPrayers.forEach { prayer ->
-            qadaPrayerDao.insertAll((1..safeCount).map {
+            insertInChunks(prayer.name, safeCount, now)
+            recordHistory(prayer.name, safeCount, "calculator")
+        }
+        return qadaPrayers.associateWith { safeCount }
+    }
+
+    private suspend fun insertInChunks(prayerName: String, total: Int, now: Long) {
+        val chunkSize = 1000
+        var remaining = total
+        while (remaining > 0) {
+            val batch = minOf(remaining, chunkSize)
+            qadaPrayerDao.insertAll(List(batch) {
                 QadaPrayerEntity(
-                    prayerName = prayer.name,
+                    prayerName = prayerName,
                     dateMillis = now,
                     isDone = false
                 )
             })
-            recordHistory(prayer.name, safeCount, "calculator")
+            remaining -= batch
         }
-        return qadaPrayers.associateWith { safeCount }
     }
 }

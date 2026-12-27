@@ -1,7 +1,9 @@
 package co.gorkem.namaz.ui.components
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -49,6 +51,9 @@ fun UpdateBanner(
 ) {
     val context = LocalContext.current
     val currentVersion = BuildConfig.VERSION_NAME
+    val installedFromPlayStore = remember(context) { isInstalledFromPlayStore(context) }
+
+    if (installedFromPlayStore && !manualCheck) return
 
     var result by remember { mutableStateOf<UpdateCheckResult?>(null) }
     var dismissed by remember { mutableStateOf(false) }
@@ -145,7 +150,11 @@ fun UpdateBanner(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            val openUrl = result?.releaseUrl?.takeIf { it.isNotBlank() } ?: downloadUrl
+                            val openUrl = if (installedFromPlayStore) {
+                                "https://play.google.com/store/apps/details?id=${context.packageName}"
+                            } else {
+                                result?.releaseUrl?.takeIf { it.isNotBlank() } ?: downloadUrl
+                            }
                             if (openUrl.isNotBlank()) {
                                 runCatching {
                                     context.startActivity(
@@ -192,4 +201,16 @@ fun UpdateBanner(
             }
         }
     }
+}
+
+private fun isInstalledFromPlayStore(context: Context): Boolean {
+    return runCatching {
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(context.packageName)
+        }
+        installer == "com.android.vending"
+    }.getOrDefault(false)
 }

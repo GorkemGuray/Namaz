@@ -110,6 +110,10 @@ class QadaDebtCalculatorTest {
             storage.value.filter { it.prayerName == prayerName && !it.isDone }
                 .minWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })
 
+        override suspend fun getLatestUndone(prayerName: String): QadaPrayerEntity? =
+            storage.value.filter { it.prayerName == prayerName && !it.isDone }
+                .maxWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })
+
         override suspend fun getLatestDone(prayerName: String): QadaPrayerEntity? =
             storage.value.filter { it.prayerName == prayerName && it.isDone }
                 .maxWithOrNull(compareBy<QadaPrayerEntity> { it.dateMillis }.thenBy { it.id })

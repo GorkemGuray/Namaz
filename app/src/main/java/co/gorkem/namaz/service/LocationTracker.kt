@@ -59,16 +59,7 @@ class LocationTracker @Inject constructor(
                 ) == PackageManager.PERMISSION_GRANTED
     }
 
-    fun hasBackgroundLocationPermission(): Boolean {
-        return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_BACKGROUND_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        } else {
-            hasLocationPermission()
-        }
-    }
+    fun hasBackgroundLocationPermission(): Boolean = hasLocationPermission()
 
     fun registerPassiveLocationListener() {
         if (hasLocationPermission()) {
