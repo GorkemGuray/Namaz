@@ -331,6 +331,22 @@ fun SettingsScreen(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
+                        SettingsSection(title = stringResource(R.string.settings_help)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    HelpItem(R.string.settings_help_offline_title, R.string.settings_help_offline_body)
+                    HelpItem(R.string.settings_help_source_title, R.string.settings_help_source_body)
+                    HelpItem(R.string.settings_help_qada_title, R.string.settings_help_qada_body)
+                    HelpItem(R.string.settings_help_wear_title, R.string.settings_help_wear_body)
+                }
+            }
+
             SettingsSection(title = stringResource(R.string.settings_about)) {
                 Column(
                     modifier = Modifier
@@ -370,5 +386,21 @@ internal fun SettingsSection(
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
         content()
+    }
+}
+
+@Composable
+private fun HelpItem(titleRes: Int, bodyRes: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = stringResource(titleRes),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(bodyRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

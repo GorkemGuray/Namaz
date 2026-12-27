@@ -374,4 +374,13 @@
     <string name="qada_reset_confirm_title">Kaza sayaçlarını sıfırla</string>
     <string name="qada_reset_confirm_desc">Tüm kaza borçları sıfırlanacak. Emin misiniz?</string>
     <string name="calendar_day_prayers">Günün Vakitleri</string>
+    <string name="settings_help">Yardım</string>
+    <string name="settings_help_offline_title">Çevrimdışı kullanım</string>
+    <string name="settings_help_offline_body">İnternet yoksa son kayıtlı vakitler gösterilir; daha önce hiç veri yoksa cihaz içi hesaplama otomatik devreye girer.</string>
+    <string name="settings_help_source_title">Hangi veri kaynağını seçmeliyim?</string>
+    <string name="settings_help_source_body">Türkiye için Diyanet (İmsakiyem) resmi ilçe vakitlerini verir. Dünya genelinde Aladhan veya cihaz içi hesaplama kullanılabilir.</string>
+    <string name="settings_help_qada_title">Kaza takibi nasıl çalışır?</string>
+    <string name="settings_help_qada_body">Her vakit için artı ile borç ekleyebilir, eksi ile kıldığınız borcu düşebilirsiniz. Kayıtlar cihazda kalıcıdır.</string>
+    <string name="settings_help_wear_title">Wear OS senkronizasyonu</string>
+    <string name="settings_help_wear_body">Telefondaki vakitler, tema ve konum saat uygulamasına otomatik iletilir. Saat telefonsuzken kendi konumunu ve seçili veri kaynağını kullanır.</string>
 </resources>

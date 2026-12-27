@@ -374,4 +374,13 @@
     <string name="qada_reset_confirm_title">Reset missed prayer counters</string>
     <string name="qada_reset_confirm_desc">All missed prayer counts will be reset. Are you sure?</string>
     <string name="calendar_day_prayers">Prayer Times for This Day</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_help_offline_title">Offline use</string>
+    <string name="settings_help_offline_body">Without internet, the last saved prayer times are shown; if no data is available, on-device calculation starts automatically.</string>
+    <string name="settings_help_source_title">Which data source should I choose?</string>
+    <string name="settings_help_source_body">Diyanet (Imsakiyem) provides official district times for Turkey. Aladhan or on-device calculation can be used worldwide.</string>
+    <string name="settings_help_qada_title">How does missed prayer tracking work?</string>
+    <string name="settings_help_qada_body">Use plus to add missed prayers for each prayer and minus to mark one as completed. Records are stored on the device.</string>
+    <string name="settings_help_wear_title">Wear OS sync</string>
+    <string name="settings_help_wear_body">Prayer times, theme and location are synced to the watch app automatically. Without a phone, the watch uses its own location and selected data source.</string>
 </resources>

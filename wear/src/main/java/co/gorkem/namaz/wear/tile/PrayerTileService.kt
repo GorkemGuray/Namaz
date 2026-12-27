@@ -2,8 +2,10 @@ package co.gorkem.namaz.wear.tile
 
 import android.content.Context
 import androidx.wear.protolayout.ActionBuilders
+import androidx.wear.protolayout.DimensionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.ModifiersBuilders
+import androidx.wear.protolayout.expression.ProtoLayoutExperimental
 import androidx.wear.protolayout.ResourceBuilders as ProtoResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders as ProtoTimelineBuilders
 import androidx.wear.tiles.RequestBuilders
@@ -101,6 +103,7 @@ fun resolveTileTexts(
     return TileDisplayTexts(kerahatBadge, text, subText)
 }
 
+@androidx.annotation.OptIn(ProtoLayoutExperimental::class)
 fun buildTileLayout(
     context: Context,
     resolved: ResolvedDisplay
@@ -133,13 +136,31 @@ fun buildTileLayout(
         )
         .build()
 
+    val padding = ModifiersBuilders.Padding.Builder()
+        .setAll(DimensionBuilders.DpProp.Builder().setValue(8f).build())
+        .build()
+    val columnModifiers = ModifiersBuilders.Modifiers.Builder()
+        .setClickable(clickable)
+        .setSemantics(
+            ModifiersBuilders.Semantics.Builder()
+                .setContentDescription("${texts.mainText} ${texts.subText}")
+                .build()
+        )
+        .setPadding(padding)
+        .build()
     val columnBuilder = LayoutElementBuilders.Column.Builder()
-        .setModifiers(tileModifiers)
+        .setModifiers(columnModifiers)
 
     if (texts.kerahatBadge != null) {
         columnBuilder.addContent(
             LayoutElementBuilders.Text.Builder()
                 .setText(texts.kerahatBadge)
+                .setFontStyle(
+                    LayoutElementBuilders.FontStyle.Builder()
+                        .setSize(DimensionBuilders.SpProp.Builder().setValue(11f).build())
+                        .setWeight(LayoutElementBuilders.FONT_WEIGHT_MEDIUM)
+                        .build()
+                )
                 .build()
         )
     }
@@ -148,11 +169,22 @@ fun buildTileLayout(
         .addContent(
             LayoutElementBuilders.Text.Builder()
                 .setText(texts.mainText)
+                .setFontStyle(
+                    LayoutElementBuilders.FontStyle.Builder()
+                        .setSize(DimensionBuilders.SpProp.Builder().setValue(18f).build())
+                        .setWeight(LayoutElementBuilders.FONT_WEIGHT_BOLD)
+                        .build()
+                )
                 .build()
         )
         .addContent(
             LayoutElementBuilders.Text.Builder()
                 .setText(texts.subText)
+                .setFontStyle(
+                    LayoutElementBuilders.FontStyle.Builder()
+                        .setSize(DimensionBuilders.SpProp.Builder().setValue(12f).build())
+                        .build()
+                )
                 .build()
         )
 

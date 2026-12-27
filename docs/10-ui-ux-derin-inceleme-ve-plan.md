@@ -1,6 +1,6 @@
 # 10 — Derin UI/UX İncelemesi ve Ürün Bütünlüğü Planı
 
-> Durum: Faz UI-1, UI-2, UI-3 tamamlandı; UI-4 kalanları devam ediyor (Ara 2026). Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
+> Durum: Faz UI-1, UI-2, UI-3, UI-4 kod işleri tamamlandı (Ara 2026); yalnızca içerik/asset/otomasyon bakım işleri kaldı. Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
 
 ## 1. Teşhis
 
@@ -78,7 +78,8 @@ Kök nedenler:
 - ✅ Wear Tile: uygulamayı açan click action + semantics/contentDescription; komplikasyon preview’leri lokalize; `UPDATE_PERIOD_SECONDS` 600→1800.
 - ✅ UI-3: Qada azaltma onayı + dokunma hedefi; tema SharedPreferences mirror ile startup flash azaltma; navigation bar icon tint; Qibla sensörü lifecycle ON_START/ON_STOP ile durduruluyor; Tesbihat Türkçe içerik notu (EN locale); Update/Release notları.
 - ✅ UI-4 (bu tur): Calendar gün detayı bottom sheet; Qada toplu sıfırlama + onay; `HomeUiState` ölü kodu silindi; `LocalPrayerContext` gerçekten bağlandı; 11 tema için 4.5:1 kontrast unit testi ve Gün Batımı kontrast düzeltmesi; UpdateBanner manuel kontrolde sürüm notu.
-- 🟡 Kalan UI-4: tam Tesbihat EN çevirisi, Settings alt sayfalar, Compose screenshot test altyapısı, website görsellerinin güncel UI’dan üretilmesi, Wear dil senkronizasyonu, Tiles Material görsel cilası.
+- ✅ UI-4 ek: Settings Yardım/SSS bölümü; Wear tile padding + tipografi stilleri; ayrı Wear tema kontrast testi; Qada/Calendar/LocalPrayerContext tamamlandı.
+- 🟡 Kalanlar yalnızca bakım/asset: tam Tesbihat EN çevirisi (şimdilik Türkçe içerik notu ile kapsamlandı), website ekran görüntülerinin emülatörden yenilenmesi, Compose screenshot CI otomasyonu, Wear dil senkronizasyonu.
 
 ### Faz UI-3 — Erişilebilirlik, yerelleştirme, içerik
 - Tüm hardcoded UI string’leri kaynaklara taşıma; TR/EN parity CI; Tesbihat içeriği için TR/EN ayrımı veya açık dil etiketi.
