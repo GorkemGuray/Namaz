@@ -263,6 +263,12 @@
     <string name="zikir_free_counter">Serbest Sayaç</string>
     <string name="zikir_reset">Sıfırla</string>
     <string name="zikir_tap_to_count">Saymak için dokun</string>
+    <string name="zikir_add">Zikir Ekle</string>
+    <string name="zikir_zikir_name">Zikir adı</string>
+    <string name="zikir_target_count">Hedef adet (0 = sınırsız)</string>
+    <string name="zikir_save">Kaydet</string>
+    <string name="zikir_cancel">İptal</string>
+    <string name="zikir_delete">Sil</string>
     <string name="zikirmatik_show_meaning">Anlamı Göster</string>
     <string name="zikirmatik_hide_meaning">Anlamı Gizle</string>
     <string name="error_local_calculation_failed">Lokal hesaplama yapılamadı</string>

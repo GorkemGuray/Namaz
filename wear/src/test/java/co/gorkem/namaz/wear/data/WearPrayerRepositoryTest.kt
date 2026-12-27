@@ -132,7 +132,7 @@ class WearPrayerRepositoryTest {
     fun dataSource0_callsAladhanApi_andEmitsMappedPrayers() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(dataSource = 0).first()
 
@@ -149,7 +149,7 @@ class WearPrayerRepositoryTest {
     fun dataSource1_callsImsakiyemApi_andEmitsMappedPrayers() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(districtId = "9541", dataSource = 1).first()
 
@@ -167,7 +167,7 @@ class WearPrayerRepositoryTest {
     fun dataSource1_withEmptyDistrictId_usesDefaultDistrictId() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(districtId = "", dataSource = 1).first()
 
@@ -180,7 +180,7 @@ class WearPrayerRepositoryTest {
     fun dataSource1_apiError_emitsFailure() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService().apply { success = false }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(dataSource = 1).first()
 
@@ -191,7 +191,7 @@ class WearPrayerRepositoryTest {
     fun dataSource1_networkException_emitsFailure() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService().apply { shouldThrow = true }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(dataSource = 1).first()
 
@@ -202,7 +202,7 @@ class WearPrayerRepositoryTest {
     fun dataSource0_apiError_emitsFailure() = runBlocking {
         val aladhanApi = FakeAladhanApiService().apply { errorCode = 500 }
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.loadStandalone(dataSource = 0).first()
 
@@ -213,7 +213,7 @@ class WearPrayerRepositoryTest {
     fun getPrayerTimesFromApi_defaultsToDataSource0() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val result = repository.getPrayerTimesFromApi().first()
 
@@ -226,7 +226,7 @@ class WearPrayerRepositoryTest {
     fun findDistrictId_returnsIdWhenAvailable() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val id = repository.findDistrictId("Silivri")
 
@@ -234,10 +234,39 @@ class WearPrayerRepositoryTest {
     }
 
     @Test
+    fun dataSource2_usesLocalCalculatorWithoutNetwork() = runBlocking {
+        val aladhanApi = FakeAladhanApiService()
+        val imsakiyemApi = FakeImsakiyemApiService()
+        val repository = WearPrayerRepository(
+            aladhanApi,
+            imsakiyemApi,
+            co.gorkem.namaz.core.calculator.PrayerTimeCalculator()
+        )
+
+        val result = repository.loadStandalone(
+            latitude = 41.0082,
+            longitude = 28.9784,
+            method = 13,
+            school = 0,
+            dataSource = 2,
+            timezone = "Europe/Istanbul"
+        ).first()
+
+        assertTrue(result.isSuccess)
+        assertFalse(aladhanApi.called)
+        assertFalse(imsakiyemApi.called)
+        val items = result.getOrThrow()
+        assertEquals(listOf("IMSAK", "GUNES", "OGLE", "IKINDI", "AKSAM", "YATSI"), items.map { it.name })
+        items.forEach { item ->
+            assertTrue(Regex("^\\d{2}:\\d{2}$").matches(item.time))
+        }
+    }
+
+    @Test
     fun findDistrictId_returnsNullOnException() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
         val imsakiyemApi = FakeImsakiyemApiService().apply { shouldThrow = true }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi)
+        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
 
         val id = repository.findDistrictId("Unknown")
 

@@ -270,7 +270,8 @@ class WearViewModel @Inject constructor(
                 districtId = resolved.districtId,
                 dataSource = dataSource,
                 method = method,
-                school = school
+                school = school,
+                timezone = cached?.timezone ?: ZoneId.systemDefault().id
             ).collect { result ->
                 if (_isPhoneSource.value) return@collect
                 result.onSuccess { prayers ->

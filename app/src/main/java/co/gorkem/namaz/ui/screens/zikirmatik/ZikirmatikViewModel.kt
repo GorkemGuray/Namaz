@@ -153,7 +153,9 @@ class ZikirmatikViewModel @Inject constructor(
         viewModelScope.launch {
             manageZikirUseCase.deleteZikir(zikir)
             if (_currentZikir.value?.id == zikir.id) {
-                _currentZikir.value = _namazTesbihati.value
+                _currentZikir.value = _zikirs.value.firstOrNull {
+                    !it.isNamazTesbihati && it.id != zikir.id
+                } ?: _namazTesbihati.value
             }
         }
     }

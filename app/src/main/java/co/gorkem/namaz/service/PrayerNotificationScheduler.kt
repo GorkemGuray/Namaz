@@ -187,6 +187,7 @@ class PrayerNotificationScheduler @Inject constructor(
                 val workName = "prayer_${name.name}_${date}"
                 cancelPrayerAlarm(context, workName.hashCode())
             }
+            cancelPrayerAlarm(context, "special_day_${date}".hashCode())
         }
     }
 
@@ -217,6 +218,18 @@ class PrayerNotificationScheduler @Inject constructor(
             schedule.uniqueWorkName,
             ExistingWorkPolicy.REPLACE,
             workRequest
+        )
+
+        val alarmIntent = android.content.Intent(context, PrayerAlarmReceiver::class.java).apply {
+            putExtra("special_day_type", specialDay.type.name)
+            putExtra("date", date.format(DateTimeUtils.DATE_FORMATTER))
+            putExtra("unique_work_name", schedule.uniqueWorkName)
+        }
+        schedulePrayerAlarm(
+            context = context,
+            triggerAtMillis = schedule.targetDateTime.toInstant().toEpochMilli(),
+            intent = alarmIntent,
+            requestCode = schedule.uniqueWorkName.hashCode()
         )
     }
 

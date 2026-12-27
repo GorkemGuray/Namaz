@@ -1,6 +1,9 @@
 package co.gorkem.namaz.wear.data
 
 import co.gorkem.namaz.core.AladhanApiService
+import co.gorkem.namaz.core.calculator.CalculationMethod
+import co.gorkem.namaz.core.calculator.PrayerTimeCalculator
+import co.gorkem.namaz.core.DateTimeUtils
 import co.gorkem.namaz.wear.data.remote.api.ImsakiyemApiService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -12,7 +15,8 @@ import javax.inject.Singleton
 @Singleton
 class WearPrayerRepository @Inject constructor(
     private val aladhanApiService: AladhanApiService,
-    private val imsakiyemApiService: ImsakiyemApiService
+    private val imsakiyemApiService: ImsakiyemApiService,
+    private val calculator: PrayerTimeCalculator
 ) {
 
     fun loadStandalone(
@@ -21,17 +25,43 @@ class WearPrayerRepository @Inject constructor(
         districtId: String = DEFAULT_DISTRICT_ID,
         method: Int = 13,
         school: Int = 0,
-        dataSource: Int = 0
+        dataSource: Int = 0,
+        timezone: String = java.time.ZoneId.systemDefault().id
     ): Flow<Result<List<WearPrayerItem>>> = flow {
         val effectiveMethod = if (method == 13) 13 else method
-        val result: Result<List<WearPrayerItem>> = if (dataSource == 1) {
+        val zone = DateTimeUtils.zoneIdOrDefault(timezone)
+        val today = LocalDate.now(zone)
+        val result: Result<List<WearPrayerItem>> = if (dataSource == 2) {
+            try {
+                val lat = if (latitude == 0.0 && longitude == 0.0) DEFAULT_LATITUDE else latitude
+                val lon = if (latitude == 0.0 && longitude == 0.0) DEFAULT_LONGITUDE else longitude
+                val baseMethod = CalculationMethod.fromMethodCode(effectiveMethod)
+                val calcMethod = if (school == 1) baseMethod.copy(asrShadowFactor = 2.0) else baseMethod
+                val times = calculator.calculate(today, lat, lon, zone, calcMethod)
+                fun fmt(totalMinutes: Int): String {
+                    val wrapped = ((totalMinutes % 1440) + 1440) % 1440
+                    return String.format(java.util.Locale.US, "%02d:%02d", wrapped / 60, wrapped % 60)
+                }
+                Result.success(
+                    listOf(
+                        WearPrayerItem("IMSAK", fmt(times.imsak)),
+                        WearPrayerItem("GUNES", fmt(times.gunes)),
+                        WearPrayerItem("OGLE", fmt(times.ogle)),
+                        WearPrayerItem("IKINDI", fmt(times.ikindi)),
+                        WearPrayerItem("AKSAM", fmt(times.aksam)),
+                        WearPrayerItem("YATSI", fmt(times.yatsi))
+                    )
+                )
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        } else if (dataSource == 1) {
             val targetDistrictId = districtId.ifEmpty { DEFAULT_DISTRICT_ID }
             try {
                 val response = imsakiyemApiService.getMonthlyPrayerTimes(targetDistrictId)
                 if ((!response.success && response.code != 200) || response.data.isEmpty()) {
                     Result.failure(Exception("Imsakiyem API error: ${response.message.ifEmpty { response.code.toString() }}"))
                 } else {
-                    val today = LocalDate.now()
                     val todayIso = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
                     val todayDmy = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"))
                     val todayData = response.data.find {
@@ -57,7 +87,6 @@ class WearPrayerRepository @Inject constructor(
             }
         } else {
             try {
-                val today = LocalDate.now()
                 val response = aladhanApiService.getMonthlyPrayerTimes(
                     year = today.year,
                     month = today.monthValue,
@@ -95,14 +124,16 @@ class WearPrayerRepository @Inject constructor(
     fun loadStandalone(
         method: Int,
         school: Int,
-        dataSource: Int
+        dataSource: Int,
+        timezone: String = java.time.ZoneId.systemDefault().id
     ): Flow<Result<List<WearPrayerItem>>> = loadStandalone(
         latitude = DEFAULT_LATITUDE,
         longitude = DEFAULT_LONGITUDE,
         districtId = DEFAULT_DISTRICT_ID,
         method = method,
         school = school,
-        dataSource = dataSource
+        dataSource = dataSource,
+        timezone = timezone
     )
 
     fun getPrayerTimesFromApi(
@@ -111,14 +142,16 @@ class WearPrayerRepository @Inject constructor(
         method: Int = 13,
         school: Int = 0,
         districtId: String = DEFAULT_DISTRICT_ID,
-        dataSource: Int = 0
+        dataSource: Int = 0,
+        timezone: String = java.time.ZoneId.systemDefault().id
     ): Flow<Result<List<WearPrayerItem>>> = loadStandalone(
         latitude = latitude,
         longitude = longitude,
         districtId = districtId,
         method = method,
         school = school,
-        dataSource = dataSource
+        dataSource = dataSource,
+        timezone = timezone
     )
 
     suspend fun findDistrictId(query: String): String? {

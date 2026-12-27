@@ -263,6 +263,12 @@
     <string name="zikir_free_counter">Free Counter</string>
     <string name="zikir_reset">Reset</string>
     <string name="zikir_tap_to_count">Tap to count</string>
+    <string name="zikir_add">Add Dhikr</string>
+    <string name="zikir_zikir_name">Dhikr name</string>
+    <string name="zikir_target_count">Target count (0 = unlimited)</string>
+    <string name="zikir_save">Save</string>
+    <string name="zikir_cancel">Cancel</string>
+    <string name="zikir_delete">Delete</string>
     <string name="zikirmatik_show_meaning">Show Meaning</string>
     <string name="zikirmatik_hide_meaning">Hide Meaning</string>
     <string name="error_local_calculation_failed">Local calculation failed</string>

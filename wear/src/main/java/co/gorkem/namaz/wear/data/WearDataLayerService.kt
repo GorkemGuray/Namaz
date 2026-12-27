@@ -28,7 +28,8 @@ val Context.wearPrayerDataStore: DataStore<Preferences> by preferencesDataStore(
 
 @Singleton
 class WearDataLayerService @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val prayerRepository: WearPrayerRepository
 ) {
     private val dataClient: DataClient = Wearable.getDataClient(context)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -167,6 +168,61 @@ class WearDataLayerService @Inject constructor(
         requestComplicationUpdate()
     }
 
+    @Volatile
+    private var lastStandaloneAttemptMs: Long = 0L
+
+    private fun scheduleBackgroundStandaloneRefresh(cached: WearPrayerData?) {
+        val now = System.currentTimeMillis()
+        if (now - lastStandaloneAttemptMs < 15 * 60 * 1000L) return
+        lastStandaloneAttemptMs = now
+        val base = cached ?: _prayerData.value
+        scope.launch {
+            try {
+                val lat = base?.latitude?.takeIf { it != 0.0 } ?: WearPrayerRepository.DEFAULT_LATITUDE
+                val lon = base?.longitude?.takeIf { it != 0.0 } ?: WearPrayerRepository.DEFAULT_LONGITUDE
+                val district = base?.districtId?.takeIf { it.isNotBlank() } ?: WearPrayerRepository.DEFAULT_DISTRICT_ID
+                val dataSource = base?.dataSource ?: 0
+                val method = base?.method ?: 13
+                val school = base?.school ?: 0
+                val timezone = base?.timezone?.takeIf { it.isNotBlank() } ?: java.time.ZoneId.systemDefault().id
+                prayerRepository.loadStandalone(
+                    latitude = lat,
+                    longitude = lon,
+                    districtId = district,
+                    method = method,
+                    school = school,
+                    dataSource = dataSource,
+                    timezone = timezone
+                ).collect { result ->
+                    result.onSuccess { prayers ->
+                        val zone = runCatching { java.time.ZoneId.of(timezone) }
+                            .getOrDefault(java.time.ZoneId.systemDefault())
+                        val saved = WearPrayerData(
+                            cityName = base?.cityName?.takeIf { it.isNotBlank() }
+                                ?: context.getString(co.gorkem.namaz.wear.R.string.wear_unknown_location),
+                            prayers = prayers,
+                            nextPrayer = null,
+                            kerahat = null,
+                            themeId = base?.themeId ?: 0,
+                            latitude = lat,
+                            longitude = lon,
+                            timestamp = System.currentTimeMillis(),
+                            districtId = district,
+                            dataSource = dataSource,
+                            date = java.time.LocalDate.now(zone).format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+                            timezone = timezone,
+                            method = method,
+                            school = school,
+                            isStandalone = true
+                        )
+                        saveStandalonePrayerData(saved)
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     suspend fun getLatestPrayerData(): WearPrayerData? {
         val now = System.currentTimeMillis()
         val current = _prayerData.value
@@ -188,7 +244,9 @@ class WearDataLayerService @Inject constructor(
         }
 
         val live = fetchLatestFromDataLayer()
-        return live ?: fallback
+        if (live != null) return live
+        scheduleBackgroundStandaloneRefresh(fallback)
+        return fallback
     }
 
     private suspend fun fetchLatestFromDataLayer(): WearPrayerData? {

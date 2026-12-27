@@ -63,6 +63,15 @@
 - Widget dakikalık tick konum timeout'u 5 sn'ye indirildi, on-demand worker `KEEP` politikasına alındı.
 - Wear tarafında saat dilimi geri sayım/komplikasyon hesaplarına uygulandı, kıble/zikirmatik metinleri string kaynaklarına taşındı, kıble hysteresis + retry eklendi.
 
+## Faz H — Kalan Özellik ve Bağımsız Mod Tamamlama (Ara 2026)
+
+- Astronomik hesap motoru (`CalculationMethod`, `SolarCalculations`, `PrayerTimeCalculator`) `:core` modülüne taşındı; app typealias ile kullanıyor.
+- Wear bağımsız modda `dataSource=2` artık gerçek lokal hesaplama yapıyor; method/mezhep/saat dilimi uygulanıyor.
+- Tile/komplikasyon verisi bayat veya yoksa Wear arka planda 15 dakikalık throttle ile bağımsız veri yeniliyor ve sonucu kalıcılaştırıp tile/komplikasyonları güncelliyor.
+- Telefon Zikirmatik ekranına zikir ekleme/silme diyaloğu eklendi.
+- Özel gün (cuma/kandil) bildirimleri de AlarmManager + acil WorkManager yedeği ile zamanlanıyor; boot/zaman değişikliklerinde yenileniyor.
+- Yeni Wear lokal hesap testi eklendi (193 test).
+
 ## P2 — İzlenmeli
 
 - School default'u DataStore'da 0 (Şafii). Lokal motor doküman notu eskiden Hanefi varsayımı yazıyordu — tek kaynak DataStore'dur, çelişki giderildi (02 §2.1).

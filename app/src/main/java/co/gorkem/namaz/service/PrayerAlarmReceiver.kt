@@ -13,12 +13,33 @@ import androidx.work.WorkManager
 
 class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val uniqueWorkName = intent.getStringExtra("unique_work_name")
+
+        if (intent.hasExtra("special_day_type")) {
+            val specialDayType = intent.getStringExtra("special_day_type") ?: return
+            val date = intent.getStringExtra("date") ?: return
+            val data = androidx.work.Data.Builder()
+                .putString("special_day_type", specialDayType)
+                .putString("date", date)
+                .build()
+            val request = OneTimeWorkRequestBuilder<SpecialDayNotificationWorker>()
+                .setInputData(data)
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .addTag("special_day_notification")
+                .build()
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                uniqueWorkName ?: "special_day_$date",
+                ExistingWorkPolicy.REPLACE,
+                request
+            )
+            return
+        }
+
         val prayerNameStr = intent.getStringExtra("prayer_name") ?: return
         val prayerTime = intent.getStringExtra("prayer_time") ?: return
         val cityName = intent.getStringExtra("city_name") ?: ""
         val notificationId = intent.getIntExtra("notification_id", 0)
-        val uniqueWorkName = intent.getStringExtra("unique_work_name")
-            ?: "prayer_alarm_$notificationId"
+        val workName = uniqueWorkName ?: "prayer_alarm_$notificationId"
 
         val data = androidx.work.Data.Builder()
             .putString("prayer_name", prayerNameStr)
@@ -34,7 +55,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             .build()
 
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
-            uniqueWorkName,
+            workName,
             ExistingWorkPolicy.REPLACE,
             request
         )
