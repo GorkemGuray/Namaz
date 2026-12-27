@@ -75,7 +75,7 @@ fun QadaPrayerRow(
             FilledIconButton(
                 onClick = onDecrement,
                 enabled = count > 0,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(44.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.primary,
@@ -86,7 +86,7 @@ fun QadaPrayerRow(
                 Icon(
                     imageVector = Icons.Default.Remove,
                     contentDescription = stringResource(R.string.qada_decrease),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -101,7 +101,7 @@ fun QadaPrayerRow(
 
             FilledIconButton(
                 onClick = onIncrement,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(44.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -110,7 +110,7 @@ fun QadaPrayerRow(
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(R.string.qada_increase),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

@@ -138,6 +138,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setAppTheme(theme: Int) {
         dataStore.edit { prefs -> prefs[APP_THEME] = theme }
+        context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
+            .edit().putInt("theme_id", theme).apply()
     }
 
     override suspend fun setManualCity(

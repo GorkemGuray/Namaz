@@ -89,6 +89,7 @@ fun NamazTesbihatiFlow(
 
     val step = activeSteps.getOrNull(currentStepIndex) ?: return
     val totalSteps = activeSteps.size
+    val isTurkishLocale = remember { java.util.Locale.getDefault().language == "tr" }
 
     if (showStepsSheet) {
         ModalBottomSheet(
@@ -196,6 +197,18 @@ fun NamazTesbihatiFlow(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        if (!isTurkishLocale) {
+            Text(
+                text = stringResource(R.string.zikirmatik_turkish_content_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)

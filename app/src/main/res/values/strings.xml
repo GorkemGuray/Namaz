@@ -369,4 +369,5 @@
     <string name="qibla_compass_desc">Kıble pusulası yönü %1$d derece, sapma %2$d derece</string>
     <string name="common_confirm">Onayla</string>
     <string name="common_cancel">İptal</string>
+    <string name="zikirmatik_turkish_content_note">Tesbihat metinleri Türkçe olarak sunulmaktadır.</string>
 </resources>

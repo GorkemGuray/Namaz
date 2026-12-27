@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +34,26 @@ fun QadaSettingsGroup(
     val qadaCounts by viewModel.qadaCounts.collectAsState()
     val totalDebt = qadaCounts.values.sum()
     val prayers = PrayerName.values()
+    var pendingDecrease by remember { mutableStateOf<PrayerName?>(null) }
+
+    pendingDecrease?.let { prayer ->
+        AlertDialog(
+            onDismissRequest = { pendingDecrease = null },
+            title = { Text(stringResource(R.string.qada_decrease)) },
+            text = { Text(stringResource(R.string.qada_confirm_decrease)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDecrease = null
+                    viewModel.decrementQada(prayer)
+                }) { Text(stringResource(R.string.common_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDecrease = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
 
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -66,7 +91,7 @@ fun QadaSettingsGroup(
                     prayer = prayer,
                     count = count,
                     onIncrement = { viewModel.incrementQada(prayer) },
-                    onDecrement = { viewModel.decrementQada(prayer) }
+                    onDecrement = { if (count > 0) pendingDecrease = prayer }
                 )
 
                 if (index < prayers.lastIndex) {

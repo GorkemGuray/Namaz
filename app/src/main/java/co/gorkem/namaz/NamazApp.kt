@@ -76,7 +76,11 @@ fun rememberAppTheme(): AppThemeSelection {
     }
     val repo = remember { entryPoint.userPreferencesRepository() }
     val prefs by repo.preferences.collectAsState(initial = null)
-    val ordinal = prefs?.appTheme ?: 0
+    val initialOrdinal = remember {
+        context.getSharedPreferences("ui_prefs", android.content.Context.MODE_PRIVATE)
+            .getInt("theme_id", 0)
+    }
+    val ordinal = prefs?.appTheme ?: initialOrdinal
     return AppThemeSelection.values().getOrElse(ordinal) { AppThemeSelection.EMERALD_OASIS }
 }
 

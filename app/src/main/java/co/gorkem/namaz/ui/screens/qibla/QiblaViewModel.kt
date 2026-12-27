@@ -41,6 +41,7 @@ class QiblaViewModel @Inject constructor(
 
     private var qiblaDirection: co.gorkem.namaz.domain.model.QiblaDirection? = null
     private var sensorJob: kotlinx.coroutines.Job? = null
+    private var lastLocation: LocationInfo? = null
 
     init {
         loadQibla()
@@ -92,6 +93,7 @@ class QiblaViewModel @Inject constructor(
                 return@launch
             }
 
+            lastLocation = info
             qiblaDirection = qiblaUseCase(info.latitude, info.longitude)
 
             if (sensorManager.hasMagnetometer()) {
@@ -150,6 +152,18 @@ class QiblaViewModel @Inject constructor(
 
     fun retry() {
         loadQibla()
+    }
+
+    fun pauseSensor() {
+        sensorJob?.cancel()
+        sensorJob = null
+    }
+
+    fun resumeSensor() {
+        val loc = lastLocation ?: return
+        if (sensorManager.hasMagnetometer() && (_uiState.value is QiblaUiState.CompassActive || _uiState.value is QiblaUiState.StaticDirection)) {
+            startCompassMode(loc)
+        }
     }
 
     override fun onCleared() {

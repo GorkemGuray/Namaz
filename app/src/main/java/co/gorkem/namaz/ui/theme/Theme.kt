@@ -85,7 +85,9 @@ fun NamazTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !effectiveDarkTheme
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = !effectiveDarkTheme
+            insetsController.isAppearanceLightNavigationBars = !effectiveDarkTheme
         }
     }
 

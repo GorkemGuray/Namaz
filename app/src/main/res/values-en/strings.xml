@@ -369,4 +369,5 @@
     <string name="qibla_compass_desc">Qibla compass bearing %1$d degrees, deviation %2$d degrees</string>
     <string name="common_confirm">Confirm</string>
     <string name="common_cancel">Cancel</string>
+    <string name="zikirmatik_turkish_content_note">Tasbih texts are presented in Turkish.</string>
 </resources>
