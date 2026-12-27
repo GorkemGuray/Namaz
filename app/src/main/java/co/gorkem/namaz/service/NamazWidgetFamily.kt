@@ -175,7 +175,7 @@ internal fun MiniWidgetContent(state: NamazWidgetState, appTheme: AppThemeSelect
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
             .cornerRadius(android.R.dimen.system_app_widget_background_radius)
-            .padding(10.dp)
+            .padding(6.dp)
             .clickable(actionStartActivity<MainActivity>())
     ) {
         Column(
@@ -204,23 +204,23 @@ internal fun MiniWidgetContent(state: NamazWidgetState, appTheme: AppThemeSelect
             }
             Text(
                 text = localizedName,
-                style = TextStyle(color = primary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = primary, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
             Text(
                 text = nextTime,
-                style = TextStyle(color = onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
             Text(
                 text = chronometerText,
-                style = TextStyle(color = onSurfaceVariant, fontSize = 10.sp),
+                style = TextStyle(color = onSurfaceVariant, fontSize = 8.sp),
                 maxLines = 1
             )
             Spacer(modifier = GlanceModifier.height(2.dp))
             Text(
                 text = state.cityName,
-                style = TextStyle(color = onSurfaceVariant, fontSize = 9.sp),
+                style = TextStyle(color = onSurfaceVariant, fontSize = 8.sp),
                 maxLines = 1
             )
         }

@@ -133,7 +133,8 @@
 - [x] `NamazWidgetUpdater` ve vakit geçiş alarmı (`NamazWidgetReceiver`) üç widget türünü birlikte günceller
 - [x] `buildWidgetListRows` saf yardımcı + `WidgetFamilyTest` (2 test)
 - [x] Mevcut ana widget (2×2+, otomatik/kompakt/geniş + ayar ekranı) korunur
-- [x] Telefon E2E regresyonu: 11/11 geçti; widget türlerinin launcher'da eklenip güncellenmesi manuel doğrulama gerektirir
+- [x] Telefon E2E regresyonu: 11/11 geçti (tam telefon+Wear E2E 16/16)
+- [x] Emülatörde launcher doğrulaması (27 Ara 2026): üç widget da seçicide ayrı etiketlerle göründü (manifest `android:label`), ana ekrana eklendi ve doğru çizildi: ana widget (kerahat + Chronometer), Mini 1×1 (kerahat rozeti, sıradaki vakit/saat/kalan süre/şehir), Günlük Liste (şehir, sıradaki vakit, 6 vakit, sıradaki satır vurgulu). Mini min boyutu 40dp yapılarak launcher'da gerçekten 1×1 gösterilmesi sağlandı. Ekran görüntüleri `build/e2e/widget_*.png`.
 
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 

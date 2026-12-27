@@ -42,6 +42,7 @@
 
         <receiver
             android:name=".service.NamazWidgetReceiver"
+            android:label="@string/widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -54,6 +55,7 @@
 
         <receiver
             android:name=".service.NamazMiniWidgetReceiver"
+            android:label="@string/widget_mini_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -65,6 +67,7 @@
 
         <receiver
             android:name=".service.NamazListWidgetReceiver"
+            android:label="@string/widget_list_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

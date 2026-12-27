@@ -92,7 +92,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Bildirimden Durdur/Ertele aksiyonları çalışır; ezan sesi kademeli yükselir.
 - [ ] Sürekli Chronometer bildirimi sıradaki vakte geri sayar; kapatılınca kaybolur.
 - [ ] Kaza: 5 vakit borç ekle/azalt/geri al/geçmiş/borç hesaplama/tümünü sıfırla; uygulama yeniden başlatılınca kalıcı.
-- [ ] Widget ailesi: ana ekrana üç widget türünü de ekle — **Mini (1×1)** sıradaki vakit/saati, **Günlük Liste** günün 6 vaktini sıradaki satır vurgulu gösterir; dakikalık güncelleme ve vakit geçişinde üçünün de yenilendiğini, widget kaldırıldığında dakikalık alarmın durduğunu doğrula (launcher gerektirir, emülatör E2E kapsamaz).
+- [ ] Widget ailesi: ana ekrana üç widget türünü de ekle — **Mini (1×1)** sıradaki vakit/saati, **Günlük Liste** günün 6 vaktini sıradaki satır vurgulu gösterir; dakikalık güncelleme ve vakit geçişinde üçünün de yenilendiğini doğrula. *(Emülatörde ekleme + çizim + dakikalık Chronometer doğrulandı: `build/e2e/widget_*.png`; kaldırma sonrası alarm iptali ve vakit geçişi fiziksel cihazda kontrol edilecek.)*
 - [ ] Hicri takvim düzeltmesi: Ayarlar → Hicri takvim'de -3..+3 seç; Vakitler hero'sundaki hicri tarihin seçilen gün kadar kaydığını, ay/yıl sınırında doğru geçtiğini doğrula.
 - [ ] Uyarı modu: Ayarlar'da vakit başına Varsayılan/Bildirim/Ezan/Sessiz seç; "Sessiz" seçilen vakit bildirim üretmez, "Ezan" seçilen vakit global ses kapalıyken bile ses çalar.
 - [ ] Sessize alma: Switch aç, öncesi/süre seç; cihazda Rahatsız Etmeyin erişimi ver ve pencere başında/bitişinde telefonun sessize alınıp eski haline döndüğünü doğrula (fiziksel cihaz).
@@ -123,6 +123,18 @@ scripts/e2e.sh
 - Kilit ekranı üzerinde tam ekran alarm + Ertele/Durdur.
 - Ana ekran widget ekleme, tema/kerahat/Chronometer görünümü.
 - Karanlık tema (KARANLIK/GALAKSI vb.) ve İngilizce arayüz görsel turu.
+
+### 4.2 Fiziksel Cihaz Test Turu Sırası (öneri)
+
+1. **Kurulum:** Telefona `Namaz-*-app-debug.apk`, saate `Namaz-*-wear-debug.apk` kur; bildirim + kesin alarm + konum izinlerini ver, batarya optimizasyonunu kapat.
+2. **Temel akış:** Vakitler (Aladhan + Diyanet çevrimdışı), uçak modu, kaza ekle/geri al, borç hesaplama, tesbihat, kıble.
+3. **Alarm/bildirim:** Tam ekran alarm kilit ekranında açılır, Durdur/Ertele (vakit bitimine 15 dk kala Ertele yok), ezan sesi kademeli, sürekli Chronometer bildirimi.
+4. **F10 uyarı deneyimi:** Vakit başına mod (Sessiz → bildirim yok, Ezan → global ses kapalıyken ses çalar); Rahatsız Etmeyin erişimi verip sessize alma penceresinin başında/bitişinde telefonun sessize alınıp eski haline döndüğünü doğrula; ikamet bildirimi.
+5. **F9/F11:** İkamet sayacı hero + ayarlar; hicri ±3 düzeltme ve ay/yıl sınırı.
+6. **F7:** Veri yedeği JSON dışa/içe aktarma (dosya seçici), geri yükleme; kıble manyetometre pusulası hizalanması + güneş çakışması.
+7. **Widget ailesi:** Üç widget'ı ekle, boyutlandır, ana widget ayarlarını değiştir, dakikalık güncelleme + vakit geçişi, kaldırınca dakikalık alarm duruyor mu.
+8. **Wear (paired):** Telefon → saat vakit/tema/dil sync; saatten kaza +/- → telefonda görünür; telefon kapalıyken saatte kaza ekle → telefona bağlanınca kuyruk gönderilir; Wear kaza deep link, tile/komplikasyonlar, zikirmatik, kıble.
+9. **Görsel tur:** 11 tema + karanlık temalar, TR/EN arayüz ve bildirimler, tablet/foldable yön değişimi.
 
 Bu maddeler release öncesi fiziksel cihaz turunda işaretlenmeli.
 
