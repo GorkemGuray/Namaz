@@ -1,6 +1,9 @@
 package co.gorkem.namaz.ui.screens.home
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -9,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,12 +27,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.FilterVintage
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +88,8 @@ fun HomeScreen(
     val nextPrayer by viewModel.nextPrayer.collectAsState()
     val ramadanCounters by viewModel.ramadanCounters.collectAsState()
     val specialDay by viewModel.specialDay.collectAsState()
+    val isDefaultLocation by viewModel.isDefaultLocation.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -94,12 +103,6 @@ fun HomeScreen(
         }
     }
 
-    val bgPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        viewModel.onBackgroundLocationPermissionResult(isGranted)
-    }
-
     if (needsLocationPermission) {
         LocationPermissionScreen(
             onGrantPermission = {
@@ -110,7 +113,8 @@ fun HomeScreen(
                     )
                 )
             },
-            onSkip = { viewModel.onLocationPermissionDenied() }
+            onSkip = { viewModel.onLocationPermissionDenied() },
+            onChooseCity = onLocationClick
         )
         return
     }
@@ -118,9 +122,12 @@ fun HomeScreen(
     if (needsBackgroundLocationPermission) {
         BackgroundLocationPermissionDialog(
             onGrantPermission = {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                    bgPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                }
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                viewModel.dismissBackgroundLocationPermission()
             },
             onDismiss = {
                 viewModel.dismissBackgroundLocationPermission()
@@ -153,28 +160,53 @@ fun HomeScreen(
             }
         )
 
+        UpdateBanner()
+
         when {
             isLoading -> {
-                Box(
+                Column(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.home_loading),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             error != null -> {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.Center
+                        .padding(horizontal = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ErrorOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(44.dp)
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = error ?: stringResource(R.string.home_unknown_error),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { viewModel.retry() }) {
+                        Text(stringResource(R.string.home_retry))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(onClick = onLocationClick) {
+                        Text(stringResource(R.string.home_default_location_action))
+                    }
                 }
             }
             else -> {
@@ -193,10 +225,6 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         item {
-                            UpdateBanner()
-                        }
-
-                        item {
                             PrayerHeroCard(
                                 dashboard = dash,
                                 locationName = locationDisplay,
@@ -207,12 +235,22 @@ fun HomeScreen(
                             )
                         }
 
-                        item {
-                            SpecialDayBanner(specialDay = specialDay)
+                        if (isDefaultLocation) {
+                            item {
+                                DefaultLocationBanner(onClick = onLocationClick)
+                            }
                         }
 
-                        item {
-                            KerahatBanner(dashboard = dash)
+                        if (specialDay != null) {
+                            item {
+                                SpecialDayBanner(specialDay = specialDay)
+                            }
+                        }
+
+                        if (dash.kerahatInfo != null || (dash.nextKerahatInfo != null && dash.nextKerahatInfo.remainingToStartMinutes <= 60)) {
+                            item {
+                                KerahatBanner(dashboard = dash)
+                            }
                         }
 
                         item {
@@ -250,22 +288,20 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         item {
-                            UpdateBanner()
-                        }
-
-                        item {
                             CountdownTimer(
                                 nextPrayer = np,
                                 onCountdownFinished = { viewModel.refreshDashboardImmediately() }
                             )
                         }
 
-                        item {
-                            SpecialDayBanner(specialDay = specialDay)
+                        if (specialDay != null) {
+                            item {
+                                SpecialDayBanner(specialDay = specialDay)
+                            }
                         }
 
-                        item {
-                            if (dash != null) {
+                        if (dash != null && (dash.kerahatInfo != null || (dash.nextKerahatInfo != null && dash.nextKerahatInfo.remainingToStartMinutes <= 60))) {
+                            item {
                                 KerahatBanner(dashboard = dash)
                             }
                         }
@@ -295,12 +331,70 @@ fun HomeScreen(
                             )
                         }
                     }
-                }
-            }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_no_data_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.home_no_data_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = { viewModel.retry() }) {
+                            Text(stringResource(R.string.home_retry))
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        TextButton(onClick = onLocationClick) {
+                            Text(stringResource(R.string.home_default_location_action))
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+}
+
+@Composable
+private fun DefaultLocationBanner(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(PillShape)
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.home_default_location_banner),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(R.string.home_default_location_action),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
 
 @Composable
 private fun KerahatBanner(dashboard: PrayerDashboardData) {
@@ -447,7 +541,8 @@ private fun TesbihatQuickCard(
 @Composable
 fun LocationPermissionScreen(
     onGrantPermission: () -> Unit,
-    onSkip: () -> Unit
+    onSkip: () -> Unit,
+    onChooseCity: () -> Unit = onSkip
 ) {
     Column(
         modifier = Modifier
@@ -466,12 +561,23 @@ fun LocationPermissionScreen(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.location_permission_later_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
         Spacer(modifier = Modifier.height(24.dp))
-        androidx.compose.material3.Button(onClick = onGrantPermission) {
+        Button(onClick = onGrantPermission) {
             Text(stringResource(R.string.location_permission_grant))
         }
         Spacer(modifier = Modifier.height(12.dp))
-        androidx.compose.material3.TextButton(onClick = onSkip) {
+        TextButton(onClick = onChooseCity) {
+            Text(stringResource(R.string.location_permission_manual_city))
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        TextButton(onClick = onSkip) {
             Text(stringResource(R.string.location_permission_skip))
         }
     }

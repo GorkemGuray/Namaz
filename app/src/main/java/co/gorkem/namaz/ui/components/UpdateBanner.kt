@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import co.gorkem.namaz.R
 import co.gorkem.namaz.BuildConfig
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepositoryImpl
 import co.gorkem.namaz.util.UpdateCheckResult
@@ -119,13 +121,13 @@ fun UpdateBanner(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 val message = if (checking) {
-                    "Güncellemeler kontrol ediliyor..."
+                    stringResource(R.string.update_checking)
                 } else if (isError) {
-                    "Güncelleme kontrolü yapılamadı"
+                    stringResource(R.string.update_failed)
                 } else if (updateAvailable) {
-                    "Yeni sürüm mevcut: v$latestVer (Şu an: v$currentVer)"
+                    stringResource(R.string.update_available, latestVer, currentVer)
                 } else {
-                    "Uygulamanız güncel (v$currentVer)"
+                    stringResource(R.string.update_current, currentVer)
                 }
 
                 Text(
@@ -152,7 +154,7 @@ fun UpdateBanner(
                             containerColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Text("İndir", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.update_download), style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
@@ -165,7 +167,7 @@ fun UpdateBanner(
                     }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Kapat",
+                            contentDescription = stringResource(R.string.update_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -177,7 +179,7 @@ fun UpdateBanner(
                     }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Kapat",
+                            contentDescription = stringResource(R.string.update_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

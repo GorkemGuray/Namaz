@@ -132,6 +132,7 @@ fun QiblaMap(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            runCatching { mapView.onDestroy() }
         }
     }
 
@@ -155,7 +156,7 @@ fun QiblaMap(
             ) {
                 Icon(
                     imageVector = if (isSatelliteMode) Icons.Default.Map else Icons.Default.Public,
-                    contentDescription = "Harita Türü Değiştir"
+                    contentDescription = stringResource(R.string.qibla_map_mode)
                 )
             }
 
@@ -172,7 +173,7 @@ fun QiblaMap(
             ) {
                 Icon(
                     imageVector = Icons.Default.MyLocation,
-                    contentDescription = stringResource(R.string.qibla_set_location)
+                    contentDescription = stringResource(R.string.qibla_go_to_my_location)
                 )
             }
         }

@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import co.gorkem.namaz.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -83,7 +85,7 @@ fun ZikirCounter(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Geri",
+                            contentDescription = stringResource(R.string.zikirmatik_prev),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -94,7 +96,7 @@ fun ZikirCounter(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Sıfırla",
+                            contentDescription = stringResource(R.string.zikirmatik_reset_counter),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -117,7 +119,7 @@ fun ZikirCounter(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "İleri",
+                            contentDescription = stringResource(R.string.zikirmatik_next),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -138,7 +140,7 @@ fun ZikirCounter(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Geri",
+                            contentDescription = stringResource(R.string.zikirmatik_prev),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -152,7 +154,7 @@ fun ZikirCounter(
                         shape = CircleShape
                     ) {
                         Text(
-                            text = "Devam Et",
+                            text = stringResource(R.string.zikirmatik_continue),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -170,7 +172,7 @@ fun ZikirCounter(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Başa Dön",
+                            contentDescription = stringResource(R.string.zikirmatik_reset_all),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -192,7 +194,7 @@ fun ZikirCounter(
                         shape = CircleShape
                     ) {
                         Text(
-                            text = "Başa Dön",
+                            text = stringResource(R.string.zikirmatik_reset_all),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

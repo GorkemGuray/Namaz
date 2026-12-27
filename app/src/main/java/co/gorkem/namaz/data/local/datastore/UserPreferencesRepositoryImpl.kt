@@ -63,7 +63,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             }
 
             UserPreferences(
-                notificationsEnabled = prefs[NOTIFICATIONS_ENABLED] ?: true,
+                notificationsEnabled = prefs[NOTIFICATIONS_ENABLED] ?: false,
                 notificationPermissionRequested = prefs[NOTIFICATION_PERMISSION_REQUESTED] ?: false,
                 notificationMinutesBefore = prefs[NOTIFICATION_MINUTES_BEFORE] ?: 15,
                 prayerVoiceEnabled = prefs[PRAYER_VOICE_ENABLED] ?: false,

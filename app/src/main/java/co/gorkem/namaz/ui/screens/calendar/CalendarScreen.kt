@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -66,6 +67,7 @@ fun CalendarScreen(
     val selectedMonth by viewModel.selectedMonth.collectAsState()
 
     val listState = rememberLazyListState()
+    val locale = LocalConfiguration.current.locales[0]
 
     LaunchedEffect(prayerTimes) {
         if (prayerTimes.isNotEmpty()) {
@@ -87,7 +89,7 @@ fun CalendarScreen(
 
     val monthYearText = try {
         val date = LocalDate.of(selectedYear, selectedMonth, 1)
-        date.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()))
+        date.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
     } catch (_: Exception) {
         "$selectedMonth / $selectedYear"
     }
@@ -262,7 +264,7 @@ fun CalendarScreen(
                                         false
                                     }
 
-                                    CalendarRow(item = item)
+                                    CalendarRow(item = item, locale = locale)
 
                                     if (index < prayerTimes.lastIndex && !isToday && !isNextToday) {
                                         HorizontalDivider(
@@ -280,7 +282,7 @@ fun CalendarScreen(
 }
 
 @Composable
-private fun CalendarRow(item: PrayerTime) {
+private fun CalendarRow(item: PrayerTime, locale: Locale) {
     val dateParsed = try {
         LocalDate.parse(item.date, DateTimeUtils.DATE_FORMATTER)
     } catch (_: Exception) {
@@ -345,7 +347,7 @@ private fun CalendarRow(item: PrayerTime) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             val dateStr = dateParsed?.let {
-                it.format(DateTimeFormatter.ofPattern("d E", Locale.getDefault()))
+                it.format(DateTimeFormatter.ofPattern("d E", locale))
             } ?: item.date
 
             Column(
@@ -359,7 +361,7 @@ private fun CalendarRow(item: PrayerTime) {
                     textAlign = TextAlign.Center
                 )
                 if (item.hijriDay.isNotEmpty() && item.hijriMonthNumber in 1..12) {
-                    val shortMonth = DateTimeUtils.getShortHijriMonth(item.hijriMonthNumber, Locale.getDefault())
+                    val shortMonth = DateTimeUtils.getShortHijriMonth(item.hijriMonthNumber, locale)
                     val hijriDisplay = "${item.hijriDay} $shortMonth"
                     Text(
                         text = hijriDisplay,

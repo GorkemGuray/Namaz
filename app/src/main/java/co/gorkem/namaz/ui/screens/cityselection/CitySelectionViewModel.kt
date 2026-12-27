@@ -39,6 +39,9 @@ class CitySelectionViewModel @Inject constructor(
     private val _searchResults = MutableStateFlow<List<LocationSearchResult>>(emptyList())
     val searchResults: StateFlow<List<LocationSearchResult>> = _searchResults.asStateFlow()
 
+    private val _searchError = MutableStateFlow<String?>(null)
+    val searchError: StateFlow<String?> = _searchError.asStateFlow()
+
     val recentCities = preferencesRepository.preferences.map { it.recentCities }
 
     private var searchJob: Job? = null
@@ -47,6 +50,7 @@ class CitySelectionViewModel @Inject constructor(
         _searchQuery.value = query
         searchJob?.cancel()
 
+        _searchError.value = null
         if (query.length < 2) {
             _isSearching.value = false
             _searchResults.value = emptyList()
@@ -61,29 +65,35 @@ class CitySelectionViewModel @Inject constructor(
                 val activeDataSource = if (prefs.useLocalCalculation) 2 else prefs.dataSource
 
                 if (activeDataSource == 1) {
-                    val upperQuery = query.trim().uppercase(Locale.forLanguageTag("tr"))
-                    val districtId = repository.findDistrictId(upperQuery)
-                    if (districtId != null) {
-                        val countryName = runCatching { context?.getString(R.string.country_turkey) }.getOrNull() ?: "Türkiye"
-                        _searchResults.value = listOf(
-                            LocationSearchResult(
-                                displayName = "$upperQuery, $countryName",
-                                cityName = upperQuery,
-                                districtName = upperQuery,
-                                countryName = countryName,
-                                latitude = 0.0,
-                                longitude = 0.0,
-                                districtId = districtId
-                            )
-                        )
+                    val districtResults = repository.searchDistricts(query.trim())
+                    if (districtResults.isNotEmpty()) {
+                        _searchResults.value = districtResults
                     } else {
-                        _searchResults.value = emptyList()
+                        val upperQuery = query.trim().uppercase(Locale.forLanguageTag("tr"))
+                        val districtId = repository.findDistrictId(upperQuery)
+                        if (districtId != null) {
+                            val countryName = runCatching { context?.let { co.gorkem.namaz.LocaleManager.applyLocale(it).getString(R.string.country_turkey) } }.getOrNull() ?: "Türkiye"
+                            _searchResults.value = listOf(
+                                LocationSearchResult(
+                                    displayName = "$upperQuery, $countryName",
+                                    cityName = upperQuery,
+                                    districtName = upperQuery,
+                                    countryName = countryName,
+                                    latitude = 0.0,
+                                    longitude = 0.0,
+                                    districtId = districtId
+                                )
+                            )
+                        } else {
+                            _searchResults.value = emptyList()
+                        }
                     }
                 } else {
                     _searchResults.value = repository.searchLocations(query.trim())
                 }
             } catch (_: Exception) {
                 _searchResults.value = emptyList()
+                _searchError.value = "error"
             }
             _isSearching.value = false
         }
@@ -93,6 +103,7 @@ class CitySelectionViewModel @Inject constructor(
         _searchQuery.value = ""
         _isSearching.value = false
         _searchResults.value = emptyList()
+        _searchError.value = null
         searchJob?.cancel()
     }
 

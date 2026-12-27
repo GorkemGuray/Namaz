@@ -252,10 +252,12 @@ class WearViewModel @Inject constructor(
                 cachedDistrictId = cached?.districtId,
                 gpsDistrictId = gpsDistrictId
             )
-            val resolved = if (resolvedBase.cityName == "Konumunuz") {
-                resolvedBase.copy(cityName = context.getString(R.string.wear_unknown_location))
-            } else {
-                resolvedBase
+            val resolved = when {
+                resolvedBase.source == LocationSource.DEFAULT ->
+                    resolvedBase.copy(cityName = context.getString(R.string.wear_default_city_label))
+                resolvedBase.cityName == "Konumunuz" ->
+                    resolvedBase.copy(cityName = context.getString(R.string.wear_unknown_location))
+                else -> resolvedBase
             }
 
             if (_isPhoneSource.value) return@launch
@@ -263,6 +265,8 @@ class WearViewModel @Inject constructor(
             val dataSource = cached?.dataSource ?: 0
             val method = cached?.method ?: 13
             val school = cached?.school ?: 0
+            val timezone = cached?.timezone ?: ZoneId.systemDefault().id
+            currentZone = co.gorkem.namaz.wear.safeZoneId(timezone)
 
             prayerRepository.loadStandalone(
                 latitude = resolved.latitude,
@@ -271,11 +275,10 @@ class WearViewModel @Inject constructor(
                 dataSource = dataSource,
                 method = method,
                 school = school,
-                timezone = cached?.timezone ?: ZoneId.systemDefault().id
+                timezone = timezone
             ).collect { result ->
                 if (_isPhoneSource.value) return@collect
                 result.onSuccess { prayers ->
-                    currentZone = ZoneId.systemDefault()
                     _prayerItems.value = prayers
                     _cityName.value = resolved.cityName
                     _isLoading.value = false
@@ -301,7 +304,7 @@ class WearViewModel @Inject constructor(
                             districtId = resolved.districtId,
                             dataSource = dataSource,
                             date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-                            timezone = ZoneId.systemDefault().id,
+                            timezone = timezone,
                             method = method,
                             school = school
                         )

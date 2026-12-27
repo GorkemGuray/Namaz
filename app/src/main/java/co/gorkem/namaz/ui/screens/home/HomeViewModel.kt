@@ -91,6 +91,12 @@ class HomeViewModel @Inject constructor(
     private val _needsBackgroundLocationPermission = MutableStateFlow(false)
     val needsBackgroundLocationPermission: StateFlow<Boolean> = _needsBackgroundLocationPermission.asStateFlow()
 
+    private val _isDefaultLocation = MutableStateFlow(false)
+    val isDefaultLocation: StateFlow<Boolean> = _isDefaultLocation.asStateFlow()
+
+    private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
+    private fun isBackgroundPromptDismissed(): Boolean = uiPrefs.getBoolean("bg_location_prompt_dismissed", false)
+
     private var currentPreferences = UserPreferences()
     private var todayPrayerTime: PrayerTime? = null
     private var dashboardRefreshJob: Job? = null
@@ -140,7 +146,7 @@ class HomeViewModel @Inject constructor(
                         loadPrayerTimes(prefs.getLocationInfo())
                     } else if (locationTracker.hasLocationPermission()) {
                         _needsLocationPermission.value = false
-                        _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission()
+                        _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission() && !isBackgroundPromptDismissed()
                         val info = prefs.getLocationInfo()
                         if (info.cityName.isEmpty()) {
                             loadWithCurrentLocation()
@@ -168,7 +174,7 @@ class HomeViewModel @Inject constructor(
 
     fun onLocationPermissionGranted() {
         _needsLocationPermission.value = false
-        _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission()
+        _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission() && !isBackgroundPromptDismissed()
         locationTracker.registerPassiveLocationListener()
         loadWithCurrentLocation()
     }
@@ -181,7 +187,7 @@ class HomeViewModel @Inject constructor(
 
     fun useMyLocation() {
         if (locationTracker.hasLocationPermission()) {
-            _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission()
+            _needsBackgroundLocationPermission.value = !locationTracker.hasBackgroundLocationPermission() && !isBackgroundPromptDismissed()
             viewModelScope.launch {
                 preferencesRepository.clearManualCity()
                 loadWithCurrentLocation()
@@ -191,7 +197,12 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun retry() {
+        loadPrayerTimes(_locationInfo.value)
+    }
+
     fun dismissBackgroundLocationPermission() {
+        uiPrefs.edit().putBoolean("bg_location_prompt_dismissed", true).apply()
         _needsBackgroundLocationPermission.value = false
     }
 
@@ -230,6 +241,9 @@ class HomeViewModel @Inject constructor(
     fun loadPrayerTimes(location: LocationInfo) {
         prayerTimesJob?.cancel()
         _locationInfo.value = location
+        _isDefaultLocation.value = location.cityName == LocationInfo.DEFAULT.cityName &&
+            location.latitude == LocationInfo.DEFAULT.latitude &&
+            location.longitude == LocationInfo.DEFAULT.longitude
         _prayerTimes.value = emptyList()
         _error.value = null
         _nextPrayer.value = null

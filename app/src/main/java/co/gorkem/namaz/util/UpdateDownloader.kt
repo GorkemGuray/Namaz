@@ -66,7 +66,7 @@ object UpdateDownloader {
                 if (!successful) return
 
                 if (!verifySha256(appContext, downloadManager, downloadId, fileName, expectedSha256)) {
-                    Toast.makeText(appContext, "Güncelleme doğrulanamadı", Toast.LENGTH_LONG).show()
+                    Toast.makeText(appContext, appContext.getString(co.gorkem.namaz.R.string.update_verify_failed), Toast.LENGTH_LONG).show()
                     return
                 }
                 installApk(appContext, downloadManager, downloadId, fileName, downloadUrl)
@@ -74,12 +74,12 @@ object UpdateDownloader {
         }
 
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            appContext.registerReceiver(onComplete, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            appContext.registerReceiver(onComplete, filter)
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            appContext,
+            onComplete,
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED
+        )
 
         Handler(Looper.getMainLooper()).postDelayed({
             unregisterSafely(appContext, onComplete)
@@ -194,7 +194,7 @@ object UpdateDownloader {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         context.startActivity(intent)
-        Toast.makeText(context, "Bilinmeyen uygulama kurulumuna izin verin", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(co.gorkem.namaz.R.string.update_install_permission), Toast.LENGTH_LONG).show()
         return false
     }
 

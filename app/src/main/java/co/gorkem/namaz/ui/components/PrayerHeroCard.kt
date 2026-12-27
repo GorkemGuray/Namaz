@@ -69,29 +69,26 @@ fun PrayerHeroCard(
     onCountdownFinished: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "hero_scale"
-    )
-
     val gradient = prayerHeroGradient(dashboard.currentPeriod.prayerName)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .scale(scale)
             .clip(HeroCardShape)
             .background(gradient)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(color = Color.White.copy(alpha = 0.3f)),
-                onClick = { }
-            )
     ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.16f),
+                            Color.Black.copy(alpha = 0.46f)
+                        )
+                    )
+                )
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()

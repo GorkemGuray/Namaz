@@ -19,6 +19,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,19 +95,21 @@ fun QiblaScreen(
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center
     ) {
-        val crossfadeKey = when (uiState) {
-            is QiblaUiState.Loading -> 0
-            is QiblaUiState.CompassActive -> 1
-            is QiblaUiState.StaticDirection -> 2
-            is QiblaUiState.Error -> 3
-            is QiblaUiState.LocationRequired -> 4
-        }
+        Text(
+            text = stringResource(R.string.qibla_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(start = 4.dp, top = 12.dp)
+        )
         Crossfade(
-            targetState = crossfadeKey,
+            targetState = uiState,
             animationSpec = tween(400),
             label = "qibla_state"
-        ) {
-            when (val state = uiState) {
+        ) { state ->
+            when (state) {
                 is QiblaUiState.Loading -> {
                     val infiniteTransition = rememberInfiniteTransition(label = "")
                     val pulseAlpha by infiniteTransition.animateFloat(
@@ -215,7 +219,12 @@ fun QiblaScreen(
 
                     LaunchedEffect(isAligned) {
                         if (isAligned && !wasAligned) {
-                            vibrator?.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE))
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                vibrator?.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE))
+                            } else {
+                                @Suppress("DEPRECATION")
+                                vibrator?.vibrate(50)
+                            }
                         }
                         wasAligned = isAligned
                     }
@@ -460,7 +469,7 @@ fun QiblaScreen(
                 IconButton(onClick = { showMapBottomSheet = true }) {
                     Icon(
                         imageVector = Icons.Default.Map,
-                        contentDescription = "Haritada Gör",
+                        contentDescription = stringResource(R.string.qibla_open_map),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -474,10 +483,39 @@ fun QiblaScreen(
                     containerColor = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    Box(modifier = Modifier.fillMaxSize().padding(bottom = 16.dp)) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(R.string.qibla_map_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            IconButton(onClick = { showMapBottomSheet = false }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.qibla_map_close),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.qibla_map_legend),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                        )
                         QiblaMap(
                             userLocation = userLocation,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(bottom = 16.dp)
                         )
                     }
                 }

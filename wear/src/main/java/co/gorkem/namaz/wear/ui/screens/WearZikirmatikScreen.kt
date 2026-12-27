@@ -57,51 +57,52 @@ fun WearZikirmatikScreen(
     val interactiveCount by viewModel.interactiveCount.collectAsState()
     val freeCount by viewModel.freeCount.collectAsState()
     val freeTarget by viewModel.freeTarget.collectAsState()
-
     val context = LocalContext.current
-    val pagerState = rememberPagerState(initialPage = mode.coerceIn(0, 1), pageCount = { 2 })
 
-    // Sync pagerState with ViewModel mode
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != mode) {
-            viewModel.setMode(pagerState.currentPage)
-        }
-    }
-
-    // Sync ViewModel mode changes (e.g. loaded from DataStore) back to pagerState
-    LaunchedEffect(mode) {
-        if (pagerState.currentPage != mode) {
-            pagerState.scrollToPage(mode)
-        }
-    }
-
-    Box(
+    ScreenScaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center
-    ) {
-        HorizontalPagerScaffold(
-            pagerState = pagerState,
-            pageIndicatorAnimationSpec = PagerScaffoldDefaults.FadeOutAnimationSpec,
-            modifier = Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                when (page) {
-                    0 -> {
-                        // Free Counter (Serbest Sayaç)
-                        WearFreeCounter(
-                            count = freeCount,
-                            target = freeTarget,
-                            viewModel = viewModel,
-                            context = context
-                        )
-                    }
-                    1 -> {
-                        // Namaz Tesbihatı (Interactive Flow)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                WearModeTab(
+                    text = stringResource(co.gorkem.namaz.wear.R.string.wear_free_counter),
+                    selected = mode == 0,
+                    onClick = { viewModel.setMode(0) }
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                WearModeTab(
+                    text = stringResource(co.gorkem.namaz.wear.R.string.wear_mode_tesbihat),
+                    selected = mode == 1,
+                    onClick = { viewModel.setMode(1) }
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (mode) {
+                    0 -> WearFreeCounter(
+                        count = freeCount,
+                        target = freeTarget,
+                        viewModel = viewModel,
+                        context = context
+                    )
+                    else -> {
                         val step = WearNamazTesbihatiSteps.steps.getOrNull(interactiveStepIndex)
                         if (step != null) {
                             AnimatedContent(
@@ -141,6 +142,25 @@ fun WearZikirmatikScreen(
 }
 
 @Composable
+private fun WearModeTab(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
 private fun WearInteractiveFlow(
     step: WearNamazTesbihatiStep,
     currentStepIndex: Int,
@@ -159,7 +179,7 @@ private fun WearInteractiveFlow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = step.title,
@@ -172,7 +192,6 @@ private fun WearInteractiveFlow(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Card(
-                    onClick = { viewModel.nextInteractiveStep() },
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
                     ),
@@ -218,12 +237,12 @@ private fun WearInteractiveFlow(
 
                 Button(
                     onClick = { viewModel.nextInteractiveStep() },
-                    modifier = Modifier.fillMaxWidth().height(36.dp)
+                    modifier = Modifier.fillMaxWidth().height(40.dp)
                 ) {
                     Text(stringResource(co.gorkem.namaz.wear.R.string.wear_continue), style = MaterialTheme.typography.labelSmall)
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(4.dp))
             }
         } else {
             val target = step.targetCount
@@ -251,11 +270,12 @@ private fun WearInteractiveFlow(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = step.title,
@@ -275,12 +295,12 @@ private fun WearInteractiveFlow(
                     IconButton(
                         onClick = { viewModel.previousInteractiveStep() },
                         enabled = currentStepIndex > 0,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_back),
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                             tint = if (currentStepIndex > 0) MaterialTheme.colorScheme.onSurfaceVariant else Color.Gray.copy(alpha = 0.3f)
                         )
                     }
@@ -343,12 +363,12 @@ private fun WearInteractiveFlow(
                     IconButton(
                         onClick = { viewModel.nextInteractiveStep() },
                         enabled = currentStepIndex < totalSteps - 1,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_skip),
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                             tint = if (currentStepIndex < totalSteps - 1) MaterialTheme.colorScheme.onSurfaceVariant else Color.Gray.copy(alpha = 0.3f)
                         )
                     }
@@ -358,7 +378,7 @@ private fun WearInteractiveFlow(
 
                 FilledTonalButton(
                     onClick = { viewModel.resetInteractive() },
-                    modifier = Modifier.height(28.dp).wrapContentWidth(),
+                    modifier = Modifier.height(36.dp).wrapContentWidth(),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -367,7 +387,7 @@ private fun WearInteractiveFlow(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     } else {
@@ -417,7 +437,7 @@ private fun WearInteractiveFlow(
                 onClick = {
                     viewModel.resetInteractive()
                 },
-                modifier = Modifier.fillMaxWidth().height(36.dp)
+                modifier = Modifier.fillMaxWidth().height(40.dp)
             ) {
                 Text(stringResource(co.gorkem.namaz.wear.R.string.wear_done), style = MaterialTheme.typography.labelSmall)
             }
@@ -456,11 +476,12 @@ private fun WearFreeCounter(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = stringResource(co.gorkem.namaz.wear.R.string.wear_free_counter),
@@ -537,7 +558,7 @@ private fun WearFreeCounter(
         ) {
             IconButton(
                 onClick = { viewModel.resetFree() },
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(40.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
@@ -558,17 +579,17 @@ private fun WearFreeCounter(
                     }
                     viewModel.setFreeTarget(nextTarget)
                 },
-                modifier = Modifier.height(32.dp),
+                modifier = Modifier.height(36.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = if (target == 0) stringResource(co.gorkem.namaz.wear.R.string.wear_unlimited) else stringResource(co.gorkem.namaz.wear.R.string.wear_target) + ": $target",
+                    text = if (target == 0) stringResource(co.gorkem.namaz.wear.R.string.wear_unlimited) else stringResource(co.gorkem.namaz.wear.R.string.wear_target) + ": $target" + if (count >= target) " ✓" else "",
                     style = MaterialTheme.typography.labelSmall
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 

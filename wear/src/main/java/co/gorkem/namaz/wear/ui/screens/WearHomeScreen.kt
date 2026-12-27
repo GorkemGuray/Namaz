@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +58,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.FilledTonalButton
+import java.util.Locale
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
@@ -107,16 +110,24 @@ fun WearHomeScreen(
                 } else {
                     if (errorMessage != null && prayerItems.isEmpty()) {
                         item {
-                            Text(
-                                text = errorMessage!!,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                textAlign = TextAlign.Center,
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .transformedHeight(this, transformationSpec)
-                            )
+                                    .transformedHeight(this, transformationSpec),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = errorMessage!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center
+                                )
+                                androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
+                                FilledTonalButton(onClick = { viewModel.loadFromStandalone() }) {
+                                    Text(stringResource(R.string.wear_retry))
+                                }
+                            }
                         }
                     }
                     // Header: Location
@@ -125,12 +136,35 @@ fun WearHomeScreen(
                             CompactHeader(
                                 cityName = cityName,
                                 isPhoneSource = isPhoneSource,
+                                syncedAtMillis = syncedAtMillis,
                                 transformationSpec = transformationSpec,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .transformedHeight(this, transformationSpec)
                                     .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding)
                             )
+                        }
+                    }
+
+                    if (!isLoading && prayerItems.isEmpty() && errorMessage == null) {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .transformedHeight(this, transformationSpec),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wear_no_data),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
+                                FilledTonalButton(onClick = { viewModel.loadFromStandalone() }) {
+                                    Text(stringResource(R.string.wear_retry))
+                                }
+                            }
                         }
                     }
 
@@ -307,7 +341,7 @@ private fun TransformingLazyColumnItemScope.WearKerahatBanner(
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "-${effective.remainingMinutes}dk",
+                text = "${effective.remainingMinutes}${stringResource(R.string.wear_minutes_left)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center
@@ -340,33 +374,39 @@ private fun TransformingLazyColumnItemScope.LoadingState(modifier: Modifier = Mo
 private fun TransformingLazyColumnItemScope.CompactHeader(
     cityName: String,
     isPhoneSource: Boolean,
+    syncedAtMillis: Long,
     transformationSpec: TransformationSpec,
     modifier: Modifier = Modifier
 ) {
-    val sourceIconColor = if (isPhoneSource) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+    val sourceLabel = stringResource(
+        if (isPhoneSource) R.string.wear_synced_from_phone else R.string.wear_standalone_mode
+    )
+    val updatedTime = remember(syncedAtMillis) {
+        if (syncedAtMillis <= 0L) "" else java.time.format.DateTimeFormatter
+            .ofPattern("HH:mm", Locale.getDefault())
+            .format(java.time.Instant.ofEpochMilli(syncedAtMillis).atZone(ZoneId.systemDefault()))
+    }
     ListHeader(
         modifier = modifier,
         transformation = SurfaceTransformation(transformationSpec)
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(horizontal = 14.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(sourceIconColor)
-            )
-            Spacer(modifier = Modifier.size(6.dp))
             Text(
                 text = cityName,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (updatedTime.isNotEmpty()) "$sourceLabel · $updatedTime" else sourceLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isPhoneSource) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -416,8 +456,8 @@ fun WearCountdownHero(
     val secs = remaining % 60
 
     val countdownText = when {
-        hrs > 0 -> String.format("-%02d:%02d:%02d", hrs, mins, secs)
-        else -> String.format("-%02d:%02d", mins, secs)
+        hrs > 0 -> String.format(Locale.US, "%02d:%02d:%02d", hrs, mins, secs)
+        else -> String.format(Locale.US, "%02d:%02d", mins, secs)
     }
 
     Text(
@@ -483,14 +523,14 @@ private fun WearPrayerGridCell(
     val nameColor = when {
         isCurrent -> MaterialTheme.colorScheme.primary
         isNext -> MaterialTheme.colorScheme.onSurface
-        isPassed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        isPassed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val timeColor = when {
         isCurrent -> MaterialTheme.colorScheme.primary
         isNext -> MaterialTheme.colorScheme.onSurface
-        isPassed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        isPassed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 

@@ -15,7 +15,7 @@
     <string name="home_use_my_location">Use My Location</string>
     <string name="home_today_prayers">Today\'s Prayer Times</string>
     <string name="home_unknown_error">Unknown error</string>
-    <string name="home_in_prayer_time">time</string>
+    <string name="home_in_prayer_time">is now</string>
     <string name="home_next_prayer">Next Prayer</string>
     <string name="home_hours_left">hours left</string>
     <string name="home_minutes_left">minutes left</string>
@@ -46,10 +46,10 @@
     <string name="city_use_location">Use My Location</string>
     <string name="city_use_gps_desc">Determine location automatically via GPS</string>
     <string name="city_recent">Recently Selected</string>
-    <string name="city_results_found"> locations found</string>
+    <string name="city_results_found">%1$d results</string>
     <string name="city_searching">Searching…</string>
-    <string name="city_no_results_prefix">\</string>
-    <string name="city_no_results_suffix">\ no results found</string>
+    <string name="city_no_results_prefix">“</string>
+    <string name="city_no_results_suffix">” — no results found</string>
     <string name="city_try_different">Try a different search term</string>
 
     <!-- Special Days -->
@@ -111,7 +111,7 @@
     <string name="qibla_loading">Getting location…</string>
     <string name="qibla_no_magnetometer">Magnetometer not found — showing static Qibla direction</string>
     <string name="qibla_location_required_title">Location Required</string>
-    <string name="qibla_location_required">Location permission is required to calculate Qibla direction.\nEnable location permission from Settings.</string>
+    <string name="qibla_location_required">Grant location permission or select a city to calculate Qibla direction.</string>
     <string name="qibla_aligned">Facing Qibla</string>
     <string name="qibla_deviation">° off</string>
     <string name="qibla_error_prefix">Compass error:</string>
@@ -243,10 +243,10 @@
     <string name="theme_amber_gece">Amber Night</string>
     <string name="theme_picker_desc">Choose and apply your preferred theme.</string>
     <string name="theme_picker_close">Close</string>
-    <string name="theme_sample_prefix">"This is a "</string>
-    <string name="theme_sample_accent1">"sample "</string>
-    <string name="theme_sample_middle">""</string>
-    <string name="theme_sample_accent2">"sentence."</string>
+    <string name="theme_sample_prefix">This is a </string>
+    <string name="theme_sample_accent1">sample </string>
+    <string name="theme_sample_middle"></string>
+    <string name="theme_sample_accent2">sentence.</string>
 
     <!-- Notification Permission Rationale -->
     <string name="notification_permission_rationale_title">Notification Permission Required</string>
@@ -288,4 +288,66 @@
     <string name="zikir_salavat">Salawat</string>
     <string name="hijri_month_short_shaban">Sha</string>
     <string name="hijri_month_short_shawwal">Shaw</string>
+
+    <!-- UI completeness -->
+    <string name="home_retry">Retry</string>
+    <string name="home_loading">Loading prayer times…</string>
+    <string name="home_no_data_title">Prayer times unavailable</string>
+    <string name="home_no_data_desc">Check your location and connection, then try again.</string>
+    <string name="home_default_location_banner">Showing default location: Istanbul</string>
+    <string name="home_default_location_action">Choose city</string>
+    <string name="home_offline_banner">Offline — showing saved prayer times</string>
+    <string name="location_permission_manual_city">Choose city manually</string>
+    <string name="location_permission_later_desc">You can continue by choosing a city without granting location permission.</string>
+    <string name="city_clear_recent">Clear all</string>
+    <string name="city_retry">Retry</string>
+    <string name="city_search_error">Search failed. Check your connection and try again.</string>
+    <string name="city_permission_required">Automatic location is unavailable without location permission. You can search for a city.</string>
+    <string name="qibla_map_title">Qibla Direction Map</string>
+    <string name="qibla_map_close">Close map</string>
+    <string name="qibla_map_legend">Green line: direction from your location to the Kaaba</string>
+    <string name="qibla_map_you">Your location</string>
+    <string name="qibla_map_kaaba">Kaaba</string>
+    <string name="qibla_map_mode">Change map type</string>
+    <string name="qibla_go_to_my_location">Go to my location</string>
+    <string name="qibla_open_map">View on map</string>
+    <string name="settings_location">Location</string>
+    <string name="settings_location_desc">Location used for prayer times and Qibla direction</string>
+    <string name="settings_change">Change</string>
+    <string name="settings_source_imsakiyem_note">Official Diyanet data is selected. Calculation method and school settings only apply to Aladhan and on-device calculation.</string>
+    <string name="qada_tracker_desc">Track missed prayers for each prayer time with plus or minus.</string>
+    <string name="qada_confirm_decrease">Decrease the missed prayer count for this prayer?</string>
+    <string name="zikirmatik_long_tesbihat">Long Tasbih</string>
+    <string name="zikirmatik_short_tesbihat">Short Tasbih</string>
+    <string name="zikirmatik_steps_title">%1$s Prayer Tasbih Steps</string>
+    <string name="zikirmatik_short_steps_title">Short Tasbih Steps</string>
+    <string name="zikirmatik_step_progress">Step %1$d / %2$d</string>
+    <string name="zikirmatik_counter_count">%1$d times</string>
+    <string name="zikirmatik_counter_label">Count: %1$dx</string>
+    <string name="zikirmatik_close">Close</string>
+    <string name="zikirmatik_current">Current</string>
+    <string name="zikirmatik_all_steps">All Steps</string>
+    <string name="zikirmatik_reading">Recitation</string>
+    <string name="zikirmatik_meaning">Meaning</string>
+    <string name="zikirmatik_success">Completed successfully</string>
+    <string name="zikirmatik_free_unlimited">Unlimited</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_failed">Update check failed</string>
+    <string name="update_available">New version available: v%1$s (Current: v%2$s)</string>
+    <string name="update_current">Your app is up to date (v%1$s)</string>
+    <string name="update_download">Download</string>
+    <string name="update_close">Close</string>
+    <string name="update_check_button">Check for Updates</string>
+    <string name="update_verify_failed">Update could not be verified</string>
+    <string name="update_install_permission">Allow installing unknown apps</string>
+    <string name="update_checking_progress">Checking…</string>
+    <string name="notification_enable_card_title">Prayer notifications are off</string>
+    <string name="notification_enable_card_desc">Enable notifications to receive reminders at prayer times.</string>
+    <string name="notification_enable_action">Enable</string>
+    <string name="zikirmatik_prev">Back</string>
+    <string name="zikirmatik_next">Next</string>
+    <string name="zikirmatik_reset_step">Reset step</string>
+    <string name="zikirmatik_reset_all">Back to start</string>
+    <string name="zikirmatik_continue">Continue</string>
+    <string name="zikirmatik_reset_counter">Reset</string>
 </resources>

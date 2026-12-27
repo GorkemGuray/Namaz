@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -39,6 +40,7 @@ class WearQiblaViewModel @Inject constructor(
     val uiState: StateFlow<QiblaUiState> = _uiState.asStateFlow()
 
     private var qiblaDirection: QiblaDirection? = null
+    private var sensorJob: Job? = null
 
     init {
         loadQibla()
@@ -91,11 +93,10 @@ class WearQiblaViewModel @Inject constructor(
                 }
             }
 
-            // 3. Hala lokasyon yoksa varsayılan İstanbul
+            // 3. Hala lokasyon yoksa sessiz varsayılan yerine kullanıcıdan konum iste
             if (lat == 0.0 && lon == 0.0) {
-                lat = 41.0082
-                lon = 28.9784
-                cityName = context.getString(co.gorkem.namaz.wear.R.string.wear_default_city)
+                _uiState.value = QiblaUiState.LocationRequired
+                return@launch
             }
 
             qiblaDirection = qiblaUseCase(lat, lon)
@@ -114,7 +115,8 @@ class WearQiblaViewModel @Inject constructor(
     }
 
     private fun startCompassMode(latitude: Double, longitude: Double, cityName: String) {
-        sensorManager.getOrientationEvents()
+        sensorJob?.cancel()
+        sensorJob = sensorManager.getOrientationEvents()
             .catch { e ->
                 _uiState.value = QiblaUiState.Error(
                     message = e.localizedMessage ?: context.getString(co.gorkem.namaz.wear.R.string.wear_unknown_error)
@@ -161,5 +163,10 @@ class WearQiblaViewModel @Inject constructor(
 
     fun retry() {
         loadQibla()
+    }
+
+    override fun onCleared() {
+        sensorJob?.cancel()
+        super.onCleared()
     }
 }

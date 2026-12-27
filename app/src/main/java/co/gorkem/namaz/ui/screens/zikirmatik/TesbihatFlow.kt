@@ -111,12 +111,12 @@ fun NamazTesbihatiFlow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (selectedMode == TesbihatMode.KISA) "Kısa Tesbihat Adımları" else "${selectedPrayerTime.displayName} Namazı Tesbihatı Adımları",
+                        text = if (selectedMode == TesbihatMode.KISA) stringResource(R.string.zikirmatik_short_steps_title) else stringResource(R.string.zikirmatik_steps_title, selectedPrayerTime.displayName),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     IconButton(onClick = { showStepsSheet = false }) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Kapat")
+                        Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.zikirmatik_close))
                     }
                 }
 
@@ -167,7 +167,7 @@ fun NamazTesbihatiFlow(
                                         )
                                         if (item.type == StepType.COUNTER) {
                                             Text(
-                                                text = "${item.targetCount}x tekrar",
+                                                text = stringResource(R.string.zikirmatik_counter_count, item.targetCount),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -178,7 +178,7 @@ fun NamazTesbihatiFlow(
                                 if (isCurrent) {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Mevcut",
+                                        contentDescription = stringResource(R.string.zikirmatik_current),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -205,7 +205,7 @@ fun NamazTesbihatiFlow(
                 onClick = { viewModel.setTesbihatMode(TesbihatMode.UZUN) },
                 label = {
                     Text(
-                        text = "Uzun Tesbihat",
+                        text = stringResource(R.string.zikirmatik_long_tesbihat),
                         fontWeight = if (selectedMode == TesbihatMode.UZUN) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center
@@ -222,7 +222,7 @@ fun NamazTesbihatiFlow(
                 onClick = { viewModel.setTesbihatMode(TesbihatMode.KISA) },
                 label = {
                     Text(
-                        text = "Kısa Tesbihat",
+                        text = stringResource(R.string.zikirmatik_short_tesbihat),
                         fontWeight = if (selectedMode == TesbihatMode.KISA) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center
@@ -278,7 +278,7 @@ fun NamazTesbihatiFlow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Adım ${currentStepIndex + 1} / $totalSteps",
+                        text = stringResource(R.string.zikirmatik_step_progress, currentStepIndex + 1, totalSteps),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -289,7 +289,7 @@ fun NamazTesbihatiFlow(
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                         ) {
                             Text(
-                                text = "Sayaç: ${step.targetCount}x",
+                                text = stringResource(R.string.zikirmatik_counter_label, step.targetCount),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
@@ -316,7 +316,7 @@ fun NamazTesbihatiFlow(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.List,
-                    contentDescription = "Tüm Adımlar",
+                    contentDescription = stringResource(R.string.zikirmatik_all_steps),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -414,7 +414,7 @@ fun NamazTesbihatiFlow(
                                         modifier = Modifier.padding(bottom = 4.dp)
                                     ) {
                                         Text(
-                                            text = "Okunuşu",
+                                            text = stringResource(R.string.zikirmatik_reading),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Bold,
@@ -505,7 +505,7 @@ fun NamazTesbihatiFlow(
                                     ) {
                                         Column(modifier = Modifier.padding(8.dp)) {
                                             Text(
-                                                text = "Anlamı",
+                                                text = stringResource(R.string.zikirmatik_meaning),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -542,7 +542,7 @@ fun NamazTesbihatiFlow(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Başarı",
+                                contentDescription = stringResource(R.string.zikirmatik_success),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.fillMaxSize()
                             )

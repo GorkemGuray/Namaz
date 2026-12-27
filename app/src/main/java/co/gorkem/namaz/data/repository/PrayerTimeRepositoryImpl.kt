@@ -95,7 +95,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                     })
                     emit(NetworkResult.Success(prayerTimes))
                 } else if (cached.isEmpty()) {
-                    emit(NetworkResult.Error(context.getString(R.string.error_prayer_times_fetch_failed)))
+                    emit(NetworkResult.Error(co.gorkem.namaz.LocaleManager.applyLocale(context).getString(R.string.error_prayer_times_fetch_failed)))
                 }
             } catch (e: java.net.UnknownHostException) {
                 if (cached.isEmpty()) {
@@ -131,7 +131,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
             })
             emit(NetworkResult.Success(localTimes))
         } else {
-            emit(NetworkResult.Error(context.getString(R.string.error_local_calculation_failed)))
+            emit(NetworkResult.Error(co.gorkem.namaz.LocaleManager.applyLocale(context).getString(R.string.error_local_calculation_failed)))
         }
     }
 
@@ -297,6 +297,28 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         return null
     }
 
+    override suspend fun searchDistricts(query: String): List<LocationSearchResult> {
+        return try {
+            val upperQuery = query.trim().uppercase(java.util.Locale.forLanguageTag("tr"))
+            val response = apiService.searchDistricts(upperQuery)
+            if (!response.success) return emptyList()
+            val country = context.getString(R.string.country_turkey)
+            response.districts.map { district ->
+                LocationSearchResult(
+                    displayName = "${district.name}, $country",
+                    cityName = district.name,
+                    districtName = district.name,
+                    countryName = country,
+                    latitude = 0.0,
+                    longitude = 0.0,
+                    districtId = district.id
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
     override suspend fun searchLocations(query: String): List<LocationSearchResult> {
         return try {
             val response = nominatimApiService.search(query = query.trim())
@@ -353,7 +375,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                 })
                 Result.success(localTimes)
             } else {
-                Result.failure(Exception(context.getString(R.string.error_local_calculation_failed)))
+                Result.failure(Exception(co.gorkem.namaz.LocaleManager.applyLocale(context).getString(R.string.error_local_calculation_failed)))
             }
         }
 
@@ -376,7 +398,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
                 if (cached.isNotEmpty()) {
                     Result.success(cached.map { it.toDomainModel() })
                 } else {
-                    Result.failure(Exception(context.getString(R.string.error_prayer_times_fetch_failed)))
+                    Result.failure(Exception(co.gorkem.namaz.LocaleManager.applyLocale(context).getString(R.string.error_prayer_times_fetch_failed)))
                 }
             }
         } catch (e: Exception) {

@@ -155,7 +155,6 @@ class WearZikirmatikViewModel @Inject constructor(
         viewModelScope.launch {
             context.wearZikirDataStore.edit { prefs ->
                 prefs[FREE_TARGET_KEY] = target
-                prefs[FREE_COUNT_KEY] = 0 // reset count when target changes
             }
         }
     }

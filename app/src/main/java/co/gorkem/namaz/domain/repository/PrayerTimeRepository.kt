@@ -18,4 +18,6 @@ interface PrayerTimeRepository {
     suspend fun findDistrictId(cityName: String, districtName: String = ""): String?
 
     suspend fun searchLocations(query: String): List<LocationSearchResult>
+
+    suspend fun searchDistricts(query: String): List<LocationSearchResult> = emptyList()
 }

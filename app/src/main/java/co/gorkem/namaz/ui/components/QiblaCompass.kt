@@ -37,6 +37,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.stringResource
+import co.gorkem.namaz.R
 
 @Composable
 fun QiblaCompass(
@@ -52,6 +54,10 @@ fun QiblaCompass(
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val primary = MaterialTheme.colorScheme.primary
     val textMeasurer = rememberTextMeasurer()
+    val north = stringResource(R.string.compass_north)
+    val east = stringResource(R.string.compass_east)
+    val south = stringResource(R.string.compass_south)
+    val west = stringResource(R.string.compass_west)
 
     val isLevel = kotlin.math.abs(pitch) <= 8.0 && kotlin.math.abs(roll) <= 8.0
 
@@ -169,7 +175,7 @@ fun QiblaCompass(
         rotate(degrees = -animatedAzimuth, pivot = center) {
             drawDegreeTicks(center, outerRadius, onSurfaceVariant)
             drawDegreeLabels(center, outerRadius, onSurfaceVariant, textMeasurer)
-            drawCardinalLabels(center, innerRadius, onSurfaceVariant, textMeasurer, primary)
+            drawCardinalLabels(center, innerRadius, onSurfaceVariant, textMeasurer, primary, north, east, south, west)
         }
 
         if (!isAligned) {
@@ -345,12 +351,16 @@ private fun DrawScope.drawCardinalLabels(
     radius: Float,
     color: Color,
     textMeasurer: TextMeasurer,
-    primaryColor: Color
+    primaryColor: Color,
+    north: String,
+    east: String,
+    south: String,
+    west: String
 ) {
-    val labels = listOf("K" to 0, "D" to 90, "G" to 180, "B" to 270)
+    val labels = listOf(north to 0, east to 90, south to 180, west to 270)
 
     for ((text, deg) in labels) {
-        val labelColor = if (text == "K") {
+        val labelColor = if (deg == 0) {
             Color(0xFFE53935)
         } else {
             color.copy(alpha = 0.8f)

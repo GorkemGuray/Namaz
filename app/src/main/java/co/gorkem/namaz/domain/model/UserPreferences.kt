@@ -9,7 +9,7 @@ data class RecentCity(
 )
 
 data class UserPreferences(
-    val notificationsEnabled: Boolean = true,
+    val notificationsEnabled: Boolean = false,
     val notificationPermissionRequested: Boolean = false,
     val notificationMinutesBefore: Int = 15,
     val prayerVoiceEnabled: Boolean = false,

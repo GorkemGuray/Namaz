@@ -107,7 +107,7 @@ class PrayerCountdownComplicationService : SuspendingComplicationDataSourceServi
             countDownTimeReference = androidx.wear.watchface.complications.data.CountDownTimeReference(targetInstant)
         ).setText("-^1").build()
 
-        val prayerLabel = prayerNameFromEnum(this, co.gorkem.namaz.wear.getPreviousPrayer(nextPrayer.name))
+        val prayerLabel = prayerNameFromEnum(this, nextPrayer.name)
         val titleText = PlainComplicationText.Builder(
             text = if (resolved.source == co.gorkem.namaz.wear.tile.DisplaySource.CACHE) {
                 "$prayerLabel · ${getString(R.string.wear_standalone_mode)}"

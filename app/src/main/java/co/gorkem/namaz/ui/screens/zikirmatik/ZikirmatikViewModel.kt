@@ -24,6 +24,8 @@ class ZikirmatikViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private val localizedContext = co.gorkem.namaz.LocaleManager.applyLocale(context)
+
     private val _zikirs = MutableStateFlow<List<Zikir>>(emptyList())
     val zikirs: StateFlow<List<Zikir>> = _zikirs.asStateFlow()
 
@@ -33,9 +35,9 @@ class ZikirmatikViewModel @Inject constructor(
     private val _namazTesbihati = MutableStateFlow<Zikir?>(null)
 
     val namazTesbihatPhases = listOf(
-        context.getString(R.string.zikir_subhanallah),
-        context.getString(R.string.zikir_elhamdulillah),
-        context.getString(R.string.zikir_allahu_ekber)
+        localizedContext.getString(R.string.zikir_subhanallah),
+        localizedContext.getString(R.string.zikir_elhamdulillah),
+        localizedContext.getString(R.string.zikir_allahu_ekber)
     )
 
     private val _selectedTesbihatMode = MutableStateFlow(TesbihatMode.UZUN)
@@ -89,17 +91,17 @@ class ZikirmatikViewModel @Inject constructor(
                 if (tesbihat == null) {
                     // Initialize Namaz Tesbihati if it doesn't exist
                     manageZikirUseCase.addZikir(
-                        title = context.getString(R.string.zikir_namaz_tesbihati),
+                        title = localizedContext.getString(R.string.zikir_namaz_tesbihati),
                         targetCount = 33,
                         isNamazTesbihati = true
                     )
                     // Pre-populate popular default zikirs
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_subhanallah), targetCount = 33, isNamazTesbihati = false)
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_elhamdulillah), targetCount = 33, isNamazTesbihati = false)
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_allahu_ekber), targetCount = 33, isNamazTesbihati = false)
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_estagfirullah), targetCount = 99, isNamazTesbihati = false)
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_kelime_i_tevhid), targetCount = 99, isNamazTesbihati = false)
-                    manageZikirUseCase.addZikir(title = context.getString(R.string.zikir_salavat), targetCount = 0, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_subhanallah), targetCount = 33, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_elhamdulillah), targetCount = 33, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_allahu_ekber), targetCount = 33, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_estagfirullah), targetCount = 99, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_kelime_i_tevhid), targetCount = 99, isNamazTesbihati = false)
+                    manageZikirUseCase.addZikir(title = localizedContext.getString(R.string.zikir_salavat), targetCount = 0, isNamazTesbihati = false)
                 }
             }
         }

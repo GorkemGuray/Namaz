@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,6 +27,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
@@ -53,6 +58,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -76,100 +89,166 @@ fun CitySelectionScreen(
     val isSearching by viewModel.isSearching.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
     val recentCities by viewModel.recentCities.collectAsState(initial = emptyList())
+    val searchError by viewModel.searchError.collectAsState()
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var locationPermissionDenied by remember { mutableStateOf(false) }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            locationPermissionDenied = false
+            scope.launch {
+                viewModel.useMyLocation()
+                onCitySelected()
+            }
+        } else {
+            locationPermissionDenied = true
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.clearSearch()
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.city_select_title),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.city_back),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
-                )
-            )
-        }
-    ) { paddingValues ->
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+    ) {
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            SearchField(
-                query = searchQuery,
-                onQueryChange = viewModel::onSearchQueryChange,
-                onClear = viewModel::clearSearch,
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = stringResource(R.string.city_select_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
             )
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.city_back),
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        SearchField(
+            query = searchQuery,
+            onQueryChange = viewModel::onSearchQueryChange,
+            onClear = viewModel::clearSearch,
+            onSearch = { focusManager.clearFocus() },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            MyLocationButton(
-                onClick = {
+        Spacer(modifier = Modifier.height(12.dp))
+
+        MyLocationButton(
+            onClick = {
+                val granted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    locationPermissionDenied = false
                     scope.launch {
                         viewModel.useMyLocation()
                         onCitySelected()
                     }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
+                } else {
+                    locationPermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            when {
-                searchResults.isNotEmpty() -> {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    SearchResultsList(
-                        results = searchResults,
-                        onLocationSelected = { result ->
-                            focusManager.clearFocus()
+        if (locationPermissionDenied) {
+            Text(
+                text = stringResource(R.string.city_permission_required),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+            )
+        }
+
+        when {
+            searchError != null -> {
+                Spacer(modifier = Modifier.height(24.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.city_search_error),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(onClick = { viewModel.onSearchQueryChange(searchQuery) }) {
+                        Text(stringResource(R.string.city_retry))
+                    }
+                }
+            }
+            searchResults.isNotEmpty() -> {
+                Spacer(modifier = Modifier.height(12.dp))
+                SearchResultsList(
+                    results = searchResults,
+                    onLocationSelected = { result ->
+                        focusManager.clearFocus()
+                        scope.launch {
+                            viewModel.saveLocation(result)
+                            onCitySelected()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            isSearching -> {
+                Spacer(modifier = Modifier.height(24.dp))
+                SearchingState(modifier = Modifier.fillMaxWidth())
+            }
+            searchQuery.isNotEmpty() && !isSearching && searchResults.isEmpty() -> {
+                Spacer(modifier = Modifier.height(24.dp))
+                EmptySearchState(query = searchQuery)
+            }
+            else -> {
+                Spacer(modifier = Modifier.height(8.dp))
+                if (recentCities.isNotEmpty()) {
+                    RecentCitiesSection(
+                        recentCities = recentCities,
+                        onCitySelected = { city ->
                             scope.launch {
-                                viewModel.saveLocation(result)
+                                viewModel.saveRecentCity(city)
                                 onCitySelected()
                             }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        onClearAll = viewModel::clearRecentCities
                     )
-                }
-                isSearching -> {
-                    Spacer(modifier = Modifier.height(32.dp))
-                    SearchingState(modifier = Modifier.fillMaxWidth())
-                }
-                searchQuery.isNotEmpty() && !isSearching && searchResults.isEmpty() -> {
-                    Spacer(modifier = Modifier.height(32.dp))
-                    EmptySearchState(query = searchQuery)
-                }
-                else -> {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    if (recentCities.isNotEmpty()) {
-                        RecentCitiesSection(
-                            recentCities = recentCities,
-                            onCitySelected = { city ->
-                                scope.launch {
-                                    viewModel.saveRecentCity(city)
-                                    onCitySelected()
-                                }
-                            },
-                            onClearAll = viewModel::clearRecentCities
-                        )
-                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.city_search_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
                 }
             }
         }
@@ -181,6 +260,7 @@ private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
+    onSearch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
@@ -220,8 +300,8 @@ private fun SearchField(
             focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
         ),
-        keyboardOptions = KeyboardOptions(),
-        keyboardActions = KeyboardActions(onDone = { })
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() })
     )
 }
 
@@ -299,7 +379,7 @@ private fun RecentCitiesSection(
             )
             TextButton(onClick = onClearAll) {
                 Text(
-                    text = stringResource(R.string.city_clear),
+                    text = stringResource(R.string.city_clear_recent),
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -371,7 +451,7 @@ private fun SearchResultsList(
     ) {
         item {
             Text(
-                text = results.size.toString() + stringResource(R.string.city_results_found),
+                text = stringResource(R.string.city_results_found, results.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp)

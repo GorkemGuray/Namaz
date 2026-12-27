@@ -43,4 +43,10 @@
     <string name="wear_reset">Sıfırla</string>
     <string name="wear_unlimited">Sınırsız</string>
     <string name="wear_target">Hedef</string>
+    <string name="wear_mode_tesbihat">Namaz Tesbihatı</string>
+    <string name="wear_default_city_label">İstanbul (varsayılan)</string>
+    <string name="wear_calibration_hint">Kalibrasyon gerekli</string>
+    <string name="wear_target_reached">Hedef tamamlandı</string>
+    <string name="wear_no_data">Vakit verisi yok</string>
+    <string name="wear_updated_at">Son güncelleme: %1$s</string>
 </resources>

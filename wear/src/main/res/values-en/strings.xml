@@ -43,4 +43,10 @@
     <string name="wear_reset">Reset</string>
     <string name="wear_unlimited">Unlimited</string>
     <string name="wear_target">Target</string>
+    <string name="wear_mode_tesbihat">Prayer Tasbih</string>
+    <string name="wear_default_city_label">Istanbul (default)</string>
+    <string name="wear_calibration_hint">Calibration needed</string>
+    <string name="wear_target_reached">Target reached</string>
+    <string name="wear_no_data">No prayer data</string>
+    <string name="wear_updated_at">Updated: %1$s</string>
 </resources>

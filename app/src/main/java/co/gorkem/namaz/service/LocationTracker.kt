@@ -1,6 +1,7 @@
 package co.gorkem.namaz.service
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
@@ -19,6 +20,7 @@ class LocationTracker @Inject constructor(
     private val fusedLocationClient: FusedLocationProviderClient,
     @ApplicationContext private val context: Context
 ) {
+    @SuppressLint("MissingPermission")
     suspend fun getCurrentLocation(): Location? {
         if (!hasLocationPermission()) return null
 

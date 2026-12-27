@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -115,23 +116,6 @@ fun NotificationSettingsGroup(
         }
     }
 
-    LaunchedEffect(preferences.notificationsEnabled, isSystemPermissionGranted) {
-        if (preferences.notificationsEnabled && !isSystemPermissionGranted) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (!preferences.notificationPermissionRequested) {
-                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    val shouldShowRationale = NotificationPermissionHelper.shouldShowRationale(context)
-                    if (shouldShowRationale) {
-                        showRationaleDialog = true
-                    } else {
-                        showSettingsDialog = true
-                    }
-                }
-            }
-        }
-    }
-
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, preferences.notificationsEnabled) {
         val observer = LifecycleEventObserver { _, event ->
@@ -180,13 +164,19 @@ fun NotificationSettingsGroup(
             trailingContent = {
                 Switch(
                     checked = preferences.notificationsEnabled,
-                    onCheckedChange = handleNotificationToggle
+                    onCheckedChange = null
                 )
             },
             colors = ListItemDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            modifier = Modifier.clip(MaterialTheme.shapes.large)
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.large)
+                .toggleable(
+                    value = preferences.notificationsEnabled,
+                    role = Role.Switch,
+                    onValueChange = handleNotificationToggle
+                )
         )
 
         AnimatedVisibility(

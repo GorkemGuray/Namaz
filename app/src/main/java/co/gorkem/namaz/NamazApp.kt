@@ -179,7 +179,9 @@ fun NamazApp() {
             CalendarScreen()
         }
         entry<AppRoute.Settings> {
-            SettingsScreen()
+            SettingsScreen(
+                onLocationClick = { navigator.navigate(AppRoute.CitySelection) }
+            )
         }
         entry<AppRoute.CitySelection>(
             metadata = BottomSheetSceneStrategy.bottomSheet()

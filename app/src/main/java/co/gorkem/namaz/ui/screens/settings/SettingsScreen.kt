@@ -12,6 +12,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -31,15 +39,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import co.gorkem.namaz.R
+import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.ui.components.UpdateCheckButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLocationClick: (() -> Unit)? = null
 ) {
     val preferences by viewModel.preferences.collectAsState()
+    val locationInfo = preferences.getLocationInfo()
+    val sourceIsDiyanet = preferences.dataSource == 1
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -64,6 +76,37 @@ fun SettingsScreen(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
 
+            SettingsSection(title = stringResource(R.string.settings_location)) {
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            text = locationInfo.formattedName.ifBlank { stringResource(R.string.default_city) },
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.settings_location_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    trailingContent = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.settings_change),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    colors = ListItemDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    ),
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable(enabled = onLocationClick != null) { onLocationClick?.invoke() }
+                )
+            }
+
             SettingsSection(title = stringResource(R.string.settings_notifications)) {
                 NotificationSettingsGroup(
                     preferences = preferences,
@@ -77,7 +120,15 @@ fun SettingsScreen(
             )
 
             SettingsSection(title = stringResource(R.string.qada_tracker_title)) {
-                QadaSettingsGroup(viewModel = viewModel)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.qada_tracker_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                    QadaSettingsGroup(viewModel = viewModel)
+                }
             }
 
             SettingsSection(title = stringResource(R.string.settings_data_source)) {
@@ -139,6 +190,15 @@ fun SettingsScreen(
                 }
             }
 
+            if (sourceIsDiyanet) {
+                Text(
+                    text = stringResource(R.string.settings_source_imsakiyem_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+
             SettingsSection(title = stringResource(R.string.settings_calculation_method)) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -159,8 +219,10 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .alpha(if (sourceIsDiyanet) 0.5f else 1f)
                                     .selectable(
                                         selected = selected,
+                                        enabled = !sourceIsDiyanet,
                                         onClick = {
                                             viewModel.setCalculationMethod(method)
                                         },
@@ -218,8 +280,10 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .alpha(if (sourceIsDiyanet) 0.5f else 1f)
                                     .selectable(
                                         selected = selected,
+                                        enabled = !sourceIsDiyanet,
                                         onClick = {
                                             viewModel.setSchool(school)
                                         },

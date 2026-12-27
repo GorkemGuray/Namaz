@@ -8,6 +8,8 @@ import android.os.VibratorManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.FilledTonalButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import co.gorkem.namaz.wear.ui.WearQiblaViewModel
@@ -44,13 +47,15 @@ fun WearQiblaScreen(
     var isAligned by remember { mutableStateOf(false) }
 
     ScreenScaffold(
-        timeText = {}, // Pusula modunda saat rozetle çakışmaması için gizlenir
+        timeText = {},
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-    ) {
+    ) { contentPadding ->
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
             contentAlignment = Alignment.Center
         ) {
             when (val state = uiState) {
@@ -58,27 +63,38 @@ fun WearQiblaScreen(
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
             is QiblaUiState.Error -> {
-                Text(
-                    text = state.message + "\n" + androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry),
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .clickable { viewModel.retry() }
-                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = state.message,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+                    FilledTonalButton(onClick = { viewModel.retry() }) {
+                        Text(androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry))
+                    }
+                }
             }
             is QiblaUiState.LocationRequired -> {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_waiting) + "\n" +
-                        androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .clickable { viewModel.retry() }
-                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_waiting),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+                    FilledTonalButton(onClick = { viewModel.retry() }) {
+                        Text(androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_retry))
+                    }
+                }
             }
             is QiblaUiState.StaticDirection -> {
                 Box(
@@ -144,8 +160,10 @@ fun WearQiblaScreen(
                         .padding(bottom = 12.dp)
                 )
 
+                val signedDelta = ((state.qiblaDirection.bearing - state.deviceAzimuth + 540.0) % 360.0) - 180.0
+                val directionArrow = if (signedDelta >= 0) "→" else "←"
                 WearQiblaDegreeDisplay(
-                    text = if (targetAligned) androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_aligned) else "${state.alignmentDelta.toInt()}°",
+                    text = if (targetAligned) androidx.compose.ui.res.stringResource(co.gorkem.namaz.wear.R.string.wear_qibla_aligned) else "$directionArrow ${state.alignmentDelta.toInt()}°",
                     isAligned = targetAligned,
                     modifier = Modifier
                         .align(Alignment.TopCenter)

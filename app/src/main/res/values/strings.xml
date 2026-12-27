@@ -46,10 +46,10 @@
     <string name="city_use_location">Konumumu Kullan</string>
     <string name="city_use_gps_desc">GPS ile otomatik konum belirle</string>
     <string name="city_recent">Son Seçilenler</string>
-    <string name="city_results_found"> konum bulundu</string>
+    <string name="city_results_found">%1$d sonuç bulundu</string>
     <string name="city_searching">Aranıyor…</string>
-    <string name="city_no_results_prefix">\</string>
-    <string name="city_no_results_suffix">\ için sonuç bulunamadı</string>
+    <string name="city_no_results_prefix">“</string>
+    <string name="city_no_results_suffix">” için sonuç bulunamadı</string>
     <string name="city_try_different">Farklı bir arama terimi deneyin</string>
 
     <!-- Special Days -->
@@ -111,7 +111,7 @@
     <string name="qibla_loading">Konum alınıyor…</string>
     <string name="qibla_no_magnetometer">Manyetometre bulunamadı — statik Kıble yönü gösteriliyor</string>
     <string name="qibla_location_required_title">Konum Gerekli</string>
-    <string name="qibla_location_required">Kıble yönünü hesaplamak için konum izni gereklidir.\nAyarlar\'dan konum izni verin.</string>
+    <string name="qibla_location_required">Kıble yönünü hesaplamak için konum izni verin veya şehir seçin.</string>
     <string name="qibla_aligned">Kıble yönünde</string>
     <string name="qibla_deviation">° sapma</string>
     <string name="qibla_error_prefix">Pusula hatası:</string>
@@ -243,10 +243,10 @@
     <string name="theme_amber_gece">Amber Gece</string>
     <string name="theme_picker_desc">Beğendiğiniz temayı seçerek uygulayabilirsiniz.</string>
     <string name="theme_picker_close">Kapat</string>
-    <string name="theme_sample_prefix">"Bu "</string>
-    <string name="theme_sample_accent1">"örnek "</string>
-    <string name="theme_sample_middle">"bir "</string>
-    <string name="theme_sample_accent2">"metindir."</string>
+    <string name="theme_sample_prefix">Bu </string>
+    <string name="theme_sample_accent1">örnek </string>
+    <string name="theme_sample_middle">bir </string>
+    <string name="theme_sample_accent2">metindir.</string>
 
     <!-- Notification Permission Rationale -->
     <string name="notification_permission_rationale_title">Bildirim İzni Gerekli</string>
@@ -288,4 +288,66 @@
     <string name="zikir_salavat">Salavat</string>
     <string name="hijri_month_short_shaban">Şab</string>
     <string name="hijri_month_short_shawwal">Şev</string>
+
+    <!-- UI completeness -->
+    <string name="home_retry">Tekrar Dene</string>
+    <string name="home_loading">Vakitler yükleniyor…</string>
+    <string name="home_no_data_title">Vakitler görüntülenemiyor</string>
+    <string name="home_no_data_desc">Konum ve bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="home_default_location_banner">Varsayılan konum gösteriliyor: İstanbul</string>
+    <string name="home_default_location_action">Şehir seç</string>
+    <string name="home_offline_banner">Çevrimdışı — kayıtlı vakitler gösteriliyor</string>
+    <string name="location_permission_manual_city">Manuel şehir seç</string>
+    <string name="location_permission_later_desc">Konum izni vermeden de şehir seçerek devam edebilirsiniz.</string>
+    <string name="city_clear_recent">Tümünü Sil</string>
+    <string name="city_retry">Tekrar Dene</string>
+    <string name="city_search_error">Arama yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="city_permission_required">Konum izni olmadan otomatik konum kullanılamaz. Şehir arayabilirsiniz.</string>
+    <string name="qibla_map_title">Kıble Yönü Haritası</string>
+    <string name="qibla_map_close">Haritayı kapat</string>
+    <string name="qibla_map_legend">Yeşil çizgi: bulunduğunuz yerden Kabe yönü</string>
+    <string name="qibla_map_you">Konumunuz</string>
+    <string name="qibla_map_kaaba">Kabe</string>
+    <string name="qibla_map_mode">Harita türünü değiştir</string>
+    <string name="qibla_go_to_my_location">Konumuma Git</string>
+    <string name="qibla_open_map">Haritada Gör</string>
+    <string name="settings_location">Konum</string>
+    <string name="settings_location_desc">Namaz vakitleri ve kıble yönü için kullanılan konum</string>
+    <string name="settings_change">Değiştir</string>
+    <string name="settings_source_imsakiyem_note">Diyanet resmi verisi seçili. Hesaplama yöntemi ve mezhep ayarları yalnızca Aladhan ve cihaz içi hesaplama için geçerlidir.</string>
+    <string name="qada_tracker_desc">Kıldığınız kaza borçlarını her vakit için artı veya eksi ile takip edin.</string>
+    <string name="qada_confirm_decrease">Bu vaktin kaza borcunu azaltmak istiyor musunuz?</string>
+    <string name="zikirmatik_long_tesbihat">Uzun Tesbihat</string>
+    <string name="zikirmatik_short_tesbihat">Kısa Tesbihat</string>
+    <string name="zikirmatik_steps_title">%1$s Namazı Tesbihatı Adımları</string>
+    <string name="zikirmatik_short_steps_title">Kısa Tesbihat Adımları</string>
+    <string name="zikirmatik_step_progress">Adım %1$d / %2$d</string>
+    <string name="zikirmatik_counter_count">%1$d tekrar</string>
+    <string name="zikirmatik_counter_label">Sayaç: %1$dx</string>
+    <string name="zikirmatik_close">Kapat</string>
+    <string name="zikirmatik_current">Mevcut</string>
+    <string name="zikirmatik_all_steps">Tüm Adımlar</string>
+    <string name="zikirmatik_reading">Okunuşu</string>
+    <string name="zikirmatik_meaning">Anlamı</string>
+    <string name="zikirmatik_success">Başarıyla tamamlandı</string>
+    <string name="zikirmatik_free_unlimited">Sınırsız</string>
+    <string name="update_checking">Güncellemeler kontrol ediliyor…</string>
+    <string name="update_failed">Güncelleme kontrolü yapılamadı</string>
+    <string name="update_available">Yeni sürüm mevcut: v%1$s (Şu an: v%2$s)</string>
+    <string name="update_current">Uygulamanız güncel (v%1$s)</string>
+    <string name="update_download">İndir</string>
+    <string name="update_close">Kapat</string>
+    <string name="update_check_button">Güncellemeleri Kontrol Et</string>
+    <string name="update_verify_failed">Güncelleme doğrulanamadı</string>
+    <string name="update_install_permission">Bilinmeyen uygulama kurulumuna izin verin</string>
+    <string name="update_checking_progress">Kontrol ediliyor…</string>
+    <string name="notification_enable_card_title">Vakit bildirimleri kapalı</string>
+    <string name="notification_enable_card_desc">Namaz vakitlerinde hatırlatma almak için bildirimleri açın.</string>
+    <string name="notification_enable_action">Aç</string>
+    <string name="zikirmatik_prev">Geri</string>
+    <string name="zikirmatik_next">İleri</string>
+    <string name="zikirmatik_reset_step">Adımı Sıfırla</string>
+    <string name="zikirmatik_reset_all">Başa Dön</string>
+    <string name="zikirmatik_continue">Devam Et</string>
+    <string name="zikirmatik_reset_counter">Sıfırla</string>
 </resources>

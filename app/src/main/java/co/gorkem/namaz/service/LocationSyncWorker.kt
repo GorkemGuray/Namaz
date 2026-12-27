@@ -1,5 +1,6 @@
 package co.gorkem.namaz.service
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
 import androidx.hilt.work.HiltWorker
@@ -46,6 +47,7 @@ class LocationSyncWorker @AssistedInject constructor(
     private val wearSyncManager: co.gorkem.namaz.service.WearSyncManager
 ) : CoroutineWorker(appContext, workerParams) {
 
+    @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result {
         return try {
             val prefs = preferencesRepository.preferences.first()

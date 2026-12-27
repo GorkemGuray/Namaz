@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import co.gorkem.namaz.R
 
 @Composable
 fun UpdateCheckButton(modifier: Modifier = Modifier) {
@@ -40,7 +42,7 @@ fun UpdateCheckButton(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(end = 8.dp)
         )
         Text(
-            text = "Güncellemeleri Kontrol Et",
+            text = stringResource(R.string.update_check_button),
             style = MaterialTheme.typography.bodyLarge
         )
     }

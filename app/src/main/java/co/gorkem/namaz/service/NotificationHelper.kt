@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import co.gorkem.namaz.MainActivity
 import co.gorkem.namaz.R
+import co.gorkem.namaz.LocaleManager
 import co.gorkem.namaz.domain.model.PrayerName
 
 object NotificationHelper {
@@ -58,10 +59,10 @@ object NotificationHelper {
 
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.notification_channel_name),
+                LocaleManager.applyLocale(context).getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = context.getString(R.string.notification_channel_desc)
+                description = LocaleManager.applyLocale(context).getString(R.string.notification_channel_desc)
                 setShowBadge(true)
                 setSound(null, null)
             }
@@ -81,10 +82,10 @@ object NotificationHelper {
 
             val voiceChannel = NotificationChannel(
                 VOICE_CHANNEL_ID,
-                context.getString(R.string.notification_channel_prayer_voice_name),
+                LocaleManager.applyLocale(context).getString(R.string.notification_channel_prayer_voice_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = context.getString(R.string.notification_channel_prayer_voice_desc)
+                description = LocaleManager.applyLocale(context).getString(R.string.notification_channel_prayer_voice_desc)
                 setShowBadge(true)
                 setSound(soundUri, audioAttributes)
             }
@@ -119,9 +120,9 @@ object NotificationHelper {
         )
 
         val localizedPrayerName = getNotificationPrayerName(context, prayerName)
-        val title = context.getString(R.string.notification_title_format, localizedPrayerName)
-        val text = context.getString(R.string.notification_text_format, prayerTime, cityName)
-        val bigText = context.getString(R.string.notification_big_text_format, localizedPrayerName, prayerTime, cityName)
+        val title = LocaleManager.applyLocale(context).getString(R.string.notification_title_format, localizedPrayerName)
+        val text = LocaleManager.applyLocale(context).getString(R.string.notification_text_format, prayerTime, cityName)
+        val bigText = LocaleManager.applyLocale(context).getString(R.string.notification_big_text_format, localizedPrayerName, prayerTime, cityName)
 
         val prayerColor = getPrayerColor(prayerName)
         val largeIconBitmap = getBitmapFromVectorDrawable(context, getIconResId(prayerName), prayerColor)
@@ -155,7 +156,7 @@ object NotificationHelper {
             context = context,
             prayerName = PrayerName.OGLE,
             prayerTime = "13:05",
-            cityName = context.getString(R.string.test_notification_city),
+            cityName = LocaleManager.applyLocale(context).getString(R.string.test_notification_city),
             notificationId = TEST_NOTIFICATION_ID,
             voiceEnabled = true
         )
@@ -208,7 +209,7 @@ object NotificationHelper {
             PrayerName.AKSAM -> R.string.notification_prayer_aksam
             PrayerName.YATSI -> R.string.notification_prayer_yatsi
         }
-        return context.getString(resId)
+        return LocaleManager.applyLocale(context).getString(resId)
     }
 
     private fun getPrayerColor(prayerName: PrayerName): Int {

@@ -3,6 +3,9 @@ package co.gorkem.namaz.wear.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -12,6 +15,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,11 +70,24 @@ fun WearQiblaCalibrationIndicator(
     modifier: Modifier = Modifier
 ) {
     if (visible) {
-        Icon(
-            imageVector = Icons.Default.CompassCalibration,
-            contentDescription = stringResource(co.gorkem.namaz.wear.R.string.wear_calibration_required),
-            tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f),
-            modifier = modifier.size(16.dp)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = modifier
+        ) {
+            Icon(
+                imageVector = Icons.Default.CompassCalibration,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.9f),
+                modifier = Modifier.size(14.dp)
+            )
+            androidx.compose.foundation.layout.Spacer(Modifier.width(4.dp))
+            Text(
+                text = stringResource(co.gorkem.namaz.wear.R.string.wear_calibration_hint),
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                maxLines = 1
+            )
+        }
     }
 }
