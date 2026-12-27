@@ -59,26 +59,26 @@ private fun buildOledColorScheme(
 
 // 0: Emerald Oasis
 val EmeraldColorScheme = buildOledColorScheme(
-    primary = Color(0xFF3B6053),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF1F2E2A),
-    onPrimaryContainer = Color(0xFFE6E6E6),
-    primaryDim = Color(0xFF9BBFB3),
-    secondary = Color(0xFFB4C7B3),
-    onSecondary = Color(0xFF1F3021),
-    secondaryContainer = Color(0xFF1F2E2A),
-    onSecondaryContainer = Color(0xFFE6E6E6),
-    secondaryDim = Color(0xFFB4C7B3),
-    tertiary = Color(0xFFE8C462),
-    onTertiary = Color(0xFF402D00),
-    tertiaryContainer = Color(0xFF5C4300),
-    onTertiaryContainer = Color(0xFFFFDEA1),
-    tertiaryDim = Color(0xFFE8C462),
-    surface = Color(0xFF1A1D1D),
-    onSurface = Color(0xFFE6E6E6),
-    onSurfaceVariant = Color(0xFF909090),
-    outline = Color(0xFF5A6B64),
-    outlineVariant = Color(0xFF3C4D46)
+    primary = Color(0xFF8FD3B6),
+    onPrimary = Color(0xFF06251C),
+    primaryContainer = Color(0xFF14332A),
+    onPrimaryContainer = Color(0xFFDDF3E8),
+    primaryDim = Color(0xFF5DA98D),
+    secondary = Color(0xFFE3C78F),
+    onSecondary = Color(0xFF3A2A0A),
+    secondaryContainer = Color(0xFF2B2418),
+    onSecondaryContainer = Color(0xFFF5E7CB),
+    secondaryDim = Color(0xFFB99A61),
+    tertiary = Color(0xFFE0B86A),
+    onTertiary = Color(0xFF3A2600),
+    tertiaryContainer = Color(0xFF4A3614),
+    onTertiaryContainer = Color(0xFFFFE3B0),
+    tertiaryDim = Color(0xFFC29A4F),
+    surface = Color(0xFF12211C),
+    onSurface = Color(0xFFEDE6D8),
+    onSurfaceVariant = Color(0xFFB3BDB5),
+    outline = Color(0xFF81938A),
+    outlineVariant = Color(0xFF3A4E45)
 )
 
 // 1: Sapphire Night

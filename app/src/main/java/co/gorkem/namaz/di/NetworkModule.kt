@@ -1,7 +1,7 @@
 package co.gorkem.namaz.di
 
+import co.gorkem.namaz.core.offline.DiyanetOfflineEngine
 import co.gorkem.namaz.data.remote.api.AladhanApiService
-import co.gorkem.namaz.data.remote.api.ImsakiyemApiService
 import co.gorkem.namaz.data.remote.api.NominatimApiService
 // ... rest of imports are standard ...
 
@@ -21,7 +21,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val IMSAKIYEM_BASE_URL = "https://ezanvakti.imsakiyem.com/"
     private const val NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org/"
 
     @Provides
@@ -45,22 +44,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(IMSAKIYEM_BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideImsakiyemApiService(retrofit: Retrofit): ImsakiyemApiService {
-        return retrofit.create(ImsakiyemApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
     fun provideAladhanApiService(okHttpClient: OkHttpClient): AladhanApiService {
         return Retrofit.Builder()
             .baseUrl("https://api.aladhan.com/v1/")
@@ -70,6 +53,10 @@ object NetworkModule {
             .create(AladhanApiService::class.java)
     }
 
+
+    @Provides
+    @Singleton
+    fun provideDiyanetOfflineEngine(): DiyanetOfflineEngine = DiyanetOfflineEngine()
 
     @Provides
     @Singleton

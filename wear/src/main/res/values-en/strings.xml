@@ -52,4 +52,9 @@
     <string name="wear_preview_countdown">-1h 30m</string>
     <string name="wear_preview_next_detail">15:30 • -1h 30m</string>
     <string name="wear_qibla_compass_desc">Qibla compass, %1$d degrees off</string>
+    <string name="wear_qada">Qada</string>
+    <string name="wear_qada_total">Total Qada Debt</string>
+    <string name="wear_qada_decrease">Decrease debt</string>
+    <string name="wear_qada_increase">Increase debt</string>
+    <string name="wear_qada_hint">Syncs automatically with your phone</string>
 </resources>

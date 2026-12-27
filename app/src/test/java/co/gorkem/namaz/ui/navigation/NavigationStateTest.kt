@@ -16,10 +16,9 @@ class NavigationStateTest {
 
     private val topLevelRoutes = setOf<NavKey>(
         AppRoute.Times,
-        AppRoute.Qibla,
         AppRoute.Zikirmatik,
-        AppRoute.Calendar,
-        AppRoute.Settings
+        AppRoute.Qada,
+        AppRoute.Qibla
     )
 
     @Before
@@ -75,8 +74,8 @@ class NavigationStateTest {
 
     @Test
     fun goBack_fromTopLevelNonStartRoute_returnsToStartRoute() {
-        navigator.navigate(AppRoute.Calendar)
-        assertEquals(AppRoute.Calendar, navigationState.topLevelRoute)
+        navigator.navigate(AppRoute.Zikirmatik)
+        assertEquals(AppRoute.Zikirmatik, navigationState.topLevelRoute)
 
         val handled = navigator.goBack()
         assertTrue(handled)
@@ -97,8 +96,8 @@ class NavigationStateTest {
         val timesStack = navigationState.backStacks[AppRoute.Times]!!
         assertEquals(listOf(AppRoute.Times, AppRoute.CitySelection), timesStack)
 
-        navigator.navigate(AppRoute.Settings)
-        assertEquals(AppRoute.Settings, navigationState.topLevelRoute)
+        navigator.navigate(AppRoute.Qada)
+        assertEquals(AppRoute.Qada, navigationState.topLevelRoute)
 
         navigator.navigate(AppRoute.Times)
         assertEquals(AppRoute.Times, navigationState.topLevelRoute)
@@ -106,13 +105,12 @@ class NavigationStateTest {
     }
 
     @Test
-    fun allFiveTabs_canBeNavigatedTo() {
+    fun allFourTabs_canBeNavigatedTo() {
         val tabs = listOf(
             AppRoute.Times,
-            AppRoute.Qibla,
             AppRoute.Zikirmatik,
-            AppRoute.Calendar,
-            AppRoute.Settings
+            AppRoute.Qada,
+            AppRoute.Qibla
         )
 
         for (tab in tabs) {

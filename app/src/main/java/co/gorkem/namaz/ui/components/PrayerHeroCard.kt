@@ -83,11 +83,19 @@ fun PrayerHeroCard(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.16f),
-                            Color.Black.copy(alpha = 0.46f)
+                            Color.Black.copy(alpha = 0.10f),
+                            Color.Black.copy(alpha = 0.42f)
                         )
                     )
                 )
+        )
+        OrnamentStar(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 8.dp, end = 8.dp)
+                .size(148.dp),
+            color = co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft.copy(alpha = 0.17f),
+            strokeWidth = 2.2f
         )
         Column(
             modifier = Modifier
@@ -111,14 +119,14 @@ fun PrayerHeroCard(
                     Text(
                         text = hijriDate,
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.65f),
+                        color = co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft,
                         maxLines = 1,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -139,8 +147,8 @@ fun PrayerHeroCard(
                 )
                 Text(
                     text = stringResource(R.string.home_in_prayer_time),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.72f),
                     textAlign = TextAlign.Center
                 )
                 Row(
@@ -149,19 +157,19 @@ fun PrayerHeroCard(
                 ) {
                     Text(
                         text = dashboard.currentPeriod.startTime.format(TIME_FORMAT),
-                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                        color = Color.White.copy(alpha = 0.65f)
+                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        color = Color.White.copy(alpha = 0.72f)
                     )
                     Box(
                         modifier = Modifier
                             .size(4.dp)
                             .clip(MaterialTheme.shapes.small)
-                            .background(Color.White.copy(alpha = 0.4f))
+                            .background(co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft.copy(alpha = 0.8f))
                     )
                     Text(
                         text = dashboard.currentPeriod.endTime.format(TIME_FORMAT),
-                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                        color = Color.White.copy(alpha = 0.65f)
+                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        color = Color.White.copy(alpha = 0.72f)
                     )
                 }
             }
@@ -169,9 +177,9 @@ fun PrayerHeroCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
+                    .padding(vertical = 6.dp)
                     .height(1.dp)
-                    .background(Color.White.copy(alpha = 0.15f))
+                    .background(co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft.copy(alpha = 0.30f))
             )
 
             if (ramadanCounters != null) {
@@ -186,12 +194,13 @@ fun PrayerHeroCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
                             text = stringResource(R.string.home_next_prayer),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = co.gorkem.namaz.ui.theme.ZumrutPalette.BrassSoft
                         )
                         AnimatedContent(
                             targetState = dashboard.nextPrayer.prayerName,
@@ -210,6 +219,11 @@ fun PrayerHeroCard(
                                 color = Color.White
                             )
                         }
+                        Text(
+                            text = dashboard.nextPrayer.prayerTime,
+                            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
                     }
 
                     CountdownDisplay(

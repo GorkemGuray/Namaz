@@ -44,4 +44,7 @@ object RoomModule {
     fun provideQadaPrayerDao(database: NamazDatabase): co.gorkem.namaz.data.local.room.QadaPrayerDao {
         return database.qadaPrayerDao()
     }
+    @Provides
+    @Singleton
+    fun provideQadaHistoryDao(database: NamazDatabase) = database.qadaHistoryDao()
 }

@@ -10,20 +10,17 @@ import co.gorkem.namaz.core.AladhanMeta
 import co.gorkem.namaz.core.AladhanMonth
 import co.gorkem.namaz.core.AladhanResponse
 import co.gorkem.namaz.core.AladhanTimings
-import co.gorkem.namaz.wear.data.remote.api.ImsakiyemApiService
-import co.gorkem.namaz.wear.data.remote.dto.DayPrayerDto
-import co.gorkem.namaz.wear.data.remote.dto.DistrictDto
-import co.gorkem.namaz.wear.data.remote.dto.DistrictSearchResponse
-import co.gorkem.namaz.wear.data.remote.dto.PrayerTimesDto
-import co.gorkem.namaz.wear.data.remote.dto.PrayerTimesResponse
+import co.gorkem.namaz.core.offline.DiyanetOfflineEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class WearPrayerRepositoryTest {
@@ -78,66 +75,14 @@ class WearPrayerRepositoryTest {
         }
     }
 
-    private class FakeImsakiyemApiService : ImsakiyemApiService {
-        var called = false
-        var lastDistrictId: String? = null
-        var shouldThrow = false
-        var success = true
-        var searchResults = listOf(DistrictDto(id = "9548", name = "Silivri"))
-
-        override suspend fun searchDistricts(query: String, countryId: Int): DistrictSearchResponse {
-            if (shouldThrow) {
-                throw RuntimeException("Search failed")
-            }
-            return DistrictSearchResponse(
-                success = true,
-                code = 200,
-                message = "Success",
-                data = searchResults
-            )
-        }
-
-        override suspend fun getMonthlyPrayerTimes(districtId: String): PrayerTimesResponse {
-            called = true
-            lastDistrictId = districtId
-            if (shouldThrow) {
-                throw RuntimeException("Imsakiyem network failure")
-            }
-            if (!success) {
-                return PrayerTimesResponse(success = false, code = 500, message = "Server error", data = emptyList())
-            }
-
-            val todayIso = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-            val dayData = DayPrayerDto(
-                date = "${todayIso}T00:00:00",
-                times = PrayerTimesDto(
-                    imsak = "05:40",
-                    gunes = "07:05",
-                    ogle = "12:50",
-                    ikindi = "15:35",
-                    aksam = "18:20",
-                    yatsi = "19:50"
-                )
-            )
-            return PrayerTimesResponse(
-                success = true,
-                code = 200,
-                message = "Success",
-                data = listOf(dayData)
-            )
-        }
-    }
-
     @Test
     fun dataSource0_callsAladhanApi_andEmitsMappedPrayers() = runBlocking {
         val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
+        val repository = WearPrayerRepository(aladhanApi, DiyanetOfflineEngine())
 
         val result = repository.loadStandalone(dataSource = 0).first()
 
         assertTrue(aladhanApi.called)
-        assertFalse(imsakiyemApi.called)
         assertTrue(result.isSuccess)
         val prayers = result.getOrThrow()
         assertEquals(6, prayers.size)
@@ -146,130 +91,85 @@ class WearPrayerRepositoryTest {
     }
 
     @Test
-    fun dataSource1_callsImsakiyemApi_andEmitsMappedPrayers() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.loadStandalone(districtId = "9541", dataSource = 1).first()
-
-        assertTrue(imsakiyemApi.called)
-        assertEquals("9541", imsakiyemApi.lastDistrictId)
-        assertFalse(aladhanApi.called)
-        assertTrue(result.isSuccess)
-        val prayers = result.getOrThrow()
-        assertEquals(6, prayers.size)
-        assertEquals("05:40", prayers.find { it.name == "IMSAK" }?.time)
-        assertEquals("18:20", prayers.find { it.name == "AKSAM" }?.time)
-    }
-
-    @Test
-    fun dataSource1_withEmptyDistrictId_usesDefaultDistrictId() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.loadStandalone(districtId = "", dataSource = 1).first()
-
-        assertTrue(imsakiyemApi.called)
-        assertEquals(WearPrayerRepository.DEFAULT_DISTRICT_ID, imsakiyemApi.lastDistrictId)
-        assertTrue(result.isSuccess)
-    }
-
-    @Test
-    fun dataSource1_apiError_emitsFailure() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService().apply { success = false }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.loadStandalone(dataSource = 1).first()
-
-        assertTrue(result.isFailure)
-    }
-
-    @Test
-    fun dataSource1_networkException_emitsFailure() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService().apply { shouldThrow = true }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.loadStandalone(dataSource = 1).first()
-
-        assertTrue(result.isFailure)
-    }
-
-    @Test
-    fun dataSource0_apiError_emitsFailure() = runBlocking {
-        val aladhanApi = FakeAladhanApiService().apply { errorCode = 500 }
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.loadStandalone(dataSource = 0).first()
-
-        assertTrue(result.isFailure)
-    }
-
-    @Test
-    fun getPrayerTimesFromApi_defaultsToDataSource0() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val result = repository.getPrayerTimesFromApi().first()
-
-        assertTrue(aladhanApi.called)
-        assertFalse(imsakiyemApi.called)
-        assertTrue(result.isSuccess)
-    }
-
-    @Test
-    fun findDistrictId_returnsIdWhenAvailable() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val id = repository.findDistrictId("Silivri")
-
-        assertEquals("9548", id)
-    }
-
-    @Test
-    fun dataSource2_usesLocalCalculatorWithoutNetwork() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService()
-        val repository = WearPrayerRepository(
-            aladhanApi,
-            imsakiyemApi,
-            co.gorkem.namaz.core.calculator.PrayerTimeCalculator()
-        )
+    fun dataSource0_fallsBackToOfflineDiyanet_whenApiFails() = runBlocking {
+        val aladhanApi = FakeAladhanApiService().apply { shouldThrow = true }
+        val engine = DiyanetOfflineEngine()
+        val repository = WearPrayerRepository(aladhanApi, engine)
 
         val result = repository.loadStandalone(
-            latitude = 41.0082,
-            longitude = 28.9784,
-            method = 13,
-            school = 0,
+            latitude = 41.0730,
+            longitude = 29.0100,
+            districtId = "İstanbul|Üsküdar",
+            dataSource = 0,
+            timezone = "Europe/Istanbul"
+        ).first()
+
+        assertTrue(aladhanApi.called)
+        assertTrue(result.isSuccess)
+        val expected = engine.timesForDistrict(
+            LocalDate.now(ZoneId.of("Europe/Istanbul")),
+            "İstanbul",
+            "Üsküdar",
+            ZoneId.of("Europe/Istanbul")
+        )!!
+        val prayers = result.getOrThrow()
+        assertEquals(expected.imsak, prayers.find { it.name == "IMSAK" }?.time)
+        assertEquals(expected.yatsi, prayers.find { it.name == "YATSI" }?.time)
+    }
+
+    @Test
+    fun dataSource2_usesOfflineDiyanet_withoutCallingAladhan() = runBlocking {
+        val aladhanApi = FakeAladhanApiService()
+        val engine = DiyanetOfflineEngine()
+        val repository = WearPrayerRepository(aladhanApi, engine)
+
+        val result = repository.loadStandalone(
+            latitude = 41.0730,
+            longitude = 29.0100,
+            districtId = "İstanbul|Silivri",
+            dataSource = 2,
+            timezone = "Europe/Istanbul"
+        ).first()
+
+        assertFalse(aladhanApi.called)
+        assertTrue(result.isSuccess)
+        val expected = engine.timesForDistrict(
+            LocalDate.now(ZoneId.of("Europe/Istanbul")),
+            "İstanbul",
+            "Silivri",
+            ZoneId.of("Europe/Istanbul")
+        )!!
+        val prayers = result.getOrThrow()
+        assertEquals(expected.imsak, prayers.find { it.name == "IMSAK" }?.time)
+        assertEquals(expected.aksam, prayers.find { it.name == "AKSAM" }?.time)
+    }
+
+    @Test
+    fun findDistrictId_resolvesTurkishDistrictsOffline() = runBlocking {
+        val repository = WearPrayerRepository(FakeAladhanApiService(), DiyanetOfflineEngine())
+
+        assertEquals("İstanbul|Silivri", repository.findDistrictId("Silivri"))
+        assertEquals("İstanbul|Üsküdar", repository.findDistrictId("uskudar"))
+        assertNull(repository.findDistrictId("Atlantis"))
+    }
+
+    @Test
+    fun loadStandalone_withEmptyLocation_fallsBackToIstanbulDefaults() = runBlocking {
+        val aladhanApi = FakeAladhanApiService().apply { errorCode = 500 }
+        val engine = DiyanetOfflineEngine()
+        val repository = WearPrayerRepository(aladhanApi, engine)
+
+        val result = repository.loadStandalone(
+            latitude = 0.0,
+            longitude = 0.0,
+            districtId = "legacy-numeric-id",
             dataSource = 2,
             timezone = "Europe/Istanbul"
         ).first()
 
         assertTrue(result.isSuccess)
-        assertFalse(aladhanApi.called)
-        assertFalse(imsakiyemApi.called)
-        val items = result.getOrThrow()
-        assertEquals(listOf("IMSAK", "GUNES", "OGLE", "IKINDI", "AKSAM", "YATSI"), items.map { it.name })
-        items.forEach { item ->
-            assertTrue(Regex("^\\d{2}:\\d{2}$").matches(item.time))
-        }
-    }
-
-    @Test
-    fun findDistrictId_returnsNullOnException() = runBlocking {
-        val aladhanApi = FakeAladhanApiService()
-        val imsakiyemApi = FakeImsakiyemApiService().apply { shouldThrow = true }
-        val repository = WearPrayerRepository(aladhanApi, imsakiyemApi, co.gorkem.namaz.core.calculator.PrayerTimeCalculator())
-
-        val id = repository.findDistrictId("Unknown")
-
-        assertNull(id)
+        val prayers = result.getOrThrow()
+        assertEquals(6, prayers.size)
+        assertNotNull(prayers.firstOrNull { it.time.matches(Regex("\\d{2}:\\d{2}")) })
     }
 }

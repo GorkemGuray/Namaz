@@ -28,6 +28,7 @@ import co.gorkem.namaz.service.WearNextPrayer
 import co.gorkem.namaz.service.WearPrayerData
 import co.gorkem.namaz.service.WearPrayerItem
 import co.gorkem.namaz.service.WearSyncManager
+import co.gorkem.namaz.service.NotificationHelper
 import co.gorkem.namaz.util.DateTimeUtils
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -97,6 +98,9 @@ class HomeViewModel @Inject constructor(
     private val _shouldPromptNotifications = MutableStateFlow(false)
     val shouldPromptNotifications: StateFlow<Boolean> = _shouldPromptNotifications.asStateFlow()
 
+    private val _dataSource = MutableStateFlow(0)
+    val dataSource: StateFlow<Int> = _dataSource.asStateFlow()
+
     private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
     private fun isBackgroundPromptDismissed(): Boolean = uiPrefs.getBoolean("bg_location_prompt_dismissed", false)
 
@@ -105,6 +109,7 @@ class HomeViewModel @Inject constructor(
     private var dashboardRefreshJob: Job? = null
     private var prayerTimesJob: Job? = null
     private var lastDashboardDate: LocalDate? = null
+    private var lastOngoingKey: String? = null
 
     init {
         viewModelScope.launch {
@@ -125,6 +130,8 @@ class HomeViewModel @Inject constructor(
                 val themeChanged = lastTheme != -1 && prefs.appTheme != lastTheme
 
                 currentPreferences = prefs
+                _dataSource.value = prefs.activeDataSource
+                updateOngoingNotification(prefs)
                 _shouldPromptNotifications.value = !prefs.notificationsEnabled &&
                     !uiPrefs.getBoolean("notification_prompt_dismissed", false)
                 lastNotificationsEnabled = prefs.notificationsEnabled
@@ -295,6 +302,7 @@ class HomeViewModel @Inject constructor(
                                 today = resolvedToday,
                                 zone = resolvedZone
                             )
+                            updateOngoingNotification()
                             refreshDashboard()
                             startDashboardRefresh()
                             NamazWidgetUpdater.update(context)
@@ -353,6 +361,7 @@ class HomeViewModel @Inject constructor(
         val now = LocalTime.now(zone)
 
         _nextPrayer.value = getNextPrayerUseCase(today, now = now, today = todayDate, zone = zone)
+        updateOngoingNotification()
 
         val tomorrowKey = todayDate.plusDays(1).format(DateTimeUtils.DATE_FORMATTER)
         val tomorrow = _prayerTimes.value.find { it.date == tomorrowKey }
@@ -365,6 +374,27 @@ class HomeViewModel @Inject constructor(
             zone = zone
         )
         _specialDay.value = getSpecialDayUseCase(todayDate)
+    }
+
+    private fun updateOngoingNotification(prefs: UserPreferences = currentPreferences) {
+        if (!prefs.ongoingNotificationEnabled) {
+            if (lastOngoingKey != null) {
+                lastOngoingKey = null
+                NotificationHelper.cancelOngoingNotification(context)
+            }
+            return
+        }
+        val np = _nextPrayer.value ?: return
+        val key = "${np.prayerName.name}|${np.targetPrayerTimeInMillis}|${_locationInfo.value.formattedName}"
+        if (key == lastOngoingKey) return
+        lastOngoingKey = key
+        NotificationHelper.showOngoingPrayerNotification(
+            context = context,
+            prayerName = np.prayerName,
+            prayerTime = np.prayerTime,
+            targetTimeMillis = np.targetPrayerTimeInMillis,
+            cityName = _locationInfo.value.formattedName
+        )
     }
 
     private fun startDashboardRefresh() {

@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -123,10 +124,10 @@ private fun ModeTab(
         onClick = onClick,
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        shape = MaterialTheme.shapes.large
+        shape = CircleShape,
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
@@ -293,10 +294,12 @@ private fun FreeZikirCounter(
             targetCount = selected.targetCount,
             animatedProgress = progress,
             onClick = {
-                vibrate(context, isTargetReached = selected.targetCount > 0 && selected.currentCount + 1 >= selected.targetCount)
+                val next = selected.currentCount + 1
+                val reached = selected.targetCount > 0 && next % selected.targetCount == 0
+                vibrate(context, isTargetReached = reached)
                 viewModel.increment()
             },
-            modifier = Modifier.size(180.dp)
+            modifier = Modifier.size(232.dp)
         )
 
         Spacer(modifier = Modifier.height(8.dp))

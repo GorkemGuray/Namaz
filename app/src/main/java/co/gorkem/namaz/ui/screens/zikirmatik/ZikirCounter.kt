@@ -107,9 +107,12 @@ fun ZikirCounter(
                         targetCount = target,
                         animatedProgress = animatedProgress,
                         onClick = {
-                            vibrate(context, isTargetReached = false)
+                            val nextCount = currentCount + 1
+                            val reached = target > 0 && nextCount % target == 0
+                            vibrate(context, isTargetReached = reached)
                             onIncrement()
-                        }
+                        },
+                        modifier = Modifier.size(150.dp)
                     )
 
                     FilledTonalIconButton(

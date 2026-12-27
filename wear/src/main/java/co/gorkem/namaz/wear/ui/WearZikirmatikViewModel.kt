@@ -133,12 +133,8 @@ class WearZikirmatikViewModel @Inject constructor(
     fun incrementFree() {
         viewModelScope.launch {
             context.wearZikirDataStore.edit { prefs ->
-                val target = prefs[FREE_TARGET_KEY] ?: 0
                 val current = prefs[FREE_COUNT_KEY] ?: 0
-                val newCount = current + 1
-                if (target == 0 || newCount <= target) {
-                    prefs[FREE_COUNT_KEY] = newCount
-                }
+                prefs[FREE_COUNT_KEY] = current + 1
             }
         }
     }

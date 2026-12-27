@@ -34,4 +34,12 @@ class ToggleQadaUseCase @Inject constructor(
     suspend fun resetAll() {
         repository.deleteAll()
     }
+
+    suspend fun undoDecrement(prayerName: String): Boolean = repository.undoComplete(prayerName)
+
+    suspend fun undoIncrement(prayerName: String): Boolean = repository.undoAdd(prayerName)
+
+    suspend fun addDebtToAll(count: Int) {
+        repository.addDebtToAll(count)
+    }
 }

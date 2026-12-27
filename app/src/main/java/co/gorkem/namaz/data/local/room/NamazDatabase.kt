@@ -6,7 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 
 @Database(
-    entities = [PrayerTimeEntity::class, ZikirEntity::class, QadaPrayerEntity::class],
+    entities = [PrayerTimeEntity::class, ZikirEntity::class, QadaPrayerEntity::class, QadaHistoryEntity::class],
     version = NamazDatabase.VERSION,
     exportSchema = true
 )
@@ -14,9 +14,10 @@ abstract class NamazDatabase : RoomDatabase() {
     abstract fun prayerTimeDao(): PrayerTimeDao
     abstract fun zikirDao(): ZikirDao
     abstract fun qadaPrayerDao(): QadaPrayerDao
+    abstract fun qadaHistoryDao(): QadaHistoryDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
         const val LOCAL_CALCULATION_DATA_SOURCE = 2
     }
 }
@@ -44,6 +45,13 @@ object NamazDatabaseMigrations {
             to = 6,
             statements = listOf(
                 "CREATE TABLE IF NOT EXISTS `qada_prayers` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `prayerName` TEXT NOT NULL, `dateMillis` INTEGER NOT NULL, `isDone` INTEGER NOT NULL)"
+            )
+        ),
+        MigrationSpec(
+            from = 7,
+            to = 8,
+            statements = listOf(
+                "CREATE TABLE IF NOT EXISTS `qada_history` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `prayerName` TEXT NOT NULL, `delta` INTEGER NOT NULL, `timestampMillis` INTEGER NOT NULL, `source` TEXT NOT NULL)"
             )
         ),
         MigrationSpec(

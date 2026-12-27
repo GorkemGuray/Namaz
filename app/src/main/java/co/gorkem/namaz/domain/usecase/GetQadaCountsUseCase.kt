@@ -1,6 +1,7 @@
 package co.gorkem.namaz.domain.usecase
 
 import co.gorkem.namaz.domain.model.PrayerName
+import co.gorkem.namaz.domain.model.QadaHistoryEntry
 import co.gorkem.namaz.domain.repository.QadaRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -19,4 +20,6 @@ class GetQadaCountsUseCase @Inject constructor(
     fun getCount(prayer: PrayerName): Flow<Int> {
         return repository.getCountByPrayer(prayer.name)
     }
+
+    fun history(limit: Int = 30): Flow<List<QadaHistoryEntry>> = repository.getHistory(limit)
 }

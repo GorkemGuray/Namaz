@@ -29,6 +29,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val NOTIFICATION_PERMISSION_REQUESTED = booleanPreferencesKey("notification_permission_requested")
         val NOTIFICATION_MINUTES_BEFORE = intPreferencesKey("notification_minutes_before")
         val PRAYER_VOICE_ENABLED = booleanPreferencesKey("prayer_voice_enabled")
+        val FULL_SCREEN_ALARM_ENABLED = booleanPreferencesKey("full_screen_alarm_enabled")
+        val ONGOING_NOTIFICATION_ENABLED = booleanPreferencesKey("ongoing_notification_enabled")
         val CALCULATION_METHOD = intPreferencesKey("calculation_method")
         val SCHOOL = intPreferencesKey("school")
         val USE_LOCAL_CALCULATION = booleanPreferencesKey("use_local_calculation")
@@ -67,10 +69,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 notificationPermissionRequested = prefs[NOTIFICATION_PERMISSION_REQUESTED] ?: false,
                 notificationMinutesBefore = prefs[NOTIFICATION_MINUTES_BEFORE] ?: 15,
                 prayerVoiceEnabled = prefs[PRAYER_VOICE_ENABLED] ?: false,
+                fullScreenAlarmEnabled = prefs[FULL_SCREEN_ALARM_ENABLED] ?: true,
+                ongoingNotificationEnabled = prefs[ONGOING_NOTIFICATION_ENABLED] ?: false,
                 calculationMethod = prefs[CALCULATION_METHOD] ?: 13,
                 school = prefs[SCHOOL] ?: 0,
                 useLocalCalculation = prefs[USE_LOCAL_CALCULATION] ?: false,
-                dataSource = prefs[DATA_SOURCE] ?: 0,
+                dataSource = (prefs[DATA_SOURCE] ?: 0).let { if (it == 1) 0 else it },
                 language = prefs[LANGUAGE] ?: "tr",
                 appTheme = prefs[APP_THEME] ?: 0,
                 manualCityName = prefs[MANUAL_CITY_NAME] ?: "",
@@ -106,6 +110,14 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         dataStore.edit { prefs -> prefs[PRAYER_VOICE_ENABLED] = enabled }
     }
 
+    override suspend fun setFullScreenAlarmEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[FULL_SCREEN_ALARM_ENABLED] = enabled }
+    }
+
+    override suspend fun setOngoingNotificationEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[ONGOING_NOTIFICATION_ENABLED] = enabled }
+    }
+
     override suspend fun setCalculationMethod(method: Int) {
         dataStore.edit { prefs -> prefs[CALCULATION_METHOD] = method }
     }
@@ -126,9 +138,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setDataSource(source: Int) {
+        val normalized = if (source == 2) 2 else 0
         dataStore.edit { prefs ->
-            prefs[DATA_SOURCE] = source
-            prefs[USE_LOCAL_CALCULATION] = (source == 2)
+            prefs[DATA_SOURCE] = normalized
+            prefs[USE_LOCAL_CALCULATION] = (normalized == 2)
         }
     }
 

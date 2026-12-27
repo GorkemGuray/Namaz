@@ -23,9 +23,9 @@ import co.gorkem.namaz.domain.model.PrayerName
  * Feels like: cool air, silence, first hint of light beneath the clouds.
  */
 private val ImsakGradient = listOf(
-    Color(0xFF232336),   // top: deep muted indigo (night still above)
-    Color(0xFF4A4055),   // middle: dusty purple-mauve
-    Color(0xFF8A7A7A)    // bottom: warm dusty rose-grey (horizon glow)
+    Color(0xFF0E1B22),
+    Color(0xFF1D3439),
+    Color(0xFF6B5E4A)
 )
 
 /**
@@ -34,9 +34,9 @@ private val ImsakGradient = listOf(
  * Feels like: fresh morning air, golden light touching rooftops.
  */
 private val GunesGradient = listOf(
-    Color(0xFF3A4A5A),   // top: cool slate blue
-    Color(0xFF7A8A8A),   // middle: misty blue-grey
-    Color(0xFFC9A87C)    // bottom: soft warm sand
+    Color(0xFF22403C),
+    Color(0xFF56756A),
+    Color(0xFFD8B076)
 )
 
 /**
@@ -45,9 +45,9 @@ private val GunesGradient = listOf(
  * Feels like: open sky, calm, bright but not harsh.
  */
 private val OgleGradient = listOf(
-    Color(0xFF4A6A8A),   // top: soft cerulean
-    Color(0xFF7AA0B8),   // middle: airy sky blue
-    Color(0xFFB8D0D8)    // bottom: very pale blue-grey
+    Color(0xFF1F4E4A),
+    Color(0xFF3F7A70),
+    Color(0xFF7FA79B)
 )
 
 /**
@@ -56,9 +56,9 @@ private val OgleGradient = listOf(
  * Feels like: long shadows, warm light on walls, peaceful.
  */
 private val IkindiGradient = listOf(
-    Color(0xFF5A6A7A),   // top: cool grey-blue
-    Color(0xFF8A8A7A),   // middle: warm grey-taupe
-    Color(0xFFC4A882)    // bottom: soft muted gold
+    Color(0xFF24423E),
+    Color(0xFF5F6650),
+    Color(0xFFC2A165)
 )
 
 /**
@@ -68,9 +68,9 @@ private val IkindiGradient = listOf(
  * Feels like: the day's last breath, calm, melancholic beauty.
  */
 private val AksamGradient = listOf(
-    Color(0xFF3A2A3A),   // top: deep dusty purple-brown
-    Color(0xFF6A4A5A),   // middle: dusty mauve
-    Color(0xFF9A7A6A)    // bottom: dusty rose-taupe
+    Color(0xFF2A1F2A),
+    Color(0xFF5A3C44),
+    Color(0xFF9C7350)
 )
 
 /**
@@ -79,15 +79,15 @@ private val AksamGradient = listOf(
  * Feels like: quiet, starlight, cool air.
  */
 private val YatsiGradient = listOf(
-    Color(0xFF0A0A15),   // top: near-black
-    Color(0xFF1A1A2A),   // middle: deep navy
-    Color(0xFF2E2E40)    // bottom: soft deep blue-grey
+    Color(0xFF07110F),
+    Color(0xFF10251F),
+    Color(0xFF1D3A32)
 )
 
 private val DefaultGradient = listOf(
-    Color(0xFF2A2A3A),
-    Color(0xFF3A3A4A),
-    Color(0xFF4A4A5A)
+    Color(0xFF0E3B32),
+    Color(0xFF145B48),
+    Color(0xFF1D6D58)
 )
 
 // ============================================================================

@@ -9,6 +9,8 @@ interface UserPreferencesRepository {
     suspend fun setNotificationPermissionRequested(requested: Boolean)
     suspend fun setNotificationMinutesBefore(minutes: Int)
     suspend fun setPrayerVoiceEnabled(enabled: Boolean)
+    suspend fun setFullScreenAlarmEnabled(enabled: Boolean) = Unit
+    suspend fun setOngoingNotificationEnabled(enabled: Boolean) = Unit
     suspend fun setCalculationMethod(method: Int)
     suspend fun setSchool(school: Int)
     suspend fun setUseLocalCalculation(enabled: Boolean)

@@ -1,7 +1,7 @@
 package co.gorkem.namaz.wear.di
 
 import co.gorkem.namaz.core.AladhanApiService
-import co.gorkem.namaz.wear.data.remote.api.ImsakiyemApiService
+import co.gorkem.namaz.core.offline.DiyanetOfflineEngine
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,8 +17,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object WearNetworkModule {
 
-    private const val IMSAKIYEM_BASE_URL = "https://ezanvakti.imsakiyem.com/"
-
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
@@ -33,19 +31,7 @@ object WearNetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(IMSAKIYEM_BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideImsakiyemApiService(retrofit: Retrofit): ImsakiyemApiService {
-        return retrofit.create(ImsakiyemApiService::class.java)
-    }
+    fun provideDiyanetOfflineEngine(): DiyanetOfflineEngine = DiyanetOfflineEngine()
 
     @Provides
     @Singleton

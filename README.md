@@ -32,14 +32,13 @@ Uygulama yeni sürümü kendisi de haber verir: ana ekrandaki banner veya Ayarla
 
 ## ✨ Öne Çıkan Özellikler
 
-### 🕰️ Konum Bazlı Vakitler — Üç Kaynak
+### 🕰️ Konum Bazlı Vakitler — İki Kaynak
 | # | Kaynak | Kapsam | İnternet |
 |---|--------|--------|:---:|
-| 1 | **Diyanet (İmsakiyem API)** | Türkiye — resmi ilçe bazlı | ✓ |
-| 2 | **Aladhan API** *(varsayılan)* | Dünya geneli — koordinat bazlı | ✓ |
-| 3 | **Lokal Hesaplama** | Cihaz içi astronomik motor | ✗ |
+| 1 | **Aladhan API** *(varsayılan)* | Dünya geneli — resmi API; internet yoksa Diyanet çevrimdışı motoruna düşer | ✓ |
+| 2 | **Diyanet Çevrimdışı** | 81 il / 972 ilçe — cihaz içi Diyanet uyumlu motor (2026–2050) | ✗ |
 
-İnternet yoksa uygulama otomatik olarak lokal hesaplamaya düşer. Türkçe karakter ve büyük/küçük harf sorunları çözülmüştür (`kırklareli`, `üsküdar`, `kadıköy` yazsanız dahi bulur).
+Türkçe karakter ve büyük/küçük harf sorunları çözülmüştür (`kırklareli`, `üsküdar`, `kadıköy` yazsanız dahi bulur); çevrimdışı yerel ilçe araması da çalışır.
 
 <p align="center">
   <img src="website/app_screenshot_home.png" width="240" alt="Ana ekran"/>

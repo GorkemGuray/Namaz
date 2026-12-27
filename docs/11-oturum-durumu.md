@@ -2,6 +2,22 @@
 
 > Bu dosya context özetlenirse/oturum kesilirse kaldığımız yeri ve kuralları hatırlatmak için tutulur. İş bitince güncellenir.
 
+## Güncel Durum — v2.0.0 (Aralık 2026)
+
+> Detaylı v2 planı, tamamlananlar, bilinen sınırlamalar ve dosya haritası: **`docs/14-v2-plan-ve-ilerleme.md`**
+
+- **Sürüm:** 2.0.0 (`app` + `wear` build.gradle fallback `versionName`/`versionCode` güncellendi; release CI etiketiyle override eder).
+- **Alt navigasyon (4 sekme):** Vakitler · Tesbihat · Kaza · Kıble. Ayarlar Vakitler üst barındaki dişli ikonu, Takvim takvim ikonu ile açılır; alt bar sub-route'larda gizlenir; her ikisinde geri oku vardır.
+- **Veri kaynağı:** Imsakiyem tamamen kaldırıldı. `0 = Aladhan (çevrimdışı Diyanet yedekli)`, `2 = Diyanet Çevrimdışı`; eski `1` okunurken `0`'a maplenir.
+- **Offline motor:** `:core/offline/DiyanetOfflineEngine.kt` + `core/src/main/resources/diyanet_offline_db.json` (82 il / 973 ilçe, MIT). App ve Wear APK'ya paketlenir. Testler yeşil.
+- **Kaza:** Yeni Kaza sekmesi, Room v8 `qada_history` defteri, geri al snackbar'ı, tek adımlı borç hesaplama, `QadaDebtCalculator`. 5 vakit (imsak, öğle, ikindi, akşam, yatsı).
+- **Tesbihat:** Medallion sayaç (33 boncuk + tur yayı), serbest sayaçta tur sayımı; kısa/uzun rehberli akış korunur.
+- **Tasarım:** "Zümrüt & Kâğıt" — yeni Emerald token'ları, Playfair Display başlıklar, pirinç süsleme (`OrnamentStar`), `SourceChipRow`.
+- **Alarm/Bildirim:** Tam ekran `PrayerAlarmActivity` (kilit ekranı, Durdur/Ertele, pencere sonu kontrolü), bildirim aksiyonları, sürekli Chronometer bildirimi, iki yeni ayar anahtarı.
+- **Wear:** Offline Diyanet, kaza ekranı + telefonla iki yönlü senkron (`/namaz_qada_data`, `/namaz_qada_action`), medallion/tur sayacı, güncel tema token'ları.
+- **Doğrulama:** `./gradlew test`, `:app:assembleDebug`, `:wear:assembleDebug`, `:app:lintDebug`, `:wear:lintDebug` (0 error), `scripts/check_string_mirror.py` yeşil.
+- **Kaldığı yer / sonraki işler:** `docs/14` "Sonraki Agent İçin Notlar" bölümü (artık yıl motor sınırı, kaza sync kuyruğu, emülatör görsel doğrulama, opsiyonel kaza komplikasyonu).
+
 ## Güncel Durum
 - Son yayın: **v1.3.7** (UI-1..UI-4 kod işleri; imzalı release, sha256, lint 0 error)
 - Branch: `main`, uzak repo: `https://github.com/GorkemGuray/Namaz.git`

@@ -41,4 +41,21 @@ class WearDataLayerParseTest {
         val result = WearDataLayerService.parsePrayerData("")
         assertNull(result)
     }
+
+    @Test
+    fun parsePrayerData_parsesQadaCountsMap() {
+        val json = """
+            {
+                "cityName": "Istanbul",
+                "prayers": [],
+                "qadaCounts": {"IMSAK": 12, "AKSAM": 3}
+            }
+        """.trimIndent()
+
+        val result = WearDataLayerService.parsePrayerData(json)
+        assertNotNull(result)
+        assertEquals(12, result?.qadaCounts?.get("IMSAK"))
+        assertEquals(3, result?.qadaCounts?.get("AKSAM"))
+        assertEquals(null, result?.qadaCounts?.get("YATSI"))
+    }
 }

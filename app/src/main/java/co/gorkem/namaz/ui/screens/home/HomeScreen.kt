@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -67,6 +69,7 @@ import co.gorkem.namaz.ui.components.CountdownTimer
 import co.gorkem.namaz.ui.components.UpdateBanner
 import co.gorkem.namaz.ui.components.PrayerHeroCard
 import co.gorkem.namaz.ui.components.PrayerTimesList
+import co.gorkem.namaz.ui.components.SourceChipRow
 import co.gorkem.namaz.ui.components.SpecialDayBanner
 import co.gorkem.namaz.ui.theme.PillShape
 import co.gorkem.namaz.util.DateTimeUtils
@@ -79,6 +82,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onLocationClick: () -> Unit,
     onNavigateToTesbihat: () -> Unit = {},
+    onNavigateToCalendar: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onPrayerContextChanged: (co.gorkem.namaz.domain.model.PrayerName?) -> Unit = {}
 ) {
@@ -94,6 +98,7 @@ fun HomeScreen(
     val specialDay by viewModel.specialDay.collectAsState()
     val isDefaultLocation by viewModel.isDefaultLocation.collectAsState()
     val shouldPromptNotifications by viewModel.shouldPromptNotifications.collectAsState()
+    val dataSource by viewModel.dataSource.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(dashboard?.currentPeriod?.prayerName) {
@@ -150,20 +155,26 @@ fun HomeScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = stringResource(R.string.home_title),
+                    text = stringResource(R.string.nav_times),
                     style = MaterialTheme.typography.titleLarge
                 )
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.9f)
+                containerColor = MaterialTheme.colorScheme.background
             ),
             actions = {
-                IconButton(onClick = { viewModel.useMyLocation() }) {
+                IconButton(onClick = onNavigateToCalendar) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_my_location),
-                        contentDescription = stringResource(R.string.home_use_my_location),
-                        modifier = Modifier.size(22.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        imageVector = Icons.Rounded.CalendarMonth,
+                        contentDescription = stringResource(R.string.nav_calendar),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onNavigateToSettings) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = stringResource(R.string.nav_settings),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -241,6 +252,12 @@ fun HomeScreen(
                                 ramadanCounters = ramadanCounters,
                                 onLocationClick = onLocationClick,
                                 onCountdownFinished = { viewModel.refreshDashboardImmediately() }
+                            )
+                        }
+                        item {
+                            SourceChipRow(
+                                dataSource = dataSource,
+                                onRefresh = { viewModel.retry() }
                             )
                         }
 

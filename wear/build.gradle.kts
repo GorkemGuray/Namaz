@@ -93,9 +93,9 @@ dependencies {
 }
 
 fun getVersionCode(): Int {
-    return (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 1
+    return (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 2
 }
 
 fun getVersionName(): String {
-    return (project.findProperty("ciVersionName") as? String) ?: "1.0"
+    return (project.findProperty("ciVersionName") as? String) ?: "2.0.0"
 }

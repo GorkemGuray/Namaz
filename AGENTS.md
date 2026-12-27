@@ -6,6 +6,19 @@ Sen uzman bir Android ve Wear OS uygulama geliştiricisisin. Bu proje konum bazl
 
 Uygulama build alıp başarıyla derlenmektedir. Temel özellikler tamamlanmıştır.
 
+### v2.0 Güncel Durum (Aralık 2026) — aşağıdaki eski satırların önüne geçer
+
+- Sürüm **2.0.0**. Detay/ilerleme: `docs/14-v2-plan-ve-ilerleme.md`, odak planı: `docs/13-odakli-karsilastirma-ve-ozgun-tasarim-plani.md`.
+- **Alt navigasyon 4 sekme:** Vakitler · Tesbihat · Kaza · Kıble (`AppRoute`: Times, Zikirmatik, Qada, Qibla top-level). Ayarlar (`Settings`) ve Takvim (`Calendar`) Vakitler üst bar ikonlarından açılan sub-route'lardır; alt bar sub-route'larda gizlenir.
+- **Veri kaynağı:** Imsakiyem kaldırıldı. `dataSource=0` Aladhan (resmi API, `method=13` varsayılan; hata/offline'da Diyanet offline motora düşer), `dataSource=2` yalnız çevrimdışı Diyanet. Eski `1` okunurken `0`'a maplenir.
+- **Offline Diyanet motoru:** `core/src/main/kotlin/co/gorkem/namaz/core/offline/DiyanetOfflineEngine.kt` + `core/src/main/resources/diyanet_offline_db.json` (82 il/973 ilçe, MIT, zencefilefendi reposu portu). Test: `core/src/test/.../DiyanetOfflineEngineTest.kt`. App ve Wear APK'ya paketlenir.
+- **Kaza merkezi:** Ayrı Kaza sekmesi (`ui/screens/qada/KazaScreen.kt`, `KazaViewModel.kt`), Room `qada_history` (DB v8, migration 7→8), geri al, borç hesaplama (`QadaDebtCalculator`), 5 vakit (IMSAK, OGLE, IKINDI, AKSAM, YATSI; GUNES hariç). Eski `QadaSettingsGroup` Settings'ten kaldırıldı, dosya duruyor.
+- **Tasarım dili "Zümrüt & Kâğıt":** Emerald Oasis token'ları kâğıt/zümrüt/pirinç paletiyle yenilendi (`ZumrutPalette`), Playfair Display başlıklar (Type.kt), `ui/components/ZumrutComponents.kt` (`OrnamentStar`, `SourceChipRow`), yeni `PrayerHeroCard`/`PrayerTimesList`.
+- **Tesbihat:** `ZikirProgressRing` artık 33 boncuklu medallion + tur yayı + "Tur N"; serbest sayaç sınırsız/tur hesaplı; Wear serbest sayaç da boncuklu/tur sayarlı.
+- **Alarm/bildirim:** `PrayerAlarmActivity` tam ekran kilit ekranı alarmı, `PrayerAlarmActionReceiver` (Durdur/Ertele, pencere bitimine 15 dk kala erteleme yok), `NotificationHelper` sürekli Chronometer bildirimi, `UserPreferences.fullScreenAlarmEnabled` (default true) + `ongoingNotificationEnabled` (default false), `USE_FULL_SCREEN_INTENT` izni.
+- **Wear senkron:** `WearPrayerData.qadaCounts`, phone `WearSyncManager.syncQadaCounts` → `/namaz_qada_data`; watch `WearDataLayerService.sendQadaAction` → `/namaz_qada_action`; phone `WearActionListenerService` (manifest: MESSAGE_RECEIVED + wear scheme). Watch `WearQadaScreen` + `WearApp` "qada" route; WearHomeScreen'de "Kaza · toplam" butonu.
+- **Dikkat:** `QadaRepositoryImpl` ikinci parametre `QadaHistoryDao? = null` (testler için); Hilt `RoomModule.provideQadaHistoryDao` sağlar. Diyanet motoru artık yıl son gününde orijinal JS gibi clamp(364) davranışını korur.
+
 ### Build & Run
 
 ```bash
@@ -70,7 +83,7 @@ Gradle:      9.6.0
 AGP:         9.4.0
 Kotlin:      2.2.10
 KSP:         2.2.10-2.0.2
-DB:          v6
+DB:          v8
 Compose BOM: 2026.05.00
 compileSdk:  36
 targetSdk:   36

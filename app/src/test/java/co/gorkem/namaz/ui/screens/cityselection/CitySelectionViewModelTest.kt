@@ -85,18 +85,27 @@ class CitySelectionViewModelTest {
     }
 
     @Test
-    fun searchQuery_diyanetSearch_returnsDistrictMatch() = runTest {
-        fakePreferencesRepository.updateTestDataSource(1)
-        fakeRepository.findDistrictIdResult = "9548"
+    fun searchQuery_localDistrictSearch_returnsDistrictMatch() = runTest {
+        fakeRepository.searchLocationsResult = listOf(
+            LocationSearchResult(
+                displayName = "Silivri, İstanbul",
+                cityName = "İstanbul",
+                districtName = "Silivri",
+                countryName = "Türkiye",
+                latitude = 41.0730,
+                longitude = 28.2460,
+                districtId = "İstanbul|Silivri"
+            )
+        )
 
         viewModel.onSearchQueryChange("silivri")
         advanceTimeBy(450)
 
-        assertEquals("SİLİVRİ", fakeRepository.lastFindDistrictIdQuery)
         assertEquals(1, viewModel.searchResults.value.size)
         val result = viewModel.searchResults.value.first()
-        assertEquals("SİLİVRİ", result.cityName)
-        assertEquals("9548", result.districtId)
+        assertEquals("İstanbul", result.cityName)
+        assertEquals("Silivri", result.districtName)
+        assertEquals("İstanbul|Silivri", result.districtId)
         assertFalse(viewModel.isSearching.value)
     }
 

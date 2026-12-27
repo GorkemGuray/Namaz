@@ -189,4 +189,23 @@ class PrayerNotificationSchedulingTest {
         assertTrue(tomorrowSchedules.all { it.targetDateTime.monthValue == 12 })
         assertTrue(schedules.none { it.uniqueWorkName.contains("30-11-2026") })
     }
+
+    @Test
+    fun windowEndAtMillis_usesNextPrayerTime() {
+        val now = nowAt("07-11-2026", 12, 0)
+        val data = listOf(dayData("07-11-2026"), dayData("08-11-2026"))
+
+        val schedules = resolveNotificationSchedules(data, minutesBefore = 0, now = now)
+
+        val ogle = schedules.first { it.prayerName == PrayerName.OGLE && it.uniqueWorkName.contains("07-11-2026") }
+        assertEquals(
+            ZonedDateTime.of(LocalDate.parse("07-11-2026", DateTimeUtils.DATE_FORMATTER), LocalTime.of(16, 0), zone).toInstant().toEpochMilli(),
+            ogle.windowEndAtMillis
+        )
+        val yatsi = schedules.first { it.prayerName == PrayerName.YATSI && it.uniqueWorkName.contains("07-11-2026") }
+        assertEquals(
+            ZonedDateTime.of(LocalDate.parse("08-11-2026", DateTimeUtils.DATE_FORMATTER), LocalTime.of(5, 30), zone).toInstant().toEpochMilli(),
+            yatsi.windowEndAtMillis
+        )
+    }
 }

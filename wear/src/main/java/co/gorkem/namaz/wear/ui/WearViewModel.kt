@@ -122,6 +122,12 @@ class WearViewModel @Inject constructor(
     private val _themeId = MutableStateFlow(0)
     val themeId = _themeId.asStateFlow()
 
+    val qadaCounts: StateFlow<Map<String, Int>> = dataLayerService.qadaCounts
+
+    fun updateQada(prayerName: String, delta: Int) {
+        dataLayerService.sendQadaAction(prayerName, delta)
+    }
+
     private var standaloneJob: Job? = null
     private var currentZone: ZoneId = ZoneId.systemDefault()
 

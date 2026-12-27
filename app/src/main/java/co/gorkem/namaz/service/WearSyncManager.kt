@@ -27,6 +27,9 @@ class WearSyncManager @Inject constructor(
     @Volatile
     private var lastSentSignature: String? = null
 
+    @Volatile
+    private var lastQadaSignature: String? = null
+
     suspend fun syncPrayerData(data: WearPrayerData) {
         return withContext(Dispatchers.IO) {
             try {
@@ -84,8 +87,29 @@ class WearSyncManager @Inject constructor(
         syncPrayerData(wearData)
     }
 
+    suspend fun syncQadaCounts(counts: Map<String, Int>) {
+        return withContext(Dispatchers.IO) {
+            try {
+                val signature = counts.entries.sortedBy { it.key }.joinToString("|") { "${it.key}:${it.value}" }
+                if (signature == lastQadaSignature) return@withContext
+                val putDataRequest = PutDataMapRequest.create(QADA_SYNC_PATH).apply {
+                    dataMap.putString(KEY_QADA_JSON, com.google.gson.Gson().toJson(counts))
+                    dataMap.putLong(KEY_TIMESTAMP, System.currentTimeMillis())
+                }.setUrgent()
+                    .asPutDataRequest()
+                val result = withTimeoutOrNull(10_000L) {
+                    Tasks.await(dataClient.putDataItem(putDataRequest))
+                }
+                if (result != null) lastQadaSignature = signature
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     companion object {
         const val SYNC_PATH = "/namaz_prayer_data"
+        const val QADA_SYNC_PATH = "/namaz_qada_data"
+        const val KEY_QADA_JSON = "qada_json"
         const val KEY_PRAYER_JSON = "prayer_json"
         const val KEY_TIMESTAMP = "timestamp"
 

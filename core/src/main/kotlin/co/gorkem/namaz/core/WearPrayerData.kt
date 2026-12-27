@@ -1,6 +1,7 @@
 package co.gorkem.namaz.core
 
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 data class WearPrayerData(
     val cityName: String,
@@ -17,7 +18,8 @@ data class WearPrayerData(
     val timezone: String = "Europe/Istanbul",
     val method: Int = 13,
     val school: Int = 0,
-    val isStandalone: Boolean = false
+    val isStandalone: Boolean = false,
+    val qadaCounts: Map<String, Int> = emptyMap()
 ) {
     companion object {
         private val gson = Gson()
@@ -53,6 +55,10 @@ data class WearPrayerData(
             val kerahat = root.get("kerahat")?.takeIf { it.isJsonObject }?.let {
                 gson.fromJson(it, WearKerahatInfo::class.java)
             }
+            val qadaCounts: Map<String, Int> = root.get("qadaCounts")?.takeIf { it.isJsonObject }?.let { element ->
+                val type = object : TypeToken<Map<String, Int>>() {}.type
+                gson.fromJson<Map<String, Int>>(element, type)
+            } ?: emptyMap()
             val timezone = string("timezone").takeIf { it.isNotBlank() } ?: "Europe/Istanbul"
             val method = int("method", 13).let { if (it > 0) it else 13 }
             val timestamp = long("timestamp", 0L).let { if (it > 0) it else System.currentTimeMillis() }
@@ -71,7 +77,8 @@ data class WearPrayerData(
                 timezone = timezone,
                 method = method,
                 school = int("school", 0),
-                isStandalone = bool("isStandalone", false)
+                isStandalone = bool("isStandalone", false),
+                qadaCounts = qadaCounts
             )
         }
     }

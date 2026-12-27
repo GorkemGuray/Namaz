@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FilterVintage
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FilterVintage
 import androidx.compose.material.icons.rounded.Schedule
@@ -57,6 +59,7 @@ import co.gorkem.namaz.ui.navigation.toEntries
 import co.gorkem.namaz.ui.screens.calendar.CalendarScreen
 import co.gorkem.namaz.ui.screens.cityselection.CitySelectionScreen
 import co.gorkem.namaz.ui.screens.home.HomeScreen
+import co.gorkem.namaz.ui.screens.qada.KazaScreen
 import co.gorkem.namaz.ui.screens.qibla.QiblaScreen
 import co.gorkem.namaz.ui.screens.settings.SettingsScreen
 import co.gorkem.namaz.ui.screens.zikirmatik.ZikirmatikScreen
@@ -113,17 +116,11 @@ sealed class BottomNavItem(
         selectedIcon = Icons.Filled.FilterVintage,
         unselectedIcon = Icons.Rounded.FilterVintage
     )
-    data object Calendar : BottomNavItem(
-        route = AppRoute.Calendar,
-        titleRes = R.string.nav_calendar,
-        selectedIcon = Icons.Filled.CalendarMonth,
-        unselectedIcon = Icons.Rounded.CalendarMonth
-    )
-    data object Settings : BottomNavItem(
-        route = AppRoute.Settings,
-        titleRes = R.string.nav_settings,
-        selectedIcon = Icons.Filled.Settings,
-        unselectedIcon = Icons.Rounded.Settings
+    data object Qada : BottomNavItem(
+        route = AppRoute.Qada,
+        titleRes = R.string.nav_qada,
+        selectedIcon = Icons.Filled.CheckCircle,
+        unselectedIcon = Icons.Rounded.CheckCircle
     )
 }
 
@@ -133,10 +130,9 @@ fun NamazApp() {
     val topLevelRoutes: Set<NavKey> = remember {
         setOf(
             AppRoute.Times,
-            AppRoute.Qibla,
             AppRoute.Zikirmatik,
-            AppRoute.Calendar,
-            AppRoute.Settings
+            AppRoute.Qada,
+            AppRoute.Qibla
         )
     }
 
@@ -153,20 +149,18 @@ fun NamazApp() {
     val items = remember {
         listOf(
             BottomNavItem.Times,
-            BottomNavItem.Qibla,
             BottomNavItem.Zikirmatik,
-            BottomNavItem.Calendar,
-            BottomNavItem.Settings
+            BottomNavItem.Qada,
+            BottomNavItem.Qibla
         )
     }
 
     val topLevelOrder = remember {
         listOf(
             AppRoute.Times,
-            AppRoute.Qibla,
             AppRoute.Zikirmatik,
-            AppRoute.Calendar,
-            AppRoute.Settings
+            AppRoute.Qada,
+            AppRoute.Qibla
         )
     }
 
@@ -175,6 +169,7 @@ fun NamazApp() {
             HomeScreen(
                 onLocationClick = { navigator.navigate(AppRoute.CitySelection) },
                 onNavigateToTesbihat = { navigator.navigate(AppRoute.Zikirmatik) },
+                onNavigateToCalendar = { navigator.navigate(AppRoute.Calendar) },
                 onNavigateToSettings = { navigator.navigate(AppRoute.Settings) },
                 onPrayerContextChanged = { currentPrayerContext = it }
             )
@@ -187,12 +182,16 @@ fun NamazApp() {
         entry<AppRoute.Zikirmatik> {
             ZikirmatikScreen()
         }
+        entry<AppRoute.Qada> {
+            KazaScreen()
+        }
         entry<AppRoute.Calendar> {
-            CalendarScreen()
+            CalendarScreen(onBack = { navigator.goBack() })
         }
         entry<AppRoute.Settings> {
             SettingsScreen(
-                onLocationClick = { navigator.navigate(AppRoute.CitySelection) }
+                onLocationClick = { navigator.navigate(AppRoute.CitySelection) },
+                onBack = { navigator.goBack() }
             )
         }
         entry<AppRoute.CitySelection>(
@@ -205,6 +204,9 @@ fun NamazApp() {
         }
     }
 
+    val currentStackRoute = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull()
+    val showBottomBar = currentStackRoute == null || currentStackRoute in topLevelRoutes
+
     CompositionLocalProvider(LocalPrayerContext provides currentPrayerContext) {
     NamazTheme(currentTheme = currentTheme) {
         Scaffold(
@@ -212,35 +214,37 @@ fun NamazApp() {
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
             bottomBar = {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp
-                ) {
-                    items.forEach { item ->
-                        val selected = navigationState.topLevelRoute == item.route
-                        NavigationBarItem(
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = stringResource(item.titleRes)
+                if (showBottomBar) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        tonalElevation = 0.dp
+                    ) {
+                        items.forEach { item ->
+                            val selected = navigationState.topLevelRoute == item.route
+                            NavigationBarItem(
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.titleRes)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(item.titleRes),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                selected = selected,
+                                onClick = { navigator.navigate(item.route) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
-                            },
-                            label = {
-                                Text(
-                                    text = stringResource(item.titleRes),
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            },
-                            selected = selected,
-                            onClick = { navigator.navigate(item.route) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                             )
-                        )
+                        }
                     }
                 }
             }

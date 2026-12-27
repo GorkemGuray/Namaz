@@ -31,7 +31,8 @@ data class PrayerNotificationSchedule(
     val targetDateTime: ZonedDateTime,
     val delayMillis: Long,
     val uniqueWorkName: String,
-    val notificationId: Int
+    val notificationId: Int,
+    val windowEndAtMillis: Long = 0L
 )
 
 data class SpecialDayNotificationSchedule(
@@ -67,18 +68,28 @@ fun resolveNotificationSchedules(
     return listOf(today, today.plusDays(1)).flatMapIndexed { dayOffset, targetDate ->
         val dayData = prayerTimes.find { it.date == targetDate.format(DateTimeUtils.DATE_FORMATTER) }
             ?: return@flatMapIndexed emptyList()
-        dayData.getAllPrayers().mapIndexedNotNull { index, (name, timeStr) ->
-            val target = try {
-                ZonedDateTime.of(
-                    targetDate,
-                    LocalTime.parse(timeStr, DateTimeUtils.TIME_FORMATTER),
-                    now.zone
-                ).minusMinutes(minutesBefore.toLong())
+        val prayersOfDay = dayData.getAllPrayers()
+        prayersOfDay.mapIndexedNotNull { index, (name, timeStr) ->
+            val prayerLocalTime = try {
+                LocalTime.parse(timeStr, DateTimeUtils.TIME_FORMATTER)
             } catch (e: Exception) {
                 null
             } ?: return@mapIndexedNotNull null
-
+            val target = ZonedDateTime.of(targetDate, prayerLocalTime, now.zone).minusMinutes(minutesBefore.toLong())
             if (!target.isAfter(now)) return@mapIndexedNotNull null
+
+            val windowEnd = run {
+                val nextTime = if (index + 1 < prayersOfDay.size) {
+                    runCatching { LocalTime.parse(prayersOfDay[index + 1].second, DateTimeUtils.TIME_FORMATTER) }.getOrNull()
+                } else {
+                    val nextDay = prayerTimes.find { it.date == targetDate.plusDays(1).format(DateTimeUtils.DATE_FORMATTER) }
+                    nextDay?.getAllPrayers()?.firstOrNull()?.second?.let {
+                        runCatching { LocalTime.parse(it, DateTimeUtils.TIME_FORMATTER) }.getOrNull()
+                    }
+                } ?: return@run 0L
+                val endDate = if (index + 1 < prayersOfDay.size) targetDate else targetDate.plusDays(1)
+                ZonedDateTime.of(endDate, nextTime, now.zone).toInstant().toEpochMilli()
+            }
 
             PrayerNotificationSchedule(
                 prayerName = name,
@@ -86,7 +97,8 @@ fun resolveNotificationSchedules(
                 targetDateTime = target,
                 delayMillis = Duration.between(now, target).toMillis(),
                 uniqueWorkName = "prayer_${name.name}_${targetDate.format(DateTimeUtils.DATE_FORMATTER)}",
-                notificationId = (dayOffset + 1) * 100 + index
+                notificationId = (dayOffset + 1) * 100 + index,
+                windowEndAtMillis = windowEnd
             )
         }
     }
@@ -118,7 +130,8 @@ class PrayerNotificationScheduler @Inject constructor(
                     delayMillis = schedule.delayMillis,
                     triggerAtMillis = schedule.targetDateTime.toInstant().toEpochMilli(),
                     notificationId = schedule.notificationId,
-                    uniqueWorkName = schedule.uniqueWorkName
+                    uniqueWorkName = schedule.uniqueWorkName,
+                    windowEndAtMillis = schedule.windowEndAtMillis
                 )
             }
         scheduleSpecialDayReminders(ZonedDateTime.now())
@@ -249,13 +262,15 @@ class PrayerNotificationScheduler @Inject constructor(
         delayMillis: Long,
         triggerAtMillis: Long,
         notificationId: Int,
-        uniqueWorkName: String
+        uniqueWorkName: String,
+        windowEndAtMillis: Long = 0L
     ) {
         val inputData = androidx.work.Data.Builder()
             .putString("prayer_name", prayerName.name)
             .putString("prayer_time", prayerTime)
             .putString("city_name", cityName)
             .putInt("notification_id", notificationId)
+            .putLong("window_end_ms", windowEndAtMillis)
             .build()
 
         val workRequest = OneTimeWorkRequestBuilder<PrayerNotificationWorker>()

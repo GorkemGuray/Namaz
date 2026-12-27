@@ -61,36 +61,7 @@ class CitySelectionViewModel @Inject constructor(
         searchJob = viewModelScope.launch {
             delay(400)
             try {
-                val prefs = preferencesRepository.preferences.first()
-                val activeDataSource = if (prefs.useLocalCalculation) 2 else prefs.dataSource
-
-                if (activeDataSource == 1) {
-                    val districtResults = repository.searchDistricts(query.trim())
-                    if (districtResults.isNotEmpty()) {
-                        _searchResults.value = districtResults
-                    } else {
-                        val upperQuery = query.trim().uppercase(Locale.forLanguageTag("tr"))
-                        val districtId = repository.findDistrictId(upperQuery)
-                        if (districtId != null) {
-                            val countryName = runCatching { context?.let { co.gorkem.namaz.LocaleManager.applyLocale(it).getString(R.string.country_turkey) } }.getOrNull() ?: "Türkiye"
-                            _searchResults.value = listOf(
-                                LocationSearchResult(
-                                    displayName = "$upperQuery, $countryName",
-                                    cityName = upperQuery,
-                                    districtName = upperQuery,
-                                    countryName = countryName,
-                                    latitude = 0.0,
-                                    longitude = 0.0,
-                                    districtId = districtId
-                                )
-                            )
-                        } else {
-                            _searchResults.value = emptyList()
-                        }
-                    }
-                } else {
-                    _searchResults.value = repository.searchLocations(query.trim())
-                }
+                _searchResults.value = repository.searchLocations(query.trim())
             } catch (_: Exception) {
                 _searchResults.value = emptyList()
                 _searchError.value = "error"

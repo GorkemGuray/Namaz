@@ -30,7 +30,9 @@ class PrayerNotificationWorker @AssistedInject constructor(
             return Result.failure()
         }
 
-        val voiceEnabled = userPreferencesRepository.preferences.first().prayerVoiceEnabled
+        val prefs = userPreferencesRepository.preferences.first()
+        val voiceEnabled = prefs.prayerVoiceEnabled
+        val windowEnd = inputData.getLong("window_end_ms", 0L)
 
         NotificationHelper.showPrayerNotification(
             context = applicationContext,
@@ -38,7 +40,9 @@ class PrayerNotificationWorker @AssistedInject constructor(
             prayerTime = prayerTime,
             cityName = cityName,
             notificationId = notificationId,
-            voiceEnabled = voiceEnabled
+            voiceEnabled = voiceEnabled,
+            fullScreenEnabled = prefs.fullScreenAlarmEnabled,
+            windowEndAtMillis = windowEnd
         )
 
         NamazWidgetUpdater.update(applicationContext)

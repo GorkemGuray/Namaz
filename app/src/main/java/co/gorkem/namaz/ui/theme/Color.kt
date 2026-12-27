@@ -137,62 +137,62 @@ private data class ThemeTokens(
 // Dark OnSurface: #E6E6E6 | Dark OnSurfaceVariant: #909090
 // ==================================================================
 private val EmeraldTokens = ThemeTokens(
-    lightPrimary = Color(0xFF1E3A34), lightOnPrimary = Color(0xFFFFFFFF),
-    lightPrimaryContainer = Color(0xFFE8F0EC), lightOnPrimaryContainer = Color(0xFF1E3A34),
+    lightPrimary = Color(0xFF145B48), lightOnPrimary = Color(0xFFFFFFFF),
+    lightPrimaryContainer = Color(0xFFDCEBE3), lightOnPrimaryContainer = Color(0xFF0B3B31),
     lightPrimaryFixed = Color(0xFFD0E8DD), lightPrimaryFixedDim = Color(0xFF9BBFB3),
     lightOnPrimaryFixed = Color(0xFF002019), lightOnPrimaryFixedVariant = Color(0xFF0E4A3E),
-    lightSecondary = Color(0xFF3D5A3F), lightOnSecondary = Color(0xFFFFFFFF),
-    lightSecondaryContainer = Color(0xFFE8F0EC), lightOnSecondaryContainer = Color(0xFF1E3A34),
-    lightSecondaryFixed = Color(0xFFC2E0C0), lightSecondaryFixedDim = Color(0xFFA4C8A5),
-    lightOnSecondaryFixed = Color(0xFF0A1B0F), lightOnSecondaryFixedVariant = Color(0xFF2A4A2C),
-    lightTertiary = Color(0xFF8A6500), lightOnTertiary = Color(0xFFFFFFFF),
-    lightTertiaryContainer = Color(0xFFFFE08A), lightOnTertiaryContainer = Color(0xFF271900),
-    lightTertiaryFixed = Color(0xFFFFE08A), lightTertiaryFixedDim = Color(0xFFE8C050),
-    lightOnTertiaryFixed = Color(0xFF271900), lightOnTertiaryFixedVariant = Color(0xFF6A4E00),
+    lightSecondary = Color(0xFF7A5C2E), lightOnSecondary = Color(0xFFFFFFFF),
+    lightSecondaryContainer = Color(0xFFF1E7D6), lightOnSecondaryContainer = Color(0xFF2A2114),
+    lightSecondaryFixed = Color(0xFFE8D8C4), lightSecondaryFixedDim = Color(0xFFC8B090),
+    lightOnSecondaryFixed = Color(0xFF201208), lightOnSecondaryFixedVariant = Color(0xFF4E3822),
+    lightTertiary = Color(0xFF8A6518), lightOnTertiary = Color(0xFFFFFFFF),
+    lightTertiaryContainer = Color(0xFFF5E6C4), lightOnTertiaryContainer = Color(0xFF3A2A00),
+    lightTertiaryFixed = Color(0xFFFFE9B8), lightTertiaryFixedDim = Color(0xFFE8C462),
+    lightOnTertiaryFixed = Color(0xFF271900), lightOnTertiaryFixedVariant = Color(0xFF5C4300),
     lightError = Color(0xFFB3261E), lightOnError = Color(0xFFFFFFFF),
     lightErrorContainer = Color(0xFFF9DEDC), lightOnErrorContainer = Color(0xFF410E0B),
-    lightBackground = Color(0xFFFBFBFA), lightOnBackground = Color(0xFF1C1B1F),
-    lightSurface = Color(0xFFFBFBFA), lightOnSurface = Color(0xFF1C1B1F),
-    lightSurfaceVariant = Color(0xFFF4F3EF), lightOnSurfaceVariant = Color(0xFF6A6A6A),
-    lightSurfaceTint = Color(0xFF1E3A34),
-    lightInverseSurface = Color(0xFF313033), lightInverseOnSurface = Color(0xFFF4EFF4),
+    lightBackground = Color(0xFFFAF5EC), lightOnBackground = Color(0xFF1D211E),
+    lightSurface = Color(0xFFFAF5EC), lightOnSurface = Color(0xFF1D211E),
+    lightSurfaceVariant = Color(0xFFEFE7D8), lightOnSurfaceVariant = Color(0xFF56625C),
+    lightSurfaceTint = Color(0xFF145B48),
+    lightInverseSurface = Color(0xFF2F3532), lightInverseOnSurface = Color(0xFFF4EFE6),
     lightInversePrimary = Color(0xFF9BBFB3),
-    lightSurfaceDim = Color(0xFFDDD8DD), lightSurfaceBright = Color(0xFFFBFBFA),
-    lightSurfaceContainerLowest = Color(0xFFFFFFFF),
-    lightSurfaceContainerLow = Color(0xFFF7F2FA),
-    lightSurfaceContainer = Color(0xFFF3EDF7),
-    lightSurfaceContainerHigh = Color(0xFFECE6F0),
-    lightSurfaceContainerHighest = Color(0xFFE6E0E9),
-    lightOutline = Color(0xFF7A8B85), lightOutlineVariant = Color(0xFFC8D3CE),
+    lightSurfaceDim = Color(0xFFDDD4C4), lightSurfaceBright = Color(0xFFFFFDF8),
+    lightSurfaceContainerLowest = Color(0xFFFFFDF8),
+    lightSurfaceContainerLow = Color(0xFFF6EFE3),
+    lightSurfaceContainer = Color(0xFFF2E9DA),
+    lightSurfaceContainerHigh = Color(0xFFEBE0CE),
+    lightSurfaceContainerHighest = Color(0xFFE4D7C2),
+    lightOutline = Color(0xFF77827C), lightOutlineVariant = Color(0xFFD2C6B2),
     lightScrim = Color(0xFF000000),
 
-    darkPrimary = Color(0xFF3B6053), darkOnPrimary = Color(0xFFFFFFFF),
-    darkPrimaryContainer = Color(0xFF1F2E2A), darkOnPrimaryContainer = Color(0xFFE6E6E6),
+    darkPrimary = Color(0xFF8FD3B6), darkOnPrimary = Color(0xFF06251C),
+    darkPrimaryContainer = Color(0xFF14332A), darkOnPrimaryContainer = Color(0xFFDDF3E8),
     darkPrimaryFixed = Color(0xFFD0E8DD), darkPrimaryFixedDim = Color(0xFF9BBFB3),
     darkOnPrimaryFixed = Color(0xFF002019), darkOnPrimaryFixedVariant = Color(0xFF0E4A3E),
-    darkSecondary = Color(0xFFB4C7B3), darkOnSecondary = Color(0xFF1F3021),
-    darkSecondaryContainer = Color(0xFF1F2E2A), darkOnSecondaryContainer = Color(0xFFE6E6E6),
-    darkSecondaryFixed = Color(0xFFCFE3CE), darkSecondaryFixedDim = Color(0xFFB4C7B3),
-    darkOnSecondaryFixed = Color(0xFF0A1B0F), darkOnSecondaryFixedVariant = Color(0xFF364638),
-    darkTertiary = Color(0xFFE8C462), darkOnTertiary = Color(0xFF402D00),
-    darkTertiaryContainer = Color(0xFF5C4300), darkOnTertiaryContainer = Color(0xFFFFDEA1),
-    darkTertiaryFixed = Color(0xFFFFDEA1), darkTertiaryFixedDim = Color(0xFFE8C462),
+    darkSecondary = Color(0xFFE3C78F), darkOnSecondary = Color(0xFF3A2A0A),
+    darkSecondaryContainer = Color(0xFF2B2418), darkOnSecondaryContainer = Color(0xFFF5E7CB),
+    darkSecondaryFixed = Color(0xFFE8D8C4), darkSecondaryFixedDim = Color(0xFFC8B090),
+    darkOnSecondaryFixed = Color(0xFF201208), darkOnSecondaryFixedVariant = Color(0xFF4E3822),
+    darkTertiary = Color(0xFFE0B86A), darkOnTertiary = Color(0xFF3A2600),
+    darkTertiaryContainer = Color(0xFF4A3614), darkOnTertiaryContainer = Color(0xFFFFE3B0),
+    darkTertiaryFixed = Color(0xFFFFE9B8), darkTertiaryFixedDim = Color(0xFFE8C462),
     darkOnTertiaryFixed = Color(0xFF271900), darkOnTertiaryFixedVariant = Color(0xFF5C4300),
     darkError = Color(0xFFFFB4AB), darkOnError = Color(0xFF690005),
     darkErrorContainer = Color(0xFF93000A), darkOnErrorContainer = Color(0xFFFFDAD6),
-    darkBackground = Color(0xFF121414), darkOnBackground = Color(0xFFE6E6E6),
-    darkSurface = Color(0xFF121414), darkOnSurface = Color(0xFFE6E6E6),
-    darkSurfaceVariant = Color(0xFF1A1D1D), darkOnSurfaceVariant = Color(0xFF909090),
-    darkSurfaceTint = Color(0xFF3B6053),
-    darkInverseSurface = Color(0xFFE3E2E6), darkInverseOnSurface = Color(0xFF1C1B1F),
-    darkInversePrimary = Color(0xFF1E3A34),
-    darkSurfaceDim = Color(0xFF121414), darkSurfaceBright = Color(0xFF38383A),
-    darkSurfaceContainerLowest = Color(0xFF0D0E0F),
-    darkSurfaceContainerLow = Color(0xFF1A1A1C),
-    darkSurfaceContainer = Color(0xFF1E1E20),
-    darkSurfaceContainerHigh = Color(0xFF29292B),
-    darkSurfaceContainerHighest = Color(0xFF333335),
-    darkOutline = Color(0xFF5A6B64), darkOutlineVariant = Color(0xFF3C4D46),
+    darkBackground = Color(0xFF0B1512), darkOnBackground = Color(0xFFEDE6D8),
+    darkSurface = Color(0xFF0B1512), darkOnSurface = Color(0xFFEDE6D8),
+    darkSurfaceVariant = Color(0xFF1A2A24), darkOnSurfaceVariant = Color(0xFFB3BDB5),
+    darkSurfaceTint = Color(0xFF8FD3B6),
+    darkInverseSurface = Color(0xFFE8E1D3), darkInverseOnSurface = Color(0xFF1D211E),
+    darkInversePrimary = Color(0xFF145B48),
+    darkSurfaceDim = Color(0xFF0B1512), darkSurfaceBright = Color(0xFF33473F),
+    darkSurfaceContainerLowest = Color(0xFF060C0A),
+    darkSurfaceContainerLow = Color(0xFF0F1B17),
+    darkSurfaceContainer = Color(0xFF12211C),
+    darkSurfaceContainerHigh = Color(0xFF1A2C26),
+    darkSurfaceContainerHighest = Color(0xFF223830),
+    darkOutline = Color(0xFF81938A), darkOutlineVariant = Color(0xFF3A4E45),
     darkScrim = Color(0xFF000000)
 )
 
@@ -770,3 +770,15 @@ val MonochromeDarkPrimary = Color(0xFFE5E5E5)
 val MonochromeDarkSecondaryContainer = Color(0xFF222222)
 val MonochromeDarkOnSurface = Color(0xFFFFFFFF)
 val MonochromeDarkOnSurfaceVariant = Color(0xFFA3A3A3)
+
+
+object ZumrutPalette {
+    val Brass = Color(0xFFC9A15A)
+    val BrassSoft = Color(0xFFE3C78F)
+    val EmeraldDeep = Color(0xFF0E3B32)
+    val Emerald = Color(0xFF145B48)
+    val Paper = Color(0xFFFAF5EC)
+    val PaperWarm = Color(0xFFF2E9DA)
+    val Ink = Color(0xFF1D211E)
+    val Sage = Color(0xFF7E9B8F)
+}

@@ -452,9 +452,12 @@ private fun WearFreeCounter(
     viewModel: WearZikirmatikViewModel,
     context: Context
 ) {
-    val progress = if (target > 0) count.toFloat() / target.toFloat() else 0f
+    val remainder = if (target > 0) count % target else 0
+    val roundProgress = if (target > 0) {
+        if (remainder == 0 && count > 0) 1f else remainder.toFloat() / target.toFloat()
+    } else 0f
     val animatedProgress by animateFloatAsState(
-        targetValue = progress,
+        targetValue = roundProgress,
         animationSpec = tween(300),
         label = "progress"
     )
@@ -502,25 +505,46 @@ private fun WearFreeCounter(
                     indication = null
                 ) {
                     val newCount = count + 1
-                    vibrate(context, isTargetReached = (target > 0 && newCount == target))
+                    vibrate(context, isTargetReached = (target > 0 && newCount % target == 0))
                     viewModel.incrementFree()
                 }
         ) {
-            Canvas(modifier = Modifier.fillMaxSize().padding(5.dp)) {
+            val medallionBrass = MaterialTheme.colorScheme.tertiary
+            val medallionOff = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            val medallionPrimary = MaterialTheme.colorScheme.primary
+            Canvas(modifier = Modifier.fillMaxSize().padding(4.dp)) {
+                val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                val radius = size.minDimension / 2f
+                val beadRadius = radius * 0.045f
+                val orbit = radius - beadRadius * 1.2f
+                val beads = 33
+                val active = (animatedProgress * beads).toInt()
+                for (i in 0 until beads) {
+                    val angle = (-90.0 + i * (360.0 / beads)) * Math.PI / 180.0
+                    drawCircle(
+                        color = if (i <= active && animatedProgress > 0f) medallionBrass else medallionOff,
+                        radius = beadRadius,
+                        center = androidx.compose.ui.geometry.Offset(
+                            center.x + (orbit * kotlin.math.cos(angle)).toFloat(),
+                            center.y + (orbit * kotlin.math.sin(angle)).toFloat()
+                        )
+                    )
+                }
+                val ringRadius = radius * 0.74f
                 drawCircle(
                     color = Color.Gray.copy(alpha = 0.2f),
+                    radius = ringRadius,
+                    center = center,
                     style = Stroke(width = 4.dp.toPx())
                 )
-            }
-
-            if (target > 0) {
-                val primaryColor = MaterialTheme.colorScheme.primary
-                Canvas(modifier = Modifier.fillMaxSize().padding(5.dp)) {
+                if (target > 0) {
                     drawArc(
-                        color = primaryColor,
+                        color = medallionPrimary,
                         startAngle = -90f,
                         sweepAngle = 360f * animatedProgress,
                         useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(center.x - ringRadius, center.y - ringRadius),
+                        size = androidx.compose.ui.geometry.Size(ringRadius * 2f, ringRadius * 2f),
                         style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
@@ -546,6 +570,14 @@ private fun WearFreeCounter(
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                     )
+                    if (count >= target) {
+                        Text(
+                            text = "Tur ${count / target}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

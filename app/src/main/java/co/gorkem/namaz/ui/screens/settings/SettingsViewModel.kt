@@ -91,6 +91,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setFullScreenAlarmEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setFullScreenAlarmEnabled(enabled) }
+    }
+
+    fun setOngoingNotificationEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setOngoingNotificationEnabled(enabled) }
+    }
+
     fun setCalculationMethod(method: Int) {
         viewModelScope.launch {
             preferencesRepository.setCalculationMethod(method)

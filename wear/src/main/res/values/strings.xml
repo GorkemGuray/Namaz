@@ -52,4 +52,9 @@
     <string name="wear_preview_countdown">-1sa 30dk</string>
     <string name="wear_preview_next_detail">15:30 • -1sa 30dk</string>
     <string name="wear_qibla_compass_desc">Kıble pusulası, sapma %1$d derece</string>
+    <string name="wear_qada">Kaza</string>
+    <string name="wear_qada_total">Toplam Kaza Borcu</string>
+    <string name="wear_qada_decrease">Borcu azalt</string>
+    <string name="wear_qada_increase">Borcu artır</string>
+    <string name="wear_qada_hint">Telefonla otomatik senkronize olur</string>
 </resources>

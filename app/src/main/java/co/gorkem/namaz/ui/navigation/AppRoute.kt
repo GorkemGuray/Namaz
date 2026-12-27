@@ -15,6 +15,9 @@ sealed interface AppRoute : NavKey {
     data object Zikirmatik : AppRoute
 
     @Serializable
+    data object Qada : AppRoute
+
+    @Serializable
     data object Calendar : AppRoute
 
     @Serializable

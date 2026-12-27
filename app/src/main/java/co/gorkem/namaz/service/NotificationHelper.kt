@@ -22,7 +22,11 @@ import co.gorkem.namaz.domain.model.PrayerName
 object NotificationHelper {
     const val CHANNEL_ID = "namaz_prayer_times"
     const val VOICE_CHANNEL_ID = "namaz_prayer_times_voice"
+    const val ONGOING_CHANNEL_ID = "namaz_ongoing_countdown"
     const val TEST_NOTIFICATION_ID = 8888
+    const val ONGOING_NOTIFICATION_ID = 7777
+    const val ACTION_SNOOZE = "co.gorkem.namaz.action.PRAYER_SNOOZE"
+    const val ACTION_DISMISS = "co.gorkem.namaz.action.PRAYER_DISMISS"
 
     fun resolveNotificationChannelId(prayerVoiceEnabled: Boolean): String {
         return if (prayerVoiceEnabled) VOICE_CHANNEL_ID else CHANNEL_ID
@@ -90,6 +94,17 @@ object NotificationHelper {
                 setSound(soundUri, audioAttributes)
             }
             notificationManager.createNotificationChannel(voiceChannel)
+
+            val ongoingChannel = NotificationChannel(
+                ONGOING_CHANNEL_ID,
+                LocaleManager.applyLocale(context).getString(R.string.ongoing_notification_title),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+            }
+            notificationManager.createNotificationChannel(ongoingChannel)
         }
     }
 
@@ -99,7 +114,9 @@ object NotificationHelper {
         prayerTime: String,
         cityName: String,
         notificationId: Int,
-        voiceEnabled: Boolean = false
+        voiceEnabled: Boolean = false,
+        fullScreenEnabled: Boolean = false,
+        windowEndAtMillis: Long = 0L
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
@@ -128,7 +145,28 @@ object NotificationHelper {
         val largeIconBitmap = getBitmapFromVectorDrawable(context, getIconResId(prayerName), prayerColor)
 
         val channelId = resolveNotificationChannelId(voiceEnabled)
-        val notification = NotificationCompat.Builder(context, channelId)
+        val actionIntent = Intent(context, PrayerAlarmActionReceiver::class.java).apply {
+            putExtra(PrayerAlarmActionReceiver.EXTRA_PRAYER_NAME, prayerName.name)
+            putExtra(PrayerAlarmActionReceiver.EXTRA_PRAYER_TIME, prayerTime)
+            putExtra(PrayerAlarmActionReceiver.EXTRA_CITY_NAME, cityName)
+            putExtra(PrayerAlarmActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            putExtra(PrayerAlarmActionReceiver.EXTRA_WINDOW_END_MS, windowEndAtMillis)
+        }
+        val snoozePending = PendingIntent.getBroadcast(
+            context,
+            notificationId * 10 + 1,
+            Intent(actionIntent).setAction(ACTION_SNOOZE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val dismissPending = PendingIntent.getBroadcast(
+            context,
+            notificationId * 10 + 2,
+            Intent(actionIntent).setAction(ACTION_DISMISS),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val snoozeLabel = LocaleManager.applyLocale(context).getString(R.string.notification_action_snooze)
+        val dismissLabel = LocaleManager.applyLocale(context).getString(R.string.notification_action_dismiss)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(getIconResId(prayerName))
             .setLargeIcon(largeIconBitmap)
             .setColor(prayerColor)
@@ -140,15 +178,31 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .addAction(0, snoozeLabel, snoozePending)
+            .addAction(0, dismissLabel, dismissPending)
             .apply {
                 if (voiceEnabled) {
-                    // Gradual 10-second volume ramp is played via PrayerAudioPlayer
                     setSilent(true)
                 }
             }
-            .build()
-
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        if (fullScreenEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val fullScreenIntent = Intent(context, PrayerAlarmActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(PrayerAlarmActionReceiver.EXTRA_PRAYER_NAME, prayerName.name)
+                putExtra(PrayerAlarmActionReceiver.EXTRA_PRAYER_TIME, prayerTime)
+                putExtra(PrayerAlarmActionReceiver.EXTRA_CITY_NAME, cityName)
+                putExtra(PrayerAlarmActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+                putExtra(PrayerAlarmActionReceiver.EXTRA_WINDOW_END_MS, windowEndAtMillis)
+            }
+            val fullScreenPending = PendingIntent.getActivity(
+                context,
+                notificationId * 10 + 3,
+                fullScreenIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.setFullScreenIntent(fullScreenPending, true)
+        }
+        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
     }
 
     fun showTestPrayerNotification(context: Context) {
@@ -160,6 +214,50 @@ object NotificationHelper {
             notificationId = TEST_NOTIFICATION_ID,
             voiceEnabled = true
         )
+    }
+
+    fun showOngoingPrayerNotification(
+        context: Context,
+        prayerName: PrayerName,
+        prayerTime: String,
+        targetTimeMillis: Long,
+        cityName: String
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            7777,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val localizedPrayerName = getNotificationPrayerName(context, prayerName)
+        val title = LocaleManager.applyLocale(context).getString(R.string.ongoing_notification_title)
+        val text = LocaleManager.applyLocale(context).getString(R.string.ongoing_notification_text, localizedPrayerName, prayerTime)
+        val notification = NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setColor(getPrayerColor(prayerName))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setWhen(targetTimeMillis)
+            .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setContentIntent(pendingIntent)
+            .build()
+        NotificationManagerCompat.from(context).notify(ONGOING_NOTIFICATION_ID, notification)
+    }
+
+    fun cancelOngoingNotification(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ONGOING_NOTIFICATION_ID)
     }
 
     fun showSpecialDayNotification(

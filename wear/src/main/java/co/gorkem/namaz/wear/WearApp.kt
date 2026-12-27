@@ -16,6 +16,7 @@ import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import co.gorkem.namaz.wear.ui.WearViewModel
 import co.gorkem.namaz.wear.ui.screens.WearHomeScreen
+import co.gorkem.namaz.wear.ui.screens.WearQadaScreen
 import co.gorkem.namaz.wear.ui.screens.WearQiblaScreen
 import co.gorkem.namaz.wear.ui.screens.WearZikirmatikScreen
 import co.gorkem.namaz.wear.ui.theme.WearTheme
@@ -68,6 +69,9 @@ fun WearApp(
                         },
                         onNavigateToZikirmatik = {
                             navController.navigate("zikirmatik")
+                        },
+                        onNavigateToQada = {
+                            navController.navigate("qada")
                         }
                     )
                 }
@@ -80,6 +84,9 @@ fun WearApp(
                 }
                 composable("zikirmatik") {
                     WearZikirmatikScreen()
+                }
+                composable("qada") {
+                    WearQadaScreen()
                 }
             }
         }

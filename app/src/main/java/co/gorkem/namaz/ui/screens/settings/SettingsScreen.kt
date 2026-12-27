@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -48,11 +49,12 @@ import co.gorkem.namaz.ui.components.UpdateCheckButton
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
-    onLocationClick: (() -> Unit)? = null
+    onLocationClick: (() -> Unit)? = null,
+    onBack: () -> Unit = {}
 ) {
     val preferences by viewModel.preferences.collectAsState()
     val locationInfo = preferences.getLocationInfo()
-    val sourceIsDiyanet = preferences.dataSource == 1
+    val sourceIsOffline = preferences.dataSource == 2
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -62,8 +64,16 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.titleLarge
                 )
             },
+            navigationIcon = {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.common_back)
+                    )
+                }
+            },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
+                containerColor = MaterialTheme.colorScheme.background
             )
         )
 
@@ -120,18 +130,6 @@ fun SettingsScreen(
                 viewModel = viewModel
             )
 
-            SettingsSection(title = stringResource(R.string.qada_tracker_title)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.qada_tracker_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                    QadaSettingsGroup(viewModel = viewModel)
-                }
-            }
-
             SettingsSection(title = stringResource(R.string.settings_data_source)) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -141,7 +139,6 @@ fun SettingsScreen(
                     Column(modifier = Modifier.selectableGroup()) {
                         val sources = listOf(
                             0 to (R.string.settings_source_aladhan to R.string.settings_source_aladhan_desc),
-                            1 to (R.string.settings_source_imsakiyem to R.string.settings_source_imsakiyem_desc),
                             2 to (R.string.settings_source_local to R.string.settings_source_local_desc)
                         )
                         sources.forEachIndexed { index, (sourceId, strings) ->
@@ -191,7 +188,7 @@ fun SettingsScreen(
                 }
             }
 
-            if (sourceIsDiyanet) {
+            if (sourceIsOffline) {
                 Text(
                     text = stringResource(R.string.settings_source_imsakiyem_note),
                     style = MaterialTheme.typography.bodySmall,
@@ -220,10 +217,10 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .alpha(if (sourceIsDiyanet) 0.5f else 1f)
+                                    .alpha(if (sourceIsOffline) 0.5f else 1f)
                                     .selectable(
                                         selected = selected,
-                                        enabled = !sourceIsDiyanet,
+                                        enabled = !sourceIsOffline,
                                         onClick = {
                                             viewModel.setCalculationMethod(method)
                                         },
@@ -281,10 +278,10 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .alpha(if (sourceIsDiyanet) 0.5f else 1f)
+                                    .alpha(if (sourceIsOffline) 0.5f else 1f)
                                     .selectable(
                                         selected = selected,
-                                        enabled = !sourceIsDiyanet,
+                                        enabled = !sourceIsOffline,
                                         onClick = {
                                             viewModel.setSchool(school)
                                         },

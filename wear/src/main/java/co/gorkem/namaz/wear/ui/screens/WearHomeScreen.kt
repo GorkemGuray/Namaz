@@ -56,6 +56,7 @@ import java.time.format.DateTimeFormatter
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
@@ -71,6 +72,7 @@ import androidx.wear.compose.material3.lazy.TransformationSpec
 fun WearHomeScreen(
     onNavigateToQibla: () -> Unit,
     onNavigateToZikirmatik: () -> Unit,
+    onNavigateToQada: () -> Unit = {},
     viewModel: WearViewModel = hiltViewModel()
 ) {
     val prayerItems by viewModel.prayerItems.collectAsState()
@@ -81,6 +83,8 @@ fun WearHomeScreen(
     val isPhoneSource by viewModel.isPhoneSource.collectAsState()
     val syncedAtMillis by viewModel.syncedAtMillis.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val qadaCounts by viewModel.qadaCounts.collectAsState()
+    val qadaTotal = listOf("IMSAK", "OGLE", "IKINDI", "AKSAM", "YATSI").sumOf { qadaCounts[it] ?: 0 }
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
@@ -283,6 +287,38 @@ fun WearHomeScreen(
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
                                     text = stringResource(R.string.wear_zikirmatik),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
+                    item {
+                        Button(
+                            onClick = onNavigateToQada,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, transformationSpec)
+                                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(modifier = Modifier.size(8.dp))
+                                Text(
+                                    text = stringResource(R.string.wear_qada) + " · $qadaTotal",
                                     maxLines = 1
                                 )
                             }

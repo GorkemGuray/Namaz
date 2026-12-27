@@ -277,6 +277,62 @@ fun NotificationSettingsGroup(
                     modifier = Modifier.clip(MaterialTheme.shapes.large)
                 )
 
+                Spacer(modifier = Modifier.height(10.dp))
+
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            text = stringResource(R.string.settings_full_screen_alarm),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.settings_full_screen_alarm_desc),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = preferences.fullScreenAlarmEnabled,
+                            onCheckedChange = { viewModel.setFullScreenAlarmEnabled(it) }
+                        )
+                    },
+                    colors = ListItemDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    ),
+                    modifier = Modifier.clip(MaterialTheme.shapes.large)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            text = stringResource(R.string.settings_ongoing_notification),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(R.string.settings_ongoing_notification_desc),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = preferences.ongoingNotificationEnabled,
+                            onCheckedChange = { viewModel.setOngoingNotificationEnabled(it) }
+                        )
+                    },
+                    colors = ListItemDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    ),
+                    modifier = Modifier.clip(MaterialTheme.shapes.large)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 var isPlayingSound by remember { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
 

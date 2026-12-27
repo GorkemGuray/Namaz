@@ -13,6 +13,8 @@ data class UserPreferences(
     val notificationPermissionRequested: Boolean = false,
     val notificationMinutesBefore: Int = 15,
     val prayerVoiceEnabled: Boolean = false,
+    val fullScreenAlarmEnabled: Boolean = true,
+    val ongoingNotificationEnabled: Boolean = false,
     val calculationMethod: Int = 13,
     val school: Int = 0,
     val useLocalCalculation: Boolean = false,
