@@ -94,6 +94,9 @@ class HomeViewModel @Inject constructor(
     private val _isDefaultLocation = MutableStateFlow(false)
     val isDefaultLocation: StateFlow<Boolean> = _isDefaultLocation.asStateFlow()
 
+    private val _shouldPromptNotifications = MutableStateFlow(false)
+    val shouldPromptNotifications: StateFlow<Boolean> = _shouldPromptNotifications.asStateFlow()
+
     private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
     private fun isBackgroundPromptDismissed(): Boolean = uiPrefs.getBoolean("bg_location_prompt_dismissed", false)
 
@@ -122,6 +125,8 @@ class HomeViewModel @Inject constructor(
                 val themeChanged = lastTheme != -1 && prefs.appTheme != lastTheme
 
                 currentPreferences = prefs
+                _shouldPromptNotifications.value = !prefs.notificationsEnabled &&
+                    !uiPrefs.getBoolean("notification_prompt_dismissed", false)
                 lastNotificationsEnabled = prefs.notificationsEnabled
                 lastNotificationMinutesBefore = prefs.notificationMinutesBefore
                 lastTheme = prefs.appTheme
@@ -199,6 +204,11 @@ class HomeViewModel @Inject constructor(
 
     fun retry() {
         loadPrayerTimes(_locationInfo.value)
+    }
+
+    fun dismissNotificationPrompt() {
+        uiPrefs.edit().putBoolean("notification_prompt_dismissed", true).apply()
+        _shouldPromptNotifications.value = false
     }
 
     fun dismissBackgroundLocationPermission() {

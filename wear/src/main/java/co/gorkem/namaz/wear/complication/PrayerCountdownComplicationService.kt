@@ -117,7 +117,7 @@ class PrayerCountdownComplicationService : SuspendingComplicationDataSourceServi
         ).build()
 
         val contentDesc = PlainComplicationText.Builder(
-            text = getString(R.string.wear_prayer_time)
+            text = "${prayerNameFromEnum(this, nextPrayer.name)} ${nextPrayer.time}"
         ).build()
 
         return when (type) {
@@ -152,7 +152,7 @@ fun resolveCountdownComplicationPreviewTexts(
         ComplicationType.SHORT_TEXT, ComplicationType.LONG_TEXT -> {
             ComplicationPreviewModel(
                 type = type,
-                text = "-1sa 30dk",
+                text = getString(co.gorkem.namaz.wear.R.string.wear_preview_countdown),
                 title = getString(R.string.prayer_aksam),
                 isStaticText = true
             )

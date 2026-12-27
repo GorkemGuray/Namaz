@@ -350,4 +350,23 @@
     <string name="zikirmatik_reset_all">Başa Dön</string>
     <string name="zikirmatik_continue">Devam Et</string>
     <string name="zikirmatik_reset_counter">Sıfırla</string>
+    <string name="notification_enable_dismiss">Kapat</string>
+    <string name="calendar_go_today">Bugün</string>
+    <string name="calendar_prev_month">Önceki ay</string>
+    <string name="calendar_next_month">Sonraki ay</string>
+    <string name="calendar_empty_title">Bu ay için vakit bulunamadı</string>
+    <string name="calendar_empty_desc">Bağlantınızı kontrol edip tekrar deneyin veya başka bir ay seçin.</string>
+    <string name="calendar_year_month_fallback">%1$d / %2$d</string>
+    <string name="zikirmatik_delete_confirm_title">Zikri sil</string>
+    <string name="zikirmatik_delete_confirm_desc">“%1$s” zikri kalıcı olarak silinecek. Emin misiniz?</string>
+    <string name="zikirmatik_reset_confirm_title">Sayacı sıfırla</string>
+    <string name="zikirmatik_reset_confirm_desc">“%1$s” sayacı sıfırlanacak. Emin misiniz?</string>
+    <string name="zikirmatik_ring_desc">Zikir sayacı: %1$d / %2$d. Artırmak için dokunun.</string>
+    <string name="zikirmatik_ring_desc_unlimited">Zikir sayacı: %1$d. Artırmak için dokunun.</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_privacy_summary">Konum bilgisi yalnızca namaz vakitleri ve kıble yönü hesaplamak için kullanılır; reklam veya analitik amaçlı paylaşılmaz.</string>
+    <string name="theme_selected">Seçili tema</string>
+    <string name="qibla_compass_desc">Kıble pusulası yönü %1$d derece, sapma %2$d derece</string>
+    <string name="common_confirm">Onayla</string>
+    <string name="common_cancel">İptal</string>
 </resources>

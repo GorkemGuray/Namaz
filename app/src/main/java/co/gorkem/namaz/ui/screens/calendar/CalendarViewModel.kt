@@ -68,6 +68,17 @@ class CalendarViewModel @Inject constructor(
         loadTimes()
     }
 
+    fun goToToday() {
+        val now = LocalDate.now()
+        _selectedYear.value = now.year
+        _selectedMonth.value = now.monthValue
+        loadTimes()
+    }
+
+    fun retry() {
+        loadTimes()
+    }
+
     fun prevMonth() {
         val currentMonth = _selectedMonth.value
         val currentYear = _selectedYear.value

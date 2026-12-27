@@ -45,6 +45,8 @@ class PrayerNextDetailComplicationTest {
             R.string.wear_prayer_time -> "Namaz Vakti"
             R.string.wear_next_prayer_detail -> "Sıradaki Vakit Detay"
             R.string.wear_kerahat_active -> "kerahat aktif"
+            R.string.wear_preview_countdown -> "-1sa 30dk"
+            R.string.wear_preview_next_detail -> "15:30 • -1sa 30dk"
             else -> "Res_$resId"
         }
     }

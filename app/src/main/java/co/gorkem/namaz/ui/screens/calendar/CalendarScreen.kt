@@ -31,6 +31,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import co.gorkem.namaz.ui.components.EmptyState
+import co.gorkem.namaz.ui.components.ErrorState
+import co.gorkem.namaz.ui.components.LoadingState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -69,7 +73,7 @@ fun CalendarScreen(
     val listState = rememberLazyListState()
     val locale = LocalConfiguration.current.locales[0]
 
-    LaunchedEffect(prayerTimes) {
+    LaunchedEffect(prayerTimes, selectedMonth, selectedYear) {
         if (prayerTimes.isNotEmpty()) {
             val todayIndex = prayerTimes.indexOfFirst { item ->
                 try {
@@ -78,10 +82,8 @@ fun CalendarScreen(
                     false
                 }
             }
-            if (todayIndex != -1) {
-                val targetIndex = maxOf(0, todayIndex - 3)
-                listState.scrollToItem(targetIndex)
-            }
+            val targetIndex = if (todayIndex != -1) maxOf(0, todayIndex - 3) else 0
+            listState.scrollToItem(targetIndex)
         }
     }
 
@@ -91,7 +93,7 @@ fun CalendarScreen(
         val date = LocalDate.of(selectedYear, selectedMonth, 1)
         date.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
     } catch (_: Exception) {
-        "$selectedMonth / $selectedYear"
+        stringResource(R.string.calendar_year_month_fallback, selectedMonth, selectedYear)
     }
 
     Scaffold(
@@ -135,7 +137,7 @@ fun CalendarScreen(
                     IconButton(onClick = { viewModel.prevMonth() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.calendar_prev_month),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
@@ -152,7 +154,7 @@ fun CalendarScreen(
                     IconButton(onClick = { viewModel.nextMonth() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.calendar_next_month),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
@@ -160,7 +162,7 @@ fun CalendarScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = locationDisplay,
@@ -169,29 +171,38 @@ fun CalendarScreen(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = { viewModel.goToToday() }) {
+                Text(stringResource(R.string.calendar_go_today))
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             when {
                 isLoading -> {
+                    LoadingState(message = stringResource(R.string.home_loading))
+                }
+                error != null -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        ErrorState(
+                            title = stringResource(R.string.home_no_data_title),
+                            message = error ?: stringResource(R.string.home_unknown_error),
+                            onRetry = { viewModel.retry() }
+                        )
                     }
                 }
-                error != null -> {
+                prayerTimes.isEmpty() -> {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 24.dp),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = error ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center
+                        EmptyState(
+                            title = stringResource(R.string.calendar_empty_title),
+                            message = stringResource(R.string.calendar_empty_desc),
+                            actionLabel = stringResource(R.string.home_retry),
+                            onAction = { viewModel.retry() }
                         )
                     }
                 }

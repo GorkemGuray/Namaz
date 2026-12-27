@@ -26,7 +26,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,13 +48,18 @@ fun ZikirmatikScreen(
     viewModel: ZikirmatikViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    var mode by remember { mutableIntStateOf(0) }
+    val mode by viewModel.screenMode.collectAsState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.home_tesbihat_vakti), style = MaterialTheme.typography.titleLarge) },
+                title = {
+                    Text(
+                        text = if (mode == 0) stringResource(R.string.zikir_free_counter) else stringResource(R.string.home_tesbihat_vakti),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.9f)
                 )
@@ -78,13 +82,13 @@ fun ZikirmatikScreen(
                 ModeTab(
                     text = stringResource(R.string.home_tesbihat_vakti),
                     selected = mode == 0,
-                    onClick = { mode = 0 },
+                    onClick = { viewModel.setScreenMode(0) },
                     modifier = Modifier.weight(1f)
                 )
                 ModeTab(
                     text = stringResource(R.string.zikir_free_counter),
                     selected = mode == 1,
-                    onClick = { mode = 1 },
+                    onClick = { viewModel.setScreenMode(1) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -140,6 +144,8 @@ private fun FreeZikirCounter(
     var showAddDialog by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
     var newTargetText by remember { mutableStateOf("33") }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showResetConfirm by remember { mutableStateOf(false) }
 
     if (showAddDialog) {
         AlertDialog(
@@ -200,6 +206,44 @@ private fun FreeZikirCounter(
         0f
     }
 
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.zikirmatik_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.zikirmatik_delete_confirm_desc, selected.title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    viewModel.deleteCustomZikir(selected)
+                }) { Text(stringResource(R.string.common_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            title = { Text(stringResource(R.string.zikirmatik_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.zikirmatik_reset_confirm_desc, selected.title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetConfirm = false
+                    viewModel.reset()
+                }) { Text(stringResource(R.string.common_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -235,7 +279,7 @@ private fun FreeZikirCounter(
                     Text(stringResource(R.string.zikir_add))
                 }
                 if (!selected.isNamazTesbihati) {
-                    TextButton(onClick = { viewModel.deleteCustomZikir(selected) }) {
+                    TextButton(onClick = { showDeleteConfirm = true }) {
                         Text(stringResource(R.string.zikir_delete))
                     }
                 }
@@ -265,7 +309,7 @@ private fun FreeZikirCounter(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = { viewModel.reset() }) {
+        TextButton(onClick = { showResetConfirm = true }) {
             Text(text = stringResource(R.string.zikir_reset))
         }
     }

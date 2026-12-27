@@ -245,7 +245,7 @@ fun WearHomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Explore,
-                                    contentDescription = stringResource(R.string.wear_qibla_finder),
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
@@ -277,7 +277,7 @@ fun WearHomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.TouchApp,
-                                    contentDescription = stringResource(R.string.wear_zikirmatik),
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))

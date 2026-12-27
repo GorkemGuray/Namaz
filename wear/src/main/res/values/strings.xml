@@ -49,4 +49,7 @@
     <string name="wear_target_reached">Hedef tamamlandı</string>
     <string name="wear_no_data">Vakit verisi yok</string>
     <string name="wear_updated_at">Son güncelleme: %1$s</string>
+    <string name="wear_preview_countdown">-1sa 30dk</string>
+    <string name="wear_preview_next_detail">15:30 • -1sa 30dk</string>
+    <string name="wear_qibla_compass_desc">Kıble pusulası, sapma %1$d derece</string>
 </resources>

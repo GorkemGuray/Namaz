@@ -16,6 +16,7 @@ class PrayerComplicationPreviewTest {
             R.string.wear_prayer_time -> "Namaz Vakti"
             R.string.wear_prayer_times -> "Namaz Vakitleri"
             R.string.wear_loading -> "Yükleniyor…"
+            R.string.wear_preview_countdown -> "-1sa 30dk"
             else -> "Res_$resId"
         }
     }

@@ -1,6 +1,6 @@
 # 10 — Derin UI/UX İncelemesi ve Ürün Bütünlüğü Planı
 
-> Durum: Faz UI-1 uygulanıyor (Ara 2026). Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
+> Durum: Faz UI-1 ve Faz UI-2 tamamlandı (Ara 2026); UI-3/UI-4 sırada. Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
 
 ## 1. Teşhis
 
@@ -43,17 +43,17 @@ Kök nedenler:
 | P1-7 | Wear yön işareti yok; kalibrasyon sadece ikon | `WearQiblaScreen`, `WearQiblaDegreeDisplay` | ✅ UI-1 |
 | P1-8 | Wear dokunma hedefleri 28–32dp; çift CTA; `labelSmall` 10sp | `WearZikirmatikScreen`, `Type.kt` | ✅ UI-1 (hedefler büyütüldü, çift CTA kaldırıldı, 12sp) |
 | P1-9 | Settings’te konum bölümü yok; Diyanet seçiliyken method/school aktif | `SettingsScreen` | ✅ UI-1 |
-| P1-10 | Qada açıklaması yok; geri alma/onay yok | `QadaSettingsGroup` | 🟡 Açıklama eklendi; onay/geri alma UI-2 |
-| P1-11 | Home dışı ekranlarda boş/hata durumları (Calendar vb.) | `CalendarScreen` | 🟡 UI-2 |
-| P1-12 | Tesbihat içeriği tamamen Türkçe; zikir state persistence yok | `LongTesbihatSteps`, `TesbihatFlow`, VM | 🟡 UI-3 |
-| P1-13 | Tema geçişi, LocalPrayerContext ölü, hardcoded renkler | `Theme.kt`, `PrayerColors.kt` | 🟡 UI-2 |
-| P1-14 | Wear tile düz metin, tıklama yok; komplikasyon preview’leri lokalize değil | `PrayerTileService`, complication services | 🟡 UI-4 |
+| P1-10 | Qada açıklaması yok; geri alma/onay yok | `QadaSettingsGroup` | 🟡 Açıklama eklendi; onay/geri alma UI-3 |
+| P1-11 | Home dışı ekranlarda boş/hata durumları (Calendar vb.) | `CalendarScreen` | ✅ UI-2 (Calendar retry/empty/today + ortak durum bileşenleri) |
+| P1-12 | Tesbihat içeriği tamamen Türkçe; zikir state persistence yok | `LongTesbihatSteps`, `TesbihatFlow`, VM | 🟡 UI-2 state persistence + onay/∞ eklendi; içerik çevirisi UI-3 |
+| P1-13 | Tema geçişi, LocalPrayerContext ölü, hardcoded renkler | `Theme.kt`, `PrayerColors.kt` | 🟡 Tema seçici semantics + About eklendi; startup flash/LocalPrayerContext UI-3 |
+| P1-14 | Wear tile düz metin, tıklama yok; komplikasyon preview’leri lokalize değil | `PrayerTileService`, complication services | ✅ UI-2 (click + semantics + lokalize preview/erişilebilirlik + 1800s period); Tiles Material görsel cilası UI-4 |
 
 ### P2 — Polish / teknik
 
-- Bottom nav geçişleri ağır yatay slide; tab re-selection scroll-to-top yok. 🟡 UI-2
-- Zikirmatik onay/undo, `/ 0` gösterimi, mod rotation persistence. 🟡 UI-2
-- Update akışında ilerleme çubuğu/sürüm notu gösterimi yok. 🟡 UI-2
+- Bottom nav geçişleri ağır yatay slide; tab re-selection scroll-to-top yok. ✅ UI-2 (üst seviye sekmeler fade geçiyor)
+- Zikirmatik onay/undo, `/ 0` gösterimi, mod rotation persistence. ✅ UI-2 (silme/sıfırlama onayı, ∞, `rememberSaveable` yerine DataStore persistence)
+- Update akışında ilerleme çubuğu/sürüm notu gösterimi yok. 🟡 UI-3
 - Website ekran görüntüleri güncel UI ile uyuşmuyor. 🟡 UI-4
 - Lint hataları: 9 → 0 (NewApi, Crossfade, receiver flag, permission, locale). ✅ UI-1
 - Dead code: `HomeUiState`, ikinci Home fallback branch, widget eski tema string’leri. 🟡 UI-3
@@ -68,10 +68,15 @@ Kök nedenler:
 - Qibla başlığı, tercih değişiminde yenileme, harita sheet’i, API guard, erişilebilir açıklamalar.
 - Wear Zikirmatik geri jesti, Qibla fallback/yön/kalibrasyon, komplikasyon başlığı, kaynak/freshness, retry/boş durum, dokunma hedefleri.
 
-### Faz UI-2 — Tasarım sistemi ve ekran cilası
-- Ortak `ScreenScaffold`, `StatusChip`, `ErrorState`, `EmptyState`, `LoadingSkeleton`, `ConfirmDialog`, `UndoSnackbar`.
-- Home komuta merkezi düzenlemesi, Calendar gün detayı/bugüne git/ay geçişi, Zikirmatik onay/undo/persistence, Settings alt sayfalar ve Hakkında/Yardım/Gizlilik.
-- Tema kontrast testleri, tema seçici semantics, startup theme flash ve navigation bar rengi.
+### Faz UI-2 — Tasarım sistemi ve ekran cilası (✅ büyük bölümü bu commit)
+- ✅ Ortak `ErrorState`, `EmptyState`, `LoadingState`, `StatusChip` bileşenleri (`ui/components/ScreenStates.kt`); Calendar'da kullanıldı.
+- ✅ Home: bildirim açma kartı (dismissible), üst seviye sekme geçişleri fade/crossfade, Calendar/Home durum cilası.
+- ✅ Calendar: “Bugün” butonu, retry/empty durumları, ay değişiminde scroll davranışı, erişilebilir ay okları, format string’i.
+- ✅ Zikirmatik: DataStore ile ekran modu/tesbihat modu/vakit/adım/sayaç/seçili zikir persistence; silme/sıfırlama onay diyaloğu; hedefsiz sayaçta `∞`; zikir halkası TalkBack semantiği.
+- ✅ Settings: Hakkında + gizlilik özeti; tema seçici `selectable`/RadioButton semantiği ve seçili ikon açıklaması.
+- ✅ Qibla pusula Canvas semantiği; Wear Qibla sky/komplikasyon açıklamaları; Wear Home ikon çift okuma düzeltmesi.
+- ✅ Wear Tile: uygulamayı açan click action + semantics/contentDescription; komplikasyon preview’leri lokalize; `UPDATE_PERIOD_SECONDS` 600→1800.
+- 🟡 Kalan UI-2/3 cilaları: Calendar gün detayı, Qada onay/undo, Settings alt sayfalar, tema startup flash, `LocalPrayerContext` ölü kodu.
 
 ### Faz UI-3 — Erişilebilirlik, yerelleştirme, içerik
 - Tüm hardcoded UI string’leri kaynaklara taşıma; TR/EN parity CI; Tesbihat içeriği için TR/EN ayrımı veya açık dil etiketi.

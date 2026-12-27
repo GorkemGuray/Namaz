@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.FilterVintage
 import androidx.compose.foundation.shape.CircleShape
@@ -76,7 +77,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
     onLocationClick: () -> Unit,
-    onNavigateToTesbihat: () -> Unit = {}
+    onNavigateToTesbihat: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val prayerTimes by viewModel.prayerTimes.collectAsState()
     val dashboard by viewModel.dashboardData.collectAsState()
@@ -89,6 +91,7 @@ fun HomeScreen(
     val ramadanCounters by viewModel.ramadanCounters.collectAsState()
     val specialDay by viewModel.specialDay.collectAsState()
     val isDefaultLocation by viewModel.isDefaultLocation.collectAsState()
+    val shouldPromptNotifications by viewModel.shouldPromptNotifications.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -241,6 +244,15 @@ fun HomeScreen(
                             }
                         }
 
+                        if (shouldPromptNotifications) {
+                            item {
+                                NotificationPromptCard(
+                                    onEnable = onNavigateToSettings,
+                                    onDismiss = { viewModel.dismissNotificationPrompt() }
+                                )
+                            }
+                        }
+
                         if (specialDay != null) {
                             item {
                                 SpecialDayBanner(specialDay = specialDay)
@@ -367,6 +379,52 @@ fun HomeScreen(
     }
 }
 
+}
+
+@Composable
+private fun NotificationPromptCard(
+    onEnable: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.notification_enable_card_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = stringResource(R.string.notification_enable_card_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                )
+            }
+            TextButton(onClick = onEnable) {
+                Text(stringResource(R.string.notification_enable_action))
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.notification_enable_dismiss),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
+    }
 }
 
 @Composable

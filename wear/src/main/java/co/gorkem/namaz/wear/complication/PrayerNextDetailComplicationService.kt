@@ -138,7 +138,7 @@ fun resolvePrayerNextDetailPreviewTexts(
         ComplicationType.LONG_TEXT -> {
             ComplicationPreviewModel(
                 type = type,
-                text = "15:30 \u2022 -1sa 30dk",
+                text = getString(co.gorkem.namaz.wear.R.string.wear_preview_next_detail),
                 title = ikindiName,
                 isStaticText = true
             )
@@ -146,7 +146,7 @@ fun resolvePrayerNextDetailPreviewTexts(
         ComplicationType.SHORT_TEXT -> {
             ComplicationPreviewModel(
                 type = type,
-                text = "-1sa 30dk",
+                text = getString(co.gorkem.namaz.wear.R.string.wear_preview_countdown),
                 title = "$ikindiName 15:30",
                 isStaticText = true
             )
@@ -162,7 +162,7 @@ fun resolvePrayerNextDetailPreview(
     val model = resolvePrayerNextDetailPreviewTexts(type, getString) ?: return null
     val text = PlainComplicationText.Builder(text = model.text).build()
     val title = PlainComplicationText.Builder(text = model.title).build()
-    val contentDesc = PlainComplicationText.Builder(text = getString(R.string.wear_next_prayer_detail)).build()
+        val contentDesc = PlainComplicationText.Builder(text = getString(R.string.wear_next_prayer_detail)).build()
 
     return when (type) {
         ComplicationType.LONG_TEXT -> {
@@ -288,7 +288,7 @@ class PrayerNextDetailComplicationService : SuspendingComplicationDataSourceServ
             displayData.shortTitle
         }
 
-        val contentDesc = PlainComplicationText.Builder(text = getString(R.string.wear_next_prayer_detail)).build()
+        val contentDesc = PlainComplicationText.Builder(text = "${displayData.prayerName} ${displayData.prayerTime} ${displayData.remainingText}").build()
 
         return when (type) {
             ComplicationType.LONG_TEXT -> {

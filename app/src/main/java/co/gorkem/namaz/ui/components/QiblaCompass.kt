@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import co.gorkem.namaz.R
 
 @Composable
@@ -58,6 +60,7 @@ fun QiblaCompass(
     val east = stringResource(R.string.compass_east)
     val south = stringResource(R.string.compass_south)
     val west = stringResource(R.string.compass_west)
+    val compassDescription = stringResource(R.string.qibla_compass_desc, qiblaBearing.toInt(), alignmentDelta.toInt())
 
     val isLevel = kotlin.math.abs(pitch) <= 8.0 && kotlin.math.abs(roll) <= 8.0
 
@@ -139,7 +142,7 @@ fun QiblaCompass(
         label = "alignedRingAlpha"
     )
 
-    Canvas(modifier = modifier.size(280.dp)) {
+    Canvas(modifier = modifier.size(280.dp).semantics { contentDescription = compassDescription }) {
         val center = Offset(size.width / 2, size.height / 2)
         val outerRadius = size.minDimension / 2 - 16.dp.toPx()
         val innerRadius = outerRadius * 0.72f

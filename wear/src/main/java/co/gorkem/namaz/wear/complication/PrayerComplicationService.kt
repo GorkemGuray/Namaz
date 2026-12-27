@@ -102,7 +102,13 @@ class PrayerComplicationService : SuspendingComplicationDataSourceService() {
             co.gorkem.namaz.wear.scheduleComplicationUpdateAlarm(this, nextPrayer.targetTimeMillis, 1001)
         }
 
-        val contentDesc = PlainComplicationText.Builder(text = getString(R.string.wear_prayer_time)).build()
+        val contentDesc = PlainComplicationText.Builder(
+            text = if (nextPrayer != null) {
+                "${prayerNameFromEnum(this, nextPrayer.name)} ${nextPrayer.time}"
+            } else {
+                getString(R.string.wear_prayer_time)
+            }
+        ).build()
 
         if (nextPrayer == null) {
             val titleText = PlainComplicationText.Builder(text = data?.cityName ?: getString(R.string.wear_prayer_times)).build()

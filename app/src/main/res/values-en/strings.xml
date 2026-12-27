@@ -350,4 +350,23 @@
     <string name="zikirmatik_reset_all">Back to start</string>
     <string name="zikirmatik_continue">Continue</string>
     <string name="zikirmatik_reset_counter">Reset</string>
+    <string name="notification_enable_dismiss">Close</string>
+    <string name="calendar_go_today">Today</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_empty_title">No prayer times for this month</string>
+    <string name="calendar_empty_desc">Check your connection and try again, or pick another month.</string>
+    <string name="calendar_year_month_fallback">%1$d / %2$d</string>
+    <string name="zikirmatik_delete_confirm_title">Delete dhikr</string>
+    <string name="zikirmatik_delete_confirm_desc">“%1$s” will be permanently deleted. Are you sure?</string>
+    <string name="zikirmatik_reset_confirm_title">Reset counter</string>
+    <string name="zikirmatik_reset_confirm_desc">“%1$s” counter will be reset. Are you sure?</string>
+    <string name="zikirmatik_ring_desc">Dhikr counter: %1$d / %2$d. Tap to increment.</string>
+    <string name="zikirmatik_ring_desc_unlimited">Dhikr counter: %1$d. Tap to increment.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_privacy_summary">Location is used only to calculate prayer times and Qibla direction; it is not shared for ads or analytics.</string>
+    <string name="theme_selected">Selected theme</string>
+    <string name="qibla_compass_desc">Qibla compass bearing %1$d degrees, deviation %2$d degrees</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_cancel">Cancel</string>
 </resources>

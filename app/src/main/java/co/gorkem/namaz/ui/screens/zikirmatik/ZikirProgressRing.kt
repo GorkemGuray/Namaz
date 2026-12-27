@@ -21,6 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import co.gorkem.namaz.R
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -31,11 +37,20 @@ fun ZikirProgressRing(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val description = if (targetCount > 0) {
+        stringResource(R.string.zikirmatik_ring_desc, currentCount, targetCount)
+    } else {
+        stringResource(R.string.zikirmatik_ring_desc_unlimited, currentCount)
+    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(68.dp)
             .clip(CircleShape)
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -75,7 +90,7 @@ fun ZikirProgressRing(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "/ $targetCount",
+                    text = if (targetCount > 0) "/ $targetCount" else "∞",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)

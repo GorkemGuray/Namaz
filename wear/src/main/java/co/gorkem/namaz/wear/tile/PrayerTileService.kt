@@ -1,7 +1,9 @@
 package co.gorkem.namaz.wear.tile
 
 import android.content.Context
+import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.LayoutElementBuilders
+import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders as ProtoResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders as ProtoTimelineBuilders
 import androidx.wear.tiles.RequestBuilders
@@ -110,7 +112,29 @@ fun buildTileLayout(
         prayerNameResolver = { enumName -> prayerNameFromEnum(context, enumName) }
     )
 
+    val launchAction = ActionBuilders.LaunchAction.Builder()
+        .setAndroidActivity(
+            ActionBuilders.AndroidActivity.Builder()
+                .setPackageName(context.packageName)
+                .setClassName("co.gorkem.namaz.wear.MainActivity")
+                .build()
+        )
+        .build()
+    val clickable = ModifiersBuilders.Clickable.Builder()
+        .setId("open_app")
+        .setOnClick(launchAction)
+        .build()
+    val tileModifiers = ModifiersBuilders.Modifiers.Builder()
+        .setClickable(clickable)
+        .setSemantics(
+            ModifiersBuilders.Semantics.Builder()
+                .setContentDescription("${texts.mainText} ${texts.subText}")
+                .build()
+        )
+        .build()
+
     val columnBuilder = LayoutElementBuilders.Column.Builder()
+        .setModifiers(tileModifiers)
 
     if (texts.kerahatBadge != null) {
         columnBuilder.addContent(

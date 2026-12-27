@@ -49,4 +49,7 @@
     <string name="wear_target_reached">Target reached</string>
     <string name="wear_no_data">No prayer data</string>
     <string name="wear_updated_at">Updated: %1$s</string>
+    <string name="wear_preview_countdown">-1h 30m</string>
+    <string name="wear_preview_next_detail">15:30 • -1h 30m</string>
+    <string name="wear_qibla_compass_desc">Qibla compass, %1$d degrees off</string>
 </resources>

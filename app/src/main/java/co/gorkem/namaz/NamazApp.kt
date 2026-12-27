@@ -164,7 +164,8 @@ fun NamazApp() {
         entry<AppRoute.Times> {
             HomeScreen(
                 onLocationClick = { navigator.navigate(AppRoute.CitySelection) },
-                onNavigateToTesbihat = { navigator.navigate(AppRoute.Zikirmatik) }
+                onNavigateToTesbihat = { navigator.navigate(AppRoute.Zikirmatik) },
+                onNavigateToSettings = { navigator.navigate(AppRoute.Settings) }
             )
         }
         entry<AppRoute.Qibla> {
@@ -240,32 +241,36 @@ fun NamazApp() {
                 transitionSpec = {
                     val initialKey = initialState.key as? AppRoute
                     val targetKey = targetState.key as? AppRoute
-                    val initialIdx = topLevelOrder.indexOf(initialKey).takeIf { it >= 0 } ?: 0
-                    val targetIdx = topLevelOrder.indexOf(targetKey).takeIf { it >= 0 } ?: 0
-                    val direction = if (targetIdx >= initialIdx) 1 else -1
-                    slideInHorizontally(
-                        animationSpec = tween(300, easing = EaseInOut),
-                        initialOffsetX = { fullWidth -> fullWidth / 5 * direction }
-                    ) + fadeIn(tween(300)) togetherWith
-                    slideOutHorizontally(
-                        animationSpec = tween(300, easing = EaseInOut),
-                        targetOffsetX = { fullWidth -> fullWidth / 5 * -direction }
-                    ) + fadeOut(tween(300))
+                    val bothTopLevel = initialKey != null && targetKey != null && initialKey in topLevelRoutes && targetKey in topLevelRoutes
+                    if (bothTopLevel) {
+                        fadeIn(tween(220, easing = EaseInOut)) togetherWith fadeOut(tween(180))
+                    } else {
+                        slideInHorizontally(
+                            animationSpec = tween(300, easing = EaseInOut),
+                            initialOffsetX = { fullWidth -> fullWidth / 5 }
+                        ) + fadeIn(tween(300)) togetherWith
+                            slideOutHorizontally(
+                                animationSpec = tween(300, easing = EaseInOut),
+                                targetOffsetX = { fullWidth -> -fullWidth / 5 }
+                            ) + fadeOut(tween(300))
+                    }
                 },
                 popTransitionSpec = {
                     val initialKey = initialState.key as? AppRoute
                     val targetKey = targetState.key as? AppRoute
-                    val initialIdx = topLevelOrder.indexOf(initialKey).takeIf { it >= 0 } ?: 0
-                    val targetIdx = topLevelOrder.indexOf(targetKey).takeIf { it >= 0 } ?: 0
-                    val direction = if (targetIdx >= initialIdx) 1 else -1
-                    slideInHorizontally(
-                        animationSpec = tween(300, easing = EaseInOut),
-                        initialOffsetX = { fullWidth -> fullWidth / 5 * direction }
-                    ) + fadeIn(tween(300)) togetherWith
-                    slideOutHorizontally(
-                        animationSpec = tween(300, easing = EaseInOut),
-                        targetOffsetX = { fullWidth -> fullWidth / 5 * -direction }
-                    ) + fadeOut(tween(300))
+                    val bothTopLevel = initialKey != null && targetKey != null && initialKey in topLevelRoutes && targetKey in topLevelRoutes
+                    if (bothTopLevel) {
+                        fadeIn(tween(220, easing = EaseInOut)) togetherWith fadeOut(tween(180))
+                    } else {
+                        slideInHorizontally(
+                            animationSpec = tween(300, easing = EaseInOut),
+                            initialOffsetX = { fullWidth -> -fullWidth / 5 }
+                        ) + fadeIn(tween(300)) togetherWith
+                            slideOutHorizontally(
+                                animationSpec = tween(300, easing = EaseInOut),
+                                targetOffsetX = { fullWidth -> fullWidth / 5 }
+                            ) + fadeOut(tween(300))
+                    }
                 }
             )
         }
