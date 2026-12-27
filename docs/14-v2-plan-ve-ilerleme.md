@@ -121,6 +121,12 @@
 - [x] Testler: `PrayerAlertResolverTest` (2), `PrayerExtrasResolversTest` (4: ikamet/ sessizlik planlama)
 - [x] E2E: Ayarlar'da Uyarı modu + sessize alma bölümü görünürlük kontrolü (telefon E2E 11/11 geçti; sessize alma davranışı fiziksel cihazda manuel test)
 
+### F11 — Hicri Tarih Düzeltmesi ✅
+- [x] `core/.../HijriDateAdjuster.kt`: hicri tarihe ±3 gün ekleme (ay/yıl sınırı geçişleri, tabular hicri takvim); 6 birim testi (`HijriDateAdjusterTest`)
+- [x] `UserPreferences.hijriOffsetDays` (DataStore, -3..3); Ayarlar → **Hicri takvim** bölümü (`HijriSettingsGroup`, -3..+3 çipleri)
+- [x] Vakitler hero'sundaki hicri tarih ayarlanan gün kadar kaydırılarak gösterilir
+- [x] E2E: Ayarlar'da Hicri takvim bölümü görünürlük kontrolü (telefon E2E 11/11 geçti)
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
@@ -145,6 +151,8 @@ python3 scripts/check_string_mirror.py
 ```
 
 ## Değişen / Eklenen Ana Dosyalar
+
+**Yeni (F11):** `core/.../HijriDateAdjuster.kt`, `core/src/test/.../HijriDateAdjusterTest.kt`, `ui/screens/settings/HijriSettingsGroup.kt`.
 
 **Yeni (F10):** `PrayerAlertResolver.kt`, `PrayerExtrasResolvers.kt`, `PrayerSilenceReceiver.kt`, `PrayerAlertSettingsGroup.kt`, test: `PrayerAlertResolverTest.kt`, `PrayerExtrasResolversTest.kt`.
 

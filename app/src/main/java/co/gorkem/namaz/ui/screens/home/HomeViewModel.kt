@@ -107,6 +107,9 @@ class HomeViewModel @Inject constructor(
     private val _iqamahMinutes = MutableStateFlow(10)
     val iqamahMinutes: StateFlow<Int> = _iqamahMinutes.asStateFlow()
 
+    private val _hijriOffsetDays = MutableStateFlow(0)
+    val hijriOffsetDays: StateFlow<Int> = _hijriOffsetDays.asStateFlow()
+
     private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
     private fun isBackgroundPromptDismissed(): Boolean = uiPrefs.getBoolean("bg_location_prompt_dismissed", false)
 
@@ -142,6 +145,7 @@ class HomeViewModel @Inject constructor(
                 _dataSource.value = prefs.activeDataSource
                 _iqamahEnabled.value = prefs.iqamahEnabled
                 _iqamahMinutes.value = prefs.iqamahMinutes
+                _hijriOffsetDays.value = prefs.hijriOffsetDays
                 updateOngoingNotification(prefs)
                 _shouldPromptNotifications.value = !prefs.notificationsEnabled &&
                     !uiPrefs.getBoolean("notification_prompt_dismissed", false)

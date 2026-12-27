@@ -101,6 +101,7 @@ fun HomeScreen(
     val dataSource by viewModel.dataSource.collectAsState()
     val iqamahEnabled by viewModel.iqamahEnabled.collectAsState()
     val iqamahMinutes by viewModel.iqamahMinutes.collectAsState()
+    val hijriOffsetDays by viewModel.hijriOffsetDays.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(dashboard?.currentPeriod?.prayerName) {
@@ -238,8 +239,20 @@ fun HomeScreen(
 
                 if (dash != null && todayTimes != null) {
                     val hijriMonths = stringArrayResource(R.array.hijri_months)
-                    val hijriMonthName = hijriMonths.getOrElse(todayTimes.hijriMonthNumber - 1) { "" }
-                    val hijriDateDisplay = todayTimes.hijriDay + " " + hijriMonthName + " " + todayTimes.hijriYear
+                    val baseHijriDay = todayTimes.hijriDay.toIntOrNull()
+                    val baseHijriYear = todayTimes.hijriYear.toIntOrNull()
+                    val adjustedHijri = if (hijriOffsetDays != 0 && baseHijriDay != null && baseHijriYear != null) {
+                        runCatching {
+                            co.gorkem.namaz.core.HijriDateAdjuster.shift(
+                                baseHijriDay, todayTimes.hijriMonthNumber, baseHijriYear, hijriOffsetDays
+                            )
+                        }.getOrNull()
+                    } else null
+                    val hijriDay = adjustedHijri?.day ?: baseHijriDay ?: 0
+                    val hijriMonthNumber = adjustedHijri?.month ?: todayTimes.hijriMonthNumber
+                    val hijriYear = adjustedHijri?.year ?: baseHijriYear ?: 0
+                    val hijriMonthName = hijriMonths.getOrElse(hijriMonthNumber - 1) { "" }
+                    val hijriDateDisplay = "$hijriDay $hijriMonthName $hijriYear"
 
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

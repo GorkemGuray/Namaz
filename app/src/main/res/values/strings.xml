@@ -466,4 +466,7 @@
     <string name="iqamah_notification_title_format">%1$s İkamet Vakti</string>
     <string name="iqamah_notification_text_format">İkamet saati %1$s • %2$s</string>
     <string name="minutes_short_format">%1$d dk</string>
+    <string name="settings_hijri_title">Hicri takvim</string>
+    <string name="settings_hijri_desc">Hicri tarihi ±3 gün kaydırabilirsiniz</string>
+    <string name="hijri_offset_label">Gün düzeltmesi</string>
 </resources>

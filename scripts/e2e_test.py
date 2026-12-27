@@ -367,6 +367,9 @@ def phone_flow(phone: Device, runner: TestRunner):
         phone.scroll_to(text="Uyarı modu")
         assert phone.wait_for(text="Namaz vaktinde sessize al", timeout=6), "Uyarı modu / sessize alma ayarları yok"
         phone.screenshot(runner.artifacts, "07d_uyari_modu")
+        phone.scroll_to(text="Hicri takvim")
+        assert phone.wait_for(text="Hicri tarihi ±3 gün kaydırabilirsiniz", timeout=6), "Hicri takvim düzeltmesi yok"
+        phone.screenshot(runner.artifacts, "07e_hicri")
     runner.step("Ayarlar: sürekli bildirim + tam ekran test alarmı", settings_notifications)
 
     def offline_mode():

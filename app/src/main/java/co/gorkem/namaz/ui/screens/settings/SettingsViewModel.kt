@@ -127,6 +127,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setPrayerSilenceDurationMinutes(minutes) }
     }
 
+    fun setHijriOffsetDays(days: Int) {
+        viewModelScope.launch { preferencesRepository.setHijriOffsetDays(days) }
+    }
+
     fun setCalculationMethod(method: Int) {
         viewModelScope.launch {
             preferencesRepository.setCalculationMethod(method)

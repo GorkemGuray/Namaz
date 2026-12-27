@@ -143,6 +143,13 @@ fun SettingsScreen(
                 )
             }
 
+            SettingsSection(title = stringResource(R.string.settings_hijri_title)) {
+                HijriSettingsGroup(
+                    preferences = preferences,
+                    viewModel = viewModel
+                )
+            }
+
             LanguageSettingsGroup(
                 preferences = preferences,
                 viewModel = viewModel

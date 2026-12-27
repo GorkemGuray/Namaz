@@ -37,6 +37,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val PRAYER_SILENCE_ENABLED = booleanPreferencesKey("prayer_silence_enabled")
         val PRAYER_SILENCE_MINUTES_BEFORE = intPreferencesKey("prayer_silence_minutes_before")
         val PRAYER_SILENCE_DURATION_MINUTES = intPreferencesKey("prayer_silence_duration_minutes")
+        val HIJRI_OFFSET_DAYS = intPreferencesKey("hijri_offset_days")
         val CALCULATION_METHOD = intPreferencesKey("calculation_method")
         val SCHOOL = intPreferencesKey("school")
         val USE_LOCAL_CALCULATION = booleanPreferencesKey("use_local_calculation")
@@ -88,6 +89,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 prayerSilenceEnabled = prefs[PRAYER_SILENCE_ENABLED] ?: false,
                 prayerSilenceMinutesBefore = prefs[PRAYER_SILENCE_MINUTES_BEFORE] ?: 0,
                 prayerSilenceDurationMinutes = prefs[PRAYER_SILENCE_DURATION_MINUTES] ?: 15,
+                hijriOffsetDays = prefs[HIJRI_OFFSET_DAYS] ?: 0,
                 calculationMethod = prefs[CALCULATION_METHOD] ?: 13,
                 school = prefs[SCHOOL] ?: 0,
                 useLocalCalculation = prefs[USE_LOCAL_CALCULATION] ?: false,
@@ -167,6 +169,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     override suspend fun setPrayerSilenceDurationMinutes(minutes: Int) {
         dataStore.edit { prefs -> prefs[PRAYER_SILENCE_DURATION_MINUTES] = minutes.coerceIn(5, 60) }
+    }
+
+    override suspend fun setHijriOffsetDays(days: Int) {
+        dataStore.edit { prefs -> prefs[HIJRI_OFFSET_DAYS] = days.coerceIn(-3, 3) }
     }
 
     override suspend fun setCalculationMethod(method: Int) {
