@@ -1,6 +1,7 @@
 {
-  "version": "1.3.0",
-  "versionCode": 10,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.0",
-  "releaseNotes": "docs: faz F kritik duzeltmelerini kaydet  "
+  "version": "1.3.1",
+  "versionCode": 11,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.1",
+  "releaseNotes": "fix(release): imzali R8 surum, sha256 dogrulamali guncelleme, exact bildirim ve wear iyilestirmeleri  ",
+  "appSha256": "7ae2f5d4dd2202a668756a44d249d41ee392e811ea24c43f26c1cff70c98f82c"
 }
