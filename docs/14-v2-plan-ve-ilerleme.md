@@ -181,11 +181,11 @@
 - [x] Release build `-PallAbis=true` bayrağıyla emülatör R8 testine hazır hale getirildi
 
 ### F16 — Özel alan adı: namaz.gorkem.co ✅ (kod tarafı)
-- [x] `website/CNAME` = `namaz.gorkem.co`
+- [x] `website/CNAME` kaldırıldı → Cloudflare Pages birincil; GitHub Pages yedek dağıtım (`gorkemguray.github.io/Namaz`) custom domain olmadan kalır
 - [x] Website, canonical/hreflang/OG/JSON-LD, robots.txt, sitemap ve 1959 statik şehir sayfası yeni alana göre güncellendi (`generate_static.py` yeniden çalıştırıldı)
 - [x] `UpdateChecker` sürüm kontrolü `https://namaz.gorkem.co/version.json`
 - [x] README, PRIVACY.md, Play/website dokümanları yeni URL'lere güncellendi (privacy: `https://namaz.gorkem.co/privacy.html`)
-- [ ] Kullanıcı adımları: DNS CNAME `namaz` → `gorkemguray.github.io`; GitHub Pages Custom domain `namaz.gorkem.co` + Enforce HTTPS; site deploy sonrası Play Console privacy URL'sini güncelle
+- [ ] Kullanıcı adımları: Cloudflare DNS → CNAME `namaz` → `namaz-8ks.pages.dev` (proxied); Play privacy URL `https://namaz.gorkem.co/privacy.html`
 
 ### F17 — Cloudflare Pages deploy + güncel site görselleri ✅
 - [x] Site görselleri v2.0 ekran görüntüleriyle yenilendi (telefon: Vakitler, Takvim, Kıble, Tesbihat; saat: ana ekran) — `website/*.png|webp` + `fastlane` ekran görüntüleri
