@@ -1,100 +1,94 @@
-# Google Play Console Yayın Rehberi — Namaz Vakitleri 2.0.0
+# Google Play Console Yayın ve CI/CD Rehberi — Namaz Vakitleri 2.0.0
 
-> Telefon + Wear OS aynı uygulama kaydı (aynı `co.gorkem.namaz` paketi ve aynı imza anahtarı).
-> Hazırlık tarihi: 27 Aralık 2026
+> Telefon + Wear OS aynı uygulama kaydı (paket: `co.gorkem.namaz`, aynı Upload Key).
+> Son güncelleme: 28 Aralık 2026
 
-Bu belge, hesap doğrulaması tamamlandıktan sonra Play Console'da sırayla doldurulacak alanları ve hazır cevapları içerir.
+## 1. Mevcut Yayın Durumu
 
-## 1. Hesap ve Ön Koşullar
-- Play Console geliştirici hesabı doğrulanmış olmalı (kimlik + ödeme profili).
-- **Kişisel hesap** ise üretim öncesi **12 testçi / 14 gün kapalı test** şartı vardır; **kurumsal hesap** (D-U-N-S) bu şarttan muaftır.
-- Satıcı statüsü: uygulama ücretsiz, IAP/abonelik/ürün satışı yok → **"Bu bir satıcı hesabı değil"**.
-- Release keystore oluşturulmalı ve GitHub Secrets'a eklenmeli: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Keystore yedeklenmeli; Play App Signing'de bu anahtar **upload key** olur.
-- `git tag -a v2.0.0 -m "Namaz Vakitleri 2.0.0" && git push origin v2.0.0` → GitHub Release'e imzalı `Namaz-2.0.0-app-release.apk/.aab` ve `Namaz-2.0.0-wear-release.apk/.aab` yüklenir (`versionCode=18`).
+- **Play Console hesabı:** Onaylı (kişisel hesap · satıcı hesabı değil · ücretsiz / reklamsız).
+- **Uygulama paketi:** `co.gorkem.namaz` (Phone + Wear OS tek kayıt; Data Layer zorunluluğu).
+- **Sürüm kodlama şeması:** `base = tag sayısı` → Telefon `base * 10`, Wear OS `base * 10 + 1`.
+  - v2.0.0: Telefon **`180`**, Wear OS **`181`** (sonraki sürüm `v2.0.1` → `190` / `191`).
+- **Dahili test (Internal testing):** Telefon (`180`, kullanıcı indirme boyutu ~8.58 MB) ve Wear OS (`181`) yayında.
+- **Kapalı test (Closed testing - Alpha):** `180 (2.0.0)` 177 ülke ile Google Play incelemesinde (kişisel hesap için üretim öncesi 12 testçi / 14 gün kesintisiz opt-in şartı).
 
-## 2. Uygulama Oluşturma
-1. Play Console → **Create app**.
-2. App name: `Namaz Vakitleri`
-3. Default language: `Türkçe (tr-TR)`
-4. App type: **Application** · Game değil · Free
-5. Declarations: Play policies onayı, US export laws onayı.
+---
 
-## 3. Mağaza Girişi (Store Listing)
-Kaynak metinler `fastlane/metadata/android/tr-TR` ve `en-US` altında hazır:
+## 2. İmzalama ve Play App Signing
 
-- **App name:** `Namaz Vakitleri` / `Prayer Times` (≤30 karakter)
-- **Short description (≤80):** `Konum bazlı namaz vakitleri, kaza takibi, tesbihat, kıble ve Wear OS desteği`
-- **Full description:** `fastlane/metadata/android/tr-TR/full_description.txt` (EN: `en-US`)
-- **App icon:** `fastlane/.../images/icon.png` (512×512)
-- **Feature graphic:** `fastlane/.../images/featureGraphic.png` (1024×500, TR ve EN)
-- **Phone screenshots:** `fastlane/.../images/phoneScreenshots/1..4.png` (1080×2400)
-- **Wear OS screenshots:** `fastlane/.../images/wearScreenshots/1.png` (480×480)
-- **Category:** Lifestyle (alternatif: Tools) · **Tags:** prayer times, qibla, ramadan
-- **Contact email:** GitHub/kişisel e-posta adresin
-- **Privacy policy URL:** `https://namaz.gorkem.co/privacy` (EN: `/Namaz/en/privacy.html`) — `website/privacy.html` gh-pages'e dağıtıldığında yayında olur.
+- **Upload Key:** `namaz-release.jks` (RSA 2048, geçerlilik: 2054, repo dışında güvenli yedekli; şifreler repoya asla yazılmaz).
+  - **Alias:** `namaz`
+  - **SHA-1:** `7E:FB:4D:04:6E:17:08:BC:27:84:28:CA:57:D1:83:6C:1B:94:90:07`
+  - **SHA-256:** `5D:05:6B:BB:EE:CA:94:7F:25:2D:D5:3A:D9:E8:57:DD:B8:1D:A3:88:DC:6B:32:87:46:A5:5F:94:B5:C3:DE:D3`
+- **Play App Signing:** Etkin. CI/CD AAB'leri Upload Key ile imzalar; Google Play son kullanıcı APK'larını kendi App Signing Key'iyle dağıtır.
+- **Native debug sembolleri:** `app/build.gradle.kts` release bloğunda `ndk.debugSymbolLevel = "SYMBOL_TABLE"` tanımlı (MapLibre native sembol uyarısını giderir).
+- **ABI stratejisi:**
+  - Google Play AAB (`bundleRelease`): `-PallAbis=true` (tüm ABI'ler dahil; Play split delivery ile kullanıcıya yalnız gerekli ABI iner).
+  - GitHub / IzzyOnDroid APK (`assembleRelease`): `arm64-v8a`, `armeabi-v7a` (27 MB; 30 MB sınırı altında).
 
-## 4. App Content (Uygulama İçeriği) Beyanları
+---
 
-| Bölüm | Seçim / Cevap |
-|-------|----------------|
-| Privacy policy | URL yukarıdaki gibi |
-| App access | **All functionality available without restrictions** (hesap/giriş yok) |
-| Ads | **No, my app does not contain ads** |
-| Content rating (IARC) | Kategori: Other/Utility; şiddet, cinsellik, küfür, kumar, uyuşturucu, kullanıcı içeriği: **Yok**; reklam: yok. Beklenen: Everyone / PEGI 3 |
-| Target audience | **13+** (çocuklara özel değil; 0-12 seçilmez) |
-| News / Government / Health / Financial | Hayır |
-| Data safety | Aşağıdaki tabloya bak |
-| Background location | Aşağıdaki açıklama + video gerekli |
-| Full-screen intent / Exact alarm | Alarm uygulaması gerekçesi (aşağıda) |
+## 3. Mağaza Girişi ve Politika Beyanları (Uygulanan Değerler)
 
-### 4.1 Data Safety (taslak cevaplar)
-Uygulama hiçbir veriyi kendi sunucusunda saklamaz; ancak **konum, namaz vakitleri için Aladhan API'sine ve yedek şehir araması için Nominatim'e gönderilir** (cihaz dışına çıkar).
+| Bölüm | Seçim / Değer |
+|-------|---------------|
+| App name | `Namaz Vakitleri` / `Prayer Times` |
+| Category | **Yaşam Tarzı (Lifestyle)** |
+| Tags | Din / Takvim / Saat-Alarm / Yardımcı araçlar |
+| Privacy Policy URL | `https://namaz.gorkem.co/privacy` |
+| App access | Kısıtlama yok (hesap/giriş yok) |
+| Ads | Hayır (reklam yok) |
+| Content rating (IARC) | Everyone / PEGI 3 |
+| Target audience | 13+ |
+| **Data Safety** | Konum (Yaklaşık + Tam konum): Toplanıyor, aktarım sırasında şifreli (**Evet**), geçici işlenir (**Ephemeral: Evet**), isteğe bağlı (manuel şehir seçilebilir), amaç: yalnızca **Uygulama işlevselliği**. Hesap oluşturma yok, veri silme/MASA: Hayır. |
+| **Tam ekran intent (`USE_FULL_SCREEN_INTENT`)** | Temel işlev: **Diğer** (yükleme sırasında önceden izin istenmez; inceleme risksiz geçer, Android 14+ kullanıcı isterse sistem ayarlarından açar). |
+| **Kaldırılan hassas izinler** | `USE_EXACT_ALARM` (yalnızca `SCHEDULE_EXACT_ALARM` kullanılır), `ACCESS_BACKGROUND_LOCATION` (arka plan konum videosu/beyanı gerekmez), `REQUEST_INSTALL_PACKAGES` (güncelleme Play Store'da gizli; diğer kaynaklarda GitHub Releases açar). |
+| **Wear OS Form Factor** | Aktif; standalone (`com.google.android.wearable.standalone=true`), ekran görüntüsü `fastlane/metadata/android/{tr-TR,en-US}/images/wearScreenshots/1.png`, gerçek Tile önizlemesi `wear/src/main/res/drawable-nodpi/tile_preview.png`. |
 
-- **Does your app collect or share any of the required user data types?** → **Yes**
-- **Data types:**
-  - **Location → Approximate location:** Collected, Shared (Aladhan / Nominatim), Purpose: **App functionality**, optional (manuel şehir seçilebilir), encrypted in transit
-  - **Location → Precise location:** Collected, Shared (Aladhan / Nominatim), Purpose: **App functionality**, optional (manuel şehir seçilebilir), encrypted in transit
-  - Diğer veri türleri (kişi bilgileri, mesajlar, fotoğraf, ses, dosyalar, takvim, kişiler, cihaz kimlikleri, kullanım verileri): **Toplanmıyor / paylaşılmıyor**
-- **Data is encrypted in transit?** → Yes
-- **Data is used for tracking?** → No
-- **Data is used for advertising?** → No
-- **Independent security review?** → No
-- **Data deletion request:** Uygulama hesap/veri olmadan yerel çalışır; uygulama kaldırılınca veriler silinir; Ayarlar → Veri Yedeği ile kullanıcı kendi yedeğini alabilir.
+---
 
-> Not: Play Console'daki güncel soru akışına göre "Shared" yerine "service provider / ephemeral" seçenekleri çıkarsa, Aladhan/Nominatim yanıtının saklanmadığını belirterek yalnızca "Collected — App functionality" işaretlemek de mümkün olabilir; ancak konumun üçüncü tarafa iletildiği açıkça belirtilmelidir.
+## 4. Otomatik CI/CD Sistemi (GitHub Actions → Google Play)
 
-### 4.2 Arka Plan Konum Beyanı
-**Kullanım gerekçesi metni:**
-> Namaz Vakitleri, kullanıcının konumuna göre namaz vakitlerini güncel tutmak için arka plan konum erişimini yalnızca 10 km'den büyük yer değişimlerinde pasif konum dinleyicisi ve dakikalık widget yedek kontrolüyle kullanır. Sürekli GPS veya kesintisiz konum takibi yapılmaz. Kullanıcı manuel şehir seçerse arka plan konumu hiç kullanılmaz.
+### 4.1 GitHub Secrets
+| Secret | Amaç |
+|--------|------|
+| `KEYSTORE_BASE64` | Base64 kodlu `namaz-release.jks` (Upload Key) |
+| `KEYSTORE_PASSWORD` | Keystore parolası |
+| `KEY_ALIAS` | `namaz` |
+| `KEY_PASSWORD` | Anahtar parolası |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Cloud Service Account JSON (`namaz-play-ci@namaz-play-ci.iam.gserviceaccount.com`, Play Console'da `Namaz Vakitleri` için Releases yetkili) |
+| `CLOUDFLARE_API_TOKEN` *(opsiyonel)* | `namaz.gorkem.co` ve `version.json` otomatik Cloudflare Pages dağıtımı |
+| `CLOUDFLARE_ACCOUNT_ID` *(opsiyonel)* | Cloudflare hesap kimliği |
 
-**Video senaryosu (30-60 sn):** Uygulamada Ayarlar → Konum'da manuel şehir seçili değilken ana ekranda widget'ın vakitleri göstermesi → konumun test cihazında değiştirilmesi/değişen şehir seçilmesi → Vakitler ve widget'ın yeni ilçeye güncellenmesi. Video YouTube'un "Unlisted" bağlantısı olarak eklenir.
-
-### 4.3 Tam Ekran Alarm / Kesin Alarm Beyanı
-**Gerekçe metni:**
-> Uygulamanın temel işlevi namaz vakitlerinde kullanıcıya alarm vermektir. Kullanıcı ayarlardan "Tam ekran alarm"ı açtığında vakit geldiğinde kilit ekranı üzerinde Durdur/Ertele seçenekli tam ekran namaz alarmı gösterilir. Kesin alarm izinleri yalnızca vakit bildirimlerini doğru saatte zamanlamak için kullanılır. Kullanıcı test alarmını Ayarlar'dan "Alarmı Test Et" ile çalıştırabilir.
-
-## 5. Sürümler ve Form Factor
-1. **Internal testing** ile kendi telefon/saatinizde imzalı AAB'ı test edin.
-2. **Closed testing:** 12+ gerçek testçi, 14 gün kesintisiz opt-in; testçilere opt-in linki + geri bildirim formu.
-3. **Wear OS form factor:** Play Console → Advanced settings → Form factors → Wear OS eklenir; Wear AAB'si (`Namaz-2.0.0-wear-release.aab`) aynı uygulama kaydına Wear OS form factor sürümü olarak yüklenir. Telefon ve Wear aynı `applicationId` ve aynı upload key ile imzalanmalıdır.
-4. 14 gün dolunca **Production** başvurusu + release review (~1-7 gün).
-
-### Testçi davet metni (kopyala-yapıştır)
+### 4.2 Otomatik Sürüm Çıkışı (`.github/workflows/release.yml`)
+Yeni sürüm yayınlamak için tek komut:
+```bash
+# Önce fastlane/metadata/android/{tr-TR,en-US}/changelogs/<N*10>.txt ekle
+git tag -a v2.0.1 -m "Namaz Vakitleri 2.0.1"
+git push origin v2.0.1
 ```
-Namaz Vakitleri uygulamasını Google Play'de kapalı test (closed testing) için denemek istiyorum.
-Katılmak için:
-1. Play Store'da Play Console'dan göndereceğim opt-in bağlantıyı aç
-2. "Test başvurusunu kabul et" → uygulamayı indir
-3. 14 gün boyunca uygulamayı cihazında kaldırma; sorunları ekran görüntüsü + kısa notla bildir
-Katılım linki: [LINK]
-Rapor için: [geri bildirim formu veya GitHub issues linki]
-```
+Pipeline sırayla şunları yapar:
+1. `python3 scripts/check_string_mirror.py` ve `./gradlew test --no-daemon` doğrular.
+2. İmzalı ARM APK'ları (`:app:assembleRelease :wear:assembleRelease`) ve tüm ABI'li AAB'leri (`:app:bundleRelease :wear:bundleRelease -PallAbis=true`) üretir (`Phone = tagCount * 10`, `Wear = tagCount * 10 + 1`).
+3. 4 dosyayı GitHub Release'e yükler (`Namaz-<ver>-{app,wear}-release.{apk,aab}`).
+4. Statik SEO sayfalarını ve `version.json`'ı `gh-pages`'e (ve secrets tanımlıysa Cloudflare Pages'e) yayınlar.
+5. `PLAY_SERVICE_ACCOUNT_JSON` varsa `r0adkll/upload-google-play@v1` ile:
+   - Phone AAB → `internal` (+ `app/.../mapping.txt` + `fastlane/metadata/android` changelog)
+   - Wear AAB → `wear:internal` (+ `wear/.../mapping.txt` + `fastlane/metadata/android` changelog)
 
-## 6. Yayın Öncesi Kontrol Listesi
-- [ ] Keystore oluşturuldu ve GitHub Secrets eklendi
-- [ ] `v2.0.0` tag'i atıldı; Release'te imzalı APK + AAB'lar var
-- [ ] Release APK gerçek cihazda açıldı ve FATAL logcat yok (R8 minify testi)
-- [ ] `website/privacy.html` + `en/privacy.html` gh-pages'e dağıtıldı, URL erişilebilir
-- [ ] Mağaza metinleri + ikon + feature graphic + ekran görüntüleri yüklendi
-- [ ] Data Safety, content rating, target audience, background location, full-screen intent beyanları tamam
-- [ ] Internal test → closed test (12 testçi/14 gün) → production
+### 4.3 Manuel Kanal Seçmeli Deploy (`.github/workflows/play-deploy.yml`)
+Tag atmadan doğrudan belirli bir Play kanalına göndermek için:
+- GitHub → **Actions → Google Play Manual Deploy → Run workflow**
+- Seçenekler: `track` (`internal` / `alpha` / `beta` / `production`), `deploy_phone`, `deploy_wear`, opsiyonel `version_name` ve `base_version_code`.
+
+---
+
+## 5. Kalan Yayın Takibi
+- [x] Release keystore oluşturuldu ve GitHub Secrets eklendi
+- [x] R8/ProGuard doğrulandı (`DistrictDb`, `AppBackup`, `VersionInfo` keep + Pixel 9 Pro gerçek cihaz testi)
+- [x] Play Console uygulama kaydı, mağaza görselleri, Data Safety, IARC, Tam ekran intent tamamlandı
+- [x] Dahili test: Phone (`180`) + Wear OS (`181`) yayında
+- [x] Kapalı test (Alpha): `180` incelemeye gönderildi
+- [x] Google Play CI/CD (`release.yml` + `play-deploy.yml` + `PLAY_SERVICE_ACCOUNT_JSON`) kuruldu
+- [ ] Kapalı test onayı → 12 testçi ile 14 gün kesintisiz opt-in → **Production** başvurusu
+- [ ] İlk tag'li release (`v2.0.1` veya sonrası) ile GitHub Releases + IzzyOnDroid başvurusu (`docs/17-izzyondroid-yayin.md`)

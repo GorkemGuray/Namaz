@@ -205,6 +205,15 @@
 - [x] Footer lisans hatası düzeltildi (GPLv3 açık kaynak + Gizlilik + Kaynak Kodu linkleri); TR/EN gizlilik sayfaları yeni paletle yenilendi
 - [x] `app.js` canonical şehir URL'leri `/sehir/{city}/` ve `/en/city/{city}/` düzeltildi; fallback sürüm 1.3.7; `version.json` güncel release (v1.3.7) ile yenilendi
 
+### F19 — Yayın Sertleştirme, Play Console Yayını & Otomatik CI/CD ✅ (28 Ara 2026)
+- [x] **R8/ProGuard kritik düzeltmeler:** `DistrictDb` (app+wear), `AppBackup`/`BackupSettings`/`BackupZikir` ve top-level `co.gorkem.namaz.util.VersionInfo` keep kuralları eklendi; ölü `service.WearPrayerData**` temizlendi.
+- [x] **Phone/Wear `versionCode` ayrımı:** Aynı paket (`co.gorkem.namaz`) için Phone `base * 10` (`180`), Wear `base * 10 + 1` (`181`); Fastlane changelogs `180.txt`. `app` release `ndk.debugSymbolLevel = "SYMBOL_TABLE"`.
+- [x] **Play politikası & hijyen:** `USE_EXACT_ALARM`, `ACCESS_BACKGROUND_LOCATION` ve ölü `FileProvider`/`file_paths.xml` kaldırıldı; Play kurulumunda `UpdateBanner` otomatik gizlenir; Wear `allowBackup="false"`, `WearNetworkModule` HTTP logu `BuildConfig.DEBUG` ile sınırlandı, gerçek `drawable-nodpi/tile_preview.png` eklendi.
+- [x] **Kaza SQL optimizasyonu:** `QadaPrayerDao.getLatestUndone` (`LIMIT 1`) + 1000'lik chunk insert (`QadaRepositoryImpl`).
+- [x] **İmzalama & cihaz testi:** Kalıcı `namaz-release.jks` Upload Key oluşturuldu, `KEYSTORE_*` secrets yüklendi; imzalı `app-release.apk` (`180`, R8 açık) Pixel 9 Pro'da doğrulandı (0 hata).
+- [x] **Play Console:** Phone (`180`) + Wear OS (`181`) Dahili testte yayında; Kapalı test - Alpha (`180`, 177 ülke, Tam ekran intent: "Diğer") incelemeye gönderildi.
+- [x] **CI/CD:** `release.yml` (test/mirror kapısı, ARM APK + all-ABI AAB, opsiyonel Cloudflare Pages, `r0adkll/upload-google-play@v1` ile `internal` + `wear:internal` + R8 `mapping.txt`) + `play-deploy.yml` (manuel kanal seçmeli deploy) + `PLAY_SERVICE_ACCOUNT_JSON` secret'ı eklendi. Detay: `docs/18-play-console-yayin.md`.
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
 1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
