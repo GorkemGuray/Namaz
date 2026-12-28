@@ -41,6 +41,9 @@ android {
                     abiFilters += listOf("arm64-v8a", "armeabi-v7a")
                 }
             }
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

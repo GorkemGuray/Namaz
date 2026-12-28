@@ -211,3 +211,27 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy public-repo --project-name=namaz --branch=main
+
+      - name: Upload Phone AAB to Google Play (Internal)
+        if: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: co.gorkem.namaz
+          releaseFiles: ${{ steps.artifacts.outputs.appAab }}
+          track: internal
+          status: completed
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: fastlane/metadata/android
+
+      - name: Upload Wear OS AAB to Google Play (Wear Internal)
+        if: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: co.gorkem.namaz
+          releaseFiles: ${{ steps.artifacts.outputs.wearAab }}
+          track: wear:internal
+          status: completed
+          mappingFile: wear/build/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: fastlane/metadata/android
