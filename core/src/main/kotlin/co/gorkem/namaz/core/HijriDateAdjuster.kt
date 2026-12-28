@@ -12,6 +12,23 @@ object HijriDateAdjuster {
         return fromAbsoluteDay(absolute)
     }
 
+    fun resolveForTime(
+        todayHijri: HijriDate,
+        tomorrowHijri: HijriDate?,
+        nowMinutesOfDay: Int,
+        maghribMinutesOfDay: Int,
+        changeAtMaghrib: Boolean,
+        offsetDays: Int
+    ): HijriDate {
+        val isAfterMaghribBeforeMidnight = changeAtMaghrib && nowMinutesOfDay >= maghribMinutesOfDay
+        val base = if (isAfterMaghribBeforeMidnight) {
+            tomorrowHijri ?: shift(todayHijri.day, todayHijri.month, todayHijri.year, 1)
+        } else {
+            todayHijri
+        }
+        return shift(base.day, base.month, base.year, offsetDays)
+    }
+
     private fun daysBeforeYear(year: Int): Long =
         (year - 1).toLong() * 354L + ((3 + 11 * year) / 30).toLong()
 

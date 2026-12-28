@@ -18,6 +18,7 @@ interface UserPreferencesRepository {
     suspend fun setPrayerSilenceMinutesBefore(minutes: Int) = Unit
     suspend fun setPrayerSilenceDurationMinutes(minutes: Int) = Unit
     suspend fun setHijriOffsetDays(days: Int) = Unit
+    suspend fun setHijriChangeAtMaghrib(enabled: Boolean) = Unit
     suspend fun setCalculationMethod(method: Int)
     suspend fun setSchool(school: Int)
     suspend fun setUseLocalCalculation(enabled: Boolean)

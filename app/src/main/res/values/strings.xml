@@ -446,6 +446,8 @@
     <string name="settings_hijri_title">Hicri takvim</string>
     <string name="settings_hijri_desc">Hicri tarihi ±3 gün kaydırabilirsiniz</string>
     <string name="hijri_offset_label">Gün düzeltmesi</string>
+    <string name="hijri_change_at_maghrib_title">Akşam namazında günü değiştir</string>
+    <string name="hijri_change_at_maghrib_desc">Hicri takvimde yeni gün güneşin batışıyla başlar; kapatılırsa gece yarısında değişir.</string>
     <string name="widget_mini_label">Namaz Vakitleri • Mini</string>
     <string name="widget_mini_desc">Sıradaki vakit ve kalan süre (1x1).</string>
     <string name="widget_list_label">Namaz Vakitleri • Günlük Liste</string>

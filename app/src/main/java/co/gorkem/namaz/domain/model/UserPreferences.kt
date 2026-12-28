@@ -22,6 +22,7 @@ data class UserPreferences(
     val prayerSilenceMinutesBefore: Int = 0,
     val prayerSilenceDurationMinutes: Int = 15,
     val hijriOffsetDays: Int = 0,
+    val hijriChangeAtMaghrib: Boolean = true,
     val calculationMethod: Int = 13,
     val school: Int = 0,
     val useLocalCalculation: Boolean = false,

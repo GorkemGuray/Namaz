@@ -113,6 +113,9 @@ class HomeViewModel @Inject constructor(
     private val _hijriOffsetDays = MutableStateFlow(0)
     val hijriOffsetDays: StateFlow<Int> = _hijriOffsetDays.asStateFlow()
 
+    private val _hijriChangeAtMaghrib = MutableStateFlow(true)
+    val hijriChangeAtMaghrib: StateFlow<Boolean> = _hijriChangeAtMaghrib.asStateFlow()
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
@@ -156,6 +159,7 @@ class HomeViewModel @Inject constructor(
                 _iqamahEnabled.value = prefs.iqamahEnabled
                 _iqamahMinutes.value = prefs.iqamahMinutes
                 _hijriOffsetDays.value = prefs.hijriOffsetDays
+                _hijriChangeAtMaghrib.value = prefs.hijriChangeAtMaghrib
                 updateOngoingNotification(prefs)
                 _shouldPromptNotifications.value = !prefs.notificationsEnabled &&
                     !uiPrefs.getBoolean("notification_prompt_dismissed", false)

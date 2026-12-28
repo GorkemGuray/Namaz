@@ -56,7 +56,8 @@ class BackupUseCase @Inject constructor(
                 prayerSilenceEnabled = prefs.prayerSilenceEnabled,
                 prayerSilenceMinutesBefore = prefs.prayerSilenceMinutesBefore,
                 prayerSilenceDurationMinutes = prefs.prayerSilenceDurationMinutes,
-                hijriOffsetDays = prefs.hijriOffsetDays
+                hijriOffsetDays = prefs.hijriOffsetDays,
+                hijriChangeAtMaghrib = prefs.hijriChangeAtMaghrib
             ),
             qadaCounts = qadaPrayers.associate { prayer ->
                 prayer.name to (counts[prayer] ?: 0)
@@ -118,6 +119,7 @@ class BackupUseCase @Inject constructor(
         preferencesRepository.setPrayerSilenceMinutesBefore(settings.prayerSilenceMinutesBefore.coerceIn(0, 30))
         preferencesRepository.setPrayerSilenceDurationMinutes(settings.prayerSilenceDurationMinutes.coerceIn(5, 60))
         preferencesRepository.setHijriOffsetDays(settings.hijriOffsetDays.coerceIn(-3, 3))
+        preferencesRepository.setHijriChangeAtMaghrib(settings.hijriChangeAtMaghrib ?: true)
 
         qadaRepository.deleteAll()
         qadaRepository.clearHistory()

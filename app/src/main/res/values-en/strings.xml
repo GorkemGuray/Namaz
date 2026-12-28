@@ -446,6 +446,8 @@
     <string name="settings_hijri_title">Hijri calendar</string>
     <string name="settings_hijri_desc">Adjust the Hijri date by ±3 days</string>
     <string name="hijri_offset_label">Day adjustment</string>
+    <string name="hijri_change_at_maghrib_title">Advance Hijri day at Maghrib</string>
+    <string name="hijri_change_at_maghrib_desc">In the Islamic calendar a new day begins at sunset; turn off to change at midnight.</string>
     <string name="widget_mini_label">Prayer Times • Mini</string>
     <string name="widget_mini_desc">Next prayer and remaining time (1x1).</string>
     <string name="widget_list_label">Prayer Times • Daily List</string>

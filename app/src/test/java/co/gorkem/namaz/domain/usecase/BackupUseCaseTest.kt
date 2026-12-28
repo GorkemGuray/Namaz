@@ -44,7 +44,8 @@ class BackupUseCaseTest {
                 prayerSilenceEnabled = true,
                 prayerSilenceMinutesBefore = 5,
                 prayerSilenceDurationMinutes = 20,
-                hijriOffsetDays = -2
+                hijriOffsetDays = -2,
+                hijriChangeAtMaghrib = false
             ),
             qadaCounts = mapOf("IMSAK" to 12, "AKSAM" to 3),
             zikirs = listOf(BackupZikir(title = "Sübhanallah", targetCount = 33, currentCount = 7))
@@ -62,6 +63,7 @@ class BackupUseCaseTest {
         assertEquals(5, decoded.settings.prayerSilenceMinutesBefore)
         assertEquals(20, decoded.settings.prayerSilenceDurationMinutes)
         assertEquals(-2, decoded.settings.hijriOffsetDays)
+        assertEquals(false, decoded.settings.hijriChangeAtMaghrib)
         assertEquals(12, decoded.qadaCounts["IMSAK"])
         assertEquals(1, decoded.zikirs.size)
         assertEquals(7, decoded.zikirs.first().currentCount)
@@ -131,7 +133,8 @@ class BackupUseCaseTest {
                 prayerSilenceEnabled = true,
                 prayerSilenceMinutesBefore = 10,
                 prayerSilenceDurationMinutes = 30,
-                hijriOffsetDays = 3
+                hijriOffsetDays = 3,
+                hijriChangeAtMaghrib = false
             ),
             qadaCounts = mapOf("IMSAK" to 3, "OGLE" to 2, "AKSAM" to 1),
             zikirs = listOf(
@@ -158,6 +161,7 @@ class BackupUseCaseTest {
         assertEquals(10, prefs.state.value.prayerSilenceMinutesBefore)
         assertEquals(30, prefs.state.value.prayerSilenceDurationMinutes)
         assertEquals(3, prefs.state.value.hijriOffsetDays)
+        assertFalse(prefs.state.value.hijriChangeAtMaghrib)
         assertEquals("Çankaya", prefs.state.value.manualDistrictName)
         assertTrue(qada.historyCleared)
         assertEquals(3, qada.counts[PrayerName.IMSAK.name])
@@ -168,6 +172,21 @@ class BackupUseCaseTest {
         assertEquals("Sübhanallah", zikir.zikirs.value[0].title)
         assertEquals(9, zikir.zikirs.value[0].currentCount)
         assertTrue(zikir.zikirs.value[1].isNamazTesbihati)
+    }
+
+    @Test
+    fun importJson_oldBackupWithoutMaghribToggle_defaultsToEnabled() = runTest {
+        prefs.state.value = prefs.state.value.copy(hijriChangeAtMaghrib = false)
+        val backup = AppBackup(
+            settings = BackupSettings(hijriOffsetDays = 1),
+            qadaCounts = emptyMap(),
+            zikirs = emptyList()
+        )
+        val json = BackupCodec.encode(backup).replace("\"hijriChangeAtMaghrib\": null,", "")
+
+        useCase.importJson(json).getOrThrow()
+
+        assertTrue(prefs.state.value.hijriChangeAtMaghrib)
     }
 
     private class FakePrefsRepository : UserPreferencesRepository {
@@ -213,6 +232,7 @@ class BackupUseCaseTest {
         override suspend fun setPrayerSilenceMinutesBefore(minutes: Int) { state.value = state.value.copy(prayerSilenceMinutesBefore = minutes) }
         override suspend fun setPrayerSilenceDurationMinutes(minutes: Int) { state.value = state.value.copy(prayerSilenceDurationMinutes = minutes) }
         override suspend fun setHijriOffsetDays(days: Int) { state.value = state.value.copy(hijriOffsetDays = days) }
+        override suspend fun setHijriChangeAtMaghrib(enabled: Boolean) { state.value = state.value.copy(hijriChangeAtMaghrib = enabled) }
     }
 
     private class FakeQadaRepository : QadaRepository {

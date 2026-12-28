@@ -131,6 +131,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setHijriOffsetDays(days) }
     }
 
+    fun setHijriChangeAtMaghrib(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setHijriChangeAtMaghrib(enabled) }
+    }
+
     fun setCalculationMethod(method: Int) {
         viewModelScope.launch {
             preferencesRepository.setCalculationMethod(method)

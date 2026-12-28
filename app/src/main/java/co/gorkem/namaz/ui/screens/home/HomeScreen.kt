@@ -73,8 +73,11 @@ import co.gorkem.namaz.ui.components.SourceChipRow
 import co.gorkem.namaz.ui.components.SpecialDayBanner
 import co.gorkem.namaz.ui.theme.PillShape
 import co.gorkem.namaz.util.DateTimeUtils
+import co.gorkem.namaz.core.HijriDate
+import co.gorkem.namaz.core.HijriDateAdjuster
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -106,6 +109,7 @@ fun HomeScreen(
     val iqamahEnabled by viewModel.iqamahEnabled.collectAsState()
     val iqamahMinutes by viewModel.iqamahMinutes.collectAsState()
     val hijriOffsetDays by viewModel.hijriOffsetDays.collectAsState()
+    val hijriChangeAtMaghrib by viewModel.hijriChangeAtMaghrib.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val lastUpdatedMillis by viewModel.lastUpdatedMillis.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -252,7 +256,11 @@ fun HomeScreen(
                 }
             }
             else -> {
-                val todayKey = LocalDate.now().format(DateTimeUtils.DATE_FORMATTER)
+                val resolvedZone = DateTimeUtils.zoneIdOrDefault(
+                    prayerTimes.firstOrNull()?.timezone?.takeIf { it.isNotBlank() } ?: locationInfo.timezone
+                )
+                val todayDate = LocalDate.now(resolvedZone)
+                val todayKey = todayDate.format(DateTimeUtils.DATE_FORMATTER)
                 val todayTimes = prayerTimes.find { it.date == todayKey }
                 val dash = dashboard
 
@@ -260,10 +268,30 @@ fun HomeScreen(
                     val hijriMonths = stringArrayResource(R.array.hijri_months)
                     val baseHijriDay = todayTimes.hijriDay.toIntOrNull()
                     val baseHijriYear = todayTimes.hijriYear.toIntOrNull()
-                    val adjustedHijri = if (hijriOffsetDays != 0 && baseHijriDay != null && baseHijriYear != null) {
+                    val todayHijri = if (baseHijriDay != null && baseHijriYear != null && todayTimes.hijriMonthNumber in 1..12) {
+                        HijriDate(baseHijriDay, todayTimes.hijriMonthNumber, baseHijriYear)
+                    } else null
+                    val tomorrowKey = todayDate.plusDays(1).format(DateTimeUtils.DATE_FORMATTER)
+                    val tomorrowTimes = prayerTimes.find { it.date == tomorrowKey }
+                    val tomorrowHijri = tomorrowTimes?.let { t ->
+                        val day = t.hijriDay.toIntOrNull()
+                        val year = t.hijriYear.toIntOrNull()
+                        if (day != null && year != null && t.hijriMonthNumber in 1..12) {
+                            HijriDate(day, t.hijriMonthNumber, year)
+                        } else null
+                    }
+                    val now = LocalTime.now(resolvedZone)
+                    val nowMinutes = now.hour * 60 + now.minute
+                    val aksamMinutes = parseMinutesOfDay(todayTimes.aksam)
+                    val adjustedHijri = if (todayHijri != null) {
                         runCatching {
-                            co.gorkem.namaz.core.HijriDateAdjuster.shift(
-                                baseHijriDay, todayTimes.hijriMonthNumber, baseHijriYear, hijriOffsetDays
+                            HijriDateAdjuster.resolveForTime(
+                                todayHijri = todayHijri,
+                                tomorrowHijri = tomorrowHijri,
+                                nowMinutesOfDay = nowMinutes,
+                                maghribMinutesOfDay = aksamMinutes ?: Int.MAX_VALUE,
+                                changeAtMaghrib = hijriChangeAtMaghrib,
+                                offsetDays = hijriOffsetDays
                             )
                         }.getOrNull()
                     } else null
@@ -746,6 +774,15 @@ fun BackgroundLocationPermissionDialog(
             }
         }
     )
+}
+
+private fun parseMinutesOfDay(value: String): Int? {
+    val parts = value.trim().split(":")
+    if (parts.size < 2) return null
+    val hour = parts[0].toIntOrNull() ?: return null
+    val minute = parts[1].toIntOrNull() ?: return null
+    if (hour !in 0..23 || minute !in 0..59) return null
+    return hour * 60 + minute
 }
 
 

@@ -23,7 +23,8 @@ data class BackupSettings(
     val prayerSilenceEnabled: Boolean = false,
     val prayerSilenceMinutesBefore: Int = 0,
     val prayerSilenceDurationMinutes: Int = 15,
-    val hijriOffsetDays: Int = 0
+    val hijriOffsetDays: Int = 0,
+    val hijriChangeAtMaghrib: Boolean? = null
 )
 
 data class BackupZikir(
