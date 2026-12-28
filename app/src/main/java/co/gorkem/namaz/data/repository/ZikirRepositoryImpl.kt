@@ -23,8 +23,8 @@ class ZikirRepositoryImpl @Inject constructor(
         it?.toDomain()
     }
 
-    override suspend fun insertZikir(zikir: Zikir) {
-        zikirDao.insertZikir(zikir.toEntity())
+    override suspend fun insertZikir(zikir: Zikir): Long {
+        return zikirDao.insertZikir(zikir.toEntity())
     }
 
     override suspend fun updateZikir(zikir: Zikir) {
@@ -41,5 +41,13 @@ class ZikirRepositoryImpl @Inject constructor(
 
     override suspend fun incrementCount(id: Int) {
         zikirDao.incrementCount(id)
+    }
+
+    override suspend fun decrementCount(id: Int) {
+        zikirDao.decrementCount(id)
+    }
+
+    override suspend fun updateZikirDetails(id: Int, title: String, targetCount: Int) {
+        zikirDao.updateZikirDetails(id, title, targetCount)
     }
 }

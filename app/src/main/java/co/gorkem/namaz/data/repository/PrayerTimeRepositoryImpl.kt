@@ -57,24 +57,36 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         month: Int,
         year: Int,
         method: Int,
-        school: Int
+        school: Int,
+        forceRefresh: Boolean
     ): Flow<NetworkResult<List<PrayerTime>>> = flow {
         val activeDataSource = getActiveDataSource()
         val cached = prayerTimeDao.getPrayerTimesForMonth(
             location.cityName, location.districtId, month, year, method, school, activeDataSource
         )
 
-        if (cached.isNotEmpty()) {
-            emit(NetworkResult.Success(cached.map { it.toDomainModel() }))
-        } else {
-            emit(NetworkResult.Loading)
-        }
-
         if (activeDataSource == NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE) {
+            if (!forceRefresh) {
+                if (cached.isNotEmpty()) {
+                    emit(NetworkResult.Success(cached.map { it.toDomainModel() }))
+                } else {
+                    emit(NetworkResult.Loading)
+                }
+            }
             if (cached.isEmpty()) {
                 emitOfflinePrayerTimes(location, month, year, method, school)
+            } else if (forceRefresh) {
+                emit(NetworkResult.Success(cached.map { it.toDomainModel() }))
             }
             return@flow
+        }
+
+        if (!forceRefresh) {
+            if (cached.isNotEmpty()) {
+                emit(NetworkResult.Success(cached.map { it.toDomainModel() }))
+            } else {
+                emit(NetworkResult.Loading)
+            }
         }
 
         if (!isNetworkAvailable()) {
@@ -85,7 +97,7 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         }
 
         val daysInMonth = LocalDate.of(year, month, 1).lengthOfMonth()
-        if (cached.size >= daysInMonth) return@flow
+        if (!forceRefresh && cached.size >= daysInMonth) return@flow
 
         try {
             val prayerTimes = fetchFromAladhanApi(location, month, year, method, school)

@@ -173,7 +173,8 @@ class CitySelectionViewModelTest {
             month: Int,
             year: Int,
             method: Int,
-            school: Int
+            school: Int,
+            forceRefresh: Boolean
         ): Flow<NetworkResult<List<PrayerTime>>> = emptyFlow()
 
         override suspend fun findDistrictId(cityName: String, districtName: String): String? {

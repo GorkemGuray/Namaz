@@ -58,4 +58,5 @@
     <string name="wear_qada_increase">Increase debt</string>
     <string name="wear_qada_hint">Syncs automatically with your phone</string>
     <string name="wear_qada_complication_label">Qada Debt</string>
+    <string name="wear_zikir_round_count">Round %1$d</string>
 </resources>

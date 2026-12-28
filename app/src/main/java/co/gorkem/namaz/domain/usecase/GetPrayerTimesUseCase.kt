@@ -15,8 +15,9 @@ class GetPrayerTimesUseCase @Inject constructor(
         month: Int,
         year: Int,
         method: Int = 13,
-        school: Int = 1
+        school: Int = 1,
+        forceRefresh: Boolean = false
     ): Flow<NetworkResult<List<PrayerTime>>> {
-        return repository.getPrayerTimes(location, month, year, method, school)
+        return repository.getPrayerTimes(location, month, year, method, school, forceRefresh)
     }
 }

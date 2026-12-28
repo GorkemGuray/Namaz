@@ -12,7 +12,8 @@ interface PrayerTimeRepository {
         month: Int,
         year: Int,
         method: Int = 13,
-        school: Int = 1
+        school: Int = 1,
+        forceRefresh: Boolean = false
     ): Flow<NetworkResult<List<PrayerTime>>>
 
     suspend fun findDistrictId(cityName: String, districtName: String = ""): String?

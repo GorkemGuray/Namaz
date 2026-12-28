@@ -58,4 +58,5 @@
     <string name="wear_qada_increase">Borcu artır</string>
     <string name="wear_qada_hint">Telefonla otomatik senkronize olur</string>
     <string name="wear_qada_complication_label">Kaza Borcu</string>
+    <string name="wear_zikir_round_count">Tur %1$d</string>
 </resources>

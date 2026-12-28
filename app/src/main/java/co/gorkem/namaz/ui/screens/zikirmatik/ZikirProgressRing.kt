@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
@@ -36,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.gorkem.namaz.R
-import co.gorkem.namaz.ui.theme.ZumrutPalette
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -44,7 +41,6 @@ import kotlin.math.sin
 fun ZikirProgressRing(
     currentCount: Int,
     targetCount: Int,
-    animatedProgress: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -60,19 +56,8 @@ fun ZikirProgressRing(
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 500f),
         label = "medallion_scale"
     )
-    val smoothProgress by animateFloatAsState(
-        targetValue = (animatedProgress * 1000f).let { it / 1000f },
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 220f),
-        label = "medallion_progress"
-    )
-    val roundProgress = if (targetCount > 0) {
-        val remainder = currentCount % targetCount
-        if (remainder == 0 && currentCount > 0) 1f else remainder.toFloat() / targetCount.toFloat()
-    } else {
-        0f
-    }
     val smoothRound by animateFloatAsState(
-        targetValue = roundProgress.coerceIn(0f, 1f),
+        targetValue = ZikirmatikLogic.roundProgress(currentCount, targetCount),
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 220f),
         label = "medallion_round"
     )
@@ -105,8 +90,8 @@ fun ZikirProgressRing(
             val radius = size.minDimension / 2f
             val beadRadius = radius * 0.055f
             val beadOrbit = radius - beadRadius * 1.4f
-            val beads = 33
-            val activeBeads = (smoothProgress * beads).toInt()
+            val beads = ZikirmatikLogic.UNLIMITED_CYCLE_BEADS
+            val activeBeads = (smoothRound * beads).toInt()
             for (i in 0 until beads) {
                 val angle = (-90.0 + i * (360.0 / beads)) * Math.PI / 180.0
                 val pos = Offset(
@@ -114,7 +99,7 @@ fun ZikirProgressRing(
                     center.y + (beadOrbit * sin(angle)).toFloat()
                 )
                 drawCircle(
-                    color = if (i <= activeBeads && smoothProgress > 0f) brass.copy(alpha = 0.95f) else beadOff,
+                    color = if (i < activeBeads) brass.copy(alpha = 0.95f) else beadOff,
                     radius = beadRadius,
                     center = pos
                 )
@@ -168,9 +153,9 @@ fun ZikirProgressRing(
                     color = targetColor
                 )
                 if (targetCount > 0 && currentCount >= targetCount) {
-                    val completedRounds = currentCount / targetCount
+                    val completedRounds = ZikirmatikLogic.completedRounds(currentCount, targetCount)
                     Text(
-                        text = "Tur $completedRounds",
+                        text = stringResource(R.string.zikir_round_count, completedRounds),
                         style = MaterialTheme.typography.labelSmall,
                         color = brass,
                         fontWeight = FontWeight.Bold,

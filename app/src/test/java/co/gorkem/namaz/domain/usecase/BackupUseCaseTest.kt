@@ -247,12 +247,20 @@ class BackupUseCaseTest {
         private var nextId = 1
         override fun getAllZikirs(): Flow<List<Zikir>> = zikirs
         override fun getNamazTesbihati(): Flow<Zikir?> = MutableStateFlow(zikirs.value.firstOrNull { it.isNamazTesbihati })
-        override suspend fun insertZikir(zikir: Zikir) {
-            zikirs.value = zikirs.value + zikir.copy(id = if (zikir.id == 0) nextId++ else zikir.id)
+        override suspend fun insertZikir(zikir: Zikir): Long {
+            val assignedId = if (zikir.id == 0) nextId++ else zikir.id
+            zikirs.value = zikirs.value + zikir.copy(id = assignedId)
+            return assignedId.toLong()
         }
         override suspend fun updateZikir(zikir: Zikir) { zikirs.value = zikirs.value.map { if (it.id == zikir.id) zikir else it } }
         override suspend fun deleteZikir(zikir: Zikir) { zikirs.value = zikirs.value.filterNot { it.id == zikir.id } }
         override suspend fun updateCountAndPhase(id: Int, count: Int, phase: Int) {}
         override suspend fun incrementCount(id: Int) {}
+        override suspend fun decrementCount(id: Int) {}
+        override suspend fun updateZikirDetails(id: Int, title: String, targetCount: Int) {
+            zikirs.value = zikirs.value.map {
+                if (it.id == id) it.copy(title = title, targetCount = targetCount) else it
+            }
+        }
     }
 }

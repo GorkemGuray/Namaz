@@ -230,6 +230,15 @@ private fun WearInteractiveFlow(
                             ),
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
+                        if (!step.source.isNullOrBlank()) {
+                            Text(
+                                text = step.source,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
                     }
                 }
 
@@ -572,7 +581,10 @@ private fun WearFreeCounter(
                     )
                     if (count >= target) {
                         Text(
-                            text = "Tur ${count / target}",
+                            text = stringResource(
+                                co.gorkem.namaz.wear.R.string.wear_zikir_round_count,
+                                count / target
+                            ),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                             color = MaterialTheme.colorScheme.tertiary,
                             fontWeight = FontWeight.Bold

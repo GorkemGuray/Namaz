@@ -6,6 +6,7 @@ import co.gorkem.namaz.data.local.datastore.UserPreferences
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.data.local.datastore.activeDataSource
 import co.gorkem.namaz.data.local.datastore.getLocationInfo
+import co.gorkem.namaz.data.local.room.NamazDatabase
 import co.gorkem.namaz.domain.model.NetworkResult
 import co.gorkem.namaz.data.repository.PrayerTimeRepositoryImpl
 import co.gorkem.namaz.domain.model.LocationInfo
@@ -62,6 +63,8 @@ class HomeViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
+
     private val _prayerTimes = MutableStateFlow<List<PrayerTime>>(emptyList())
     val prayerTimes: StateFlow<List<PrayerTime>> = _prayerTimes.asStateFlow()
 
@@ -110,7 +113,14 @@ class HomeViewModel @Inject constructor(
     private val _hijriOffsetDays = MutableStateFlow(0)
     val hijriOffsetDays: StateFlow<Int> = _hijriOffsetDays.asStateFlow()
 
-    private val uiPrefs = context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    private val _lastUpdatedMillis = MutableStateFlow<Long?>(
+        uiPrefs.getLong("last_updated_millis", 0L).takeIf { it > 0L }
+    )
+    val lastUpdatedMillis: StateFlow<Long?> = _lastUpdatedMillis.asStateFlow()
+
     private fun isBackgroundPromptDismissed(): Boolean = uiPrefs.getBoolean("bg_location_prompt_dismissed", false)
 
     private var currentPreferences = UserPreferences()
@@ -229,6 +239,42 @@ class HomeViewModel @Inject constructor(
         loadPrayerTimes(_locationInfo.value)
     }
 
+    fun refresh() {
+        if (_isRefreshing.value || _dataSource.value == NamazDatabase.LOCAL_CALCULATION_DATA_SOURCE) return
+        val location = _locationInfo.value
+        val zone = DateTimeUtils.zoneIdOrDefault(location.timezone)
+        val today = LocalDate.now(zone)
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            val startTime = System.currentTimeMillis()
+            try {
+                getPrayerTimesUseCase(
+                    location = location,
+                    month = today.monthValue,
+                    year = today.year,
+                    method = currentPreferences.calculationMethod,
+                    school = currentPreferences.school,
+                    forceRefresh = true
+                ).collect { result ->
+                    when (result) {
+                        is NetworkResult.Loading -> Unit
+                        is NetworkResult.Success -> {
+                            _error.value = null
+                            applyPrayerTimesSuccess(result.data, location)
+                        }
+                        is NetworkResult.Error -> {
+                            _error.value = result.message
+                        }
+                    }
+                }
+            } finally {
+                val elapsed = System.currentTimeMillis() - startTime
+                delay((550L - elapsed).coerceAtLeast(0L))
+                _isRefreshing.value = false
+            }
+        }
+    }
+
     fun dismissNotificationPrompt() {
         uiPrefs.edit().putBoolean("notification_prompt_dismissed", true).apply()
         _shouldPromptNotifications.value = false
@@ -300,52 +346,7 @@ class HomeViewModel @Inject constructor(
                     is NetworkResult.Success -> {
                         _isLoading.value = false
                         _error.value = null
-                        _prayerTimes.value = result.data
-                        val resolvedTimezone = result.data.firstOrNull()?.timezone
-                            ?.takeIf { it.isNotBlank() } ?: location.timezone
-                        val resolvedZone = DateTimeUtils.zoneIdOrDefault(resolvedTimezone)
-                        val resolvedToday = LocalDate.now(resolvedZone)
-                        val resolvedTodayKey = resolvedToday.format(DateTimeUtils.DATE_FORMATTER)
-                        val todayData = result.data.find {
-                            it.date == resolvedTodayKey
-                        }
-                        if (todayData != null) {
-                            lastDashboardDate = resolvedToday
-                            todayPrayerTime = todayData
-                            _nextPrayer.value = getNextPrayerUseCase(
-                                todayData,
-                                now = LocalTime.now(resolvedZone),
-                                today = resolvedToday,
-                                zone = resolvedZone
-                            )
-                            updateOngoingNotification()
-                            refreshDashboard()
-                            startDashboardRefresh()
-                            NamazWidgetUpdater.update(context)
-                        }
-                        if (result.data.isNotEmpty()) {
-                            val resolvedTimezone = result.data.first().timezone
-                            if (currentPreferences.manualCityName.isNotEmpty()) {
-                                if (currentPreferences.manualTimezone != resolvedTimezone) {
-                                    viewModelScope.launch {
-                                        preferencesRepository.updateManualTimezone(resolvedTimezone)
-                                    }
-                                }
-                            } else {
-                                viewModelScope.launch {
-                                    preferencesRepository.setLastAutoLocation(
-                                        name = location.cityName,
-                                        districtName = location.districtName,
-                                        latitude = location.latitude,
-                                        longitude = location.longitude,
-                                        districtId = location.districtId,
-                                        timezone = resolvedTimezone
-                                    )
-                                }
-                            }
-                        }
-                        scheduleNotifications(result.data, location)
-                        syncToWear(result.data, location)
+                        applyPrayerTimesSuccess(result.data, location)
                     }
                     is NetworkResult.Error -> {
                         _isLoading.value = false
@@ -354,6 +355,58 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun applyPrayerTimesSuccess(prayerTimes: List<PrayerTime>, location: LocationInfo) {
+        _prayerTimes.value = prayerTimes
+        val resolvedTimezone = prayerTimes.firstOrNull()?.timezone
+            ?.takeIf { it.isNotBlank() } ?: location.timezone
+        val resolvedZone = DateTimeUtils.zoneIdOrDefault(resolvedTimezone)
+        val resolvedToday = LocalDate.now(resolvedZone)
+        val resolvedTodayKey = resolvedToday.format(DateTimeUtils.DATE_FORMATTER)
+        val todayData = prayerTimes.find {
+            it.date == resolvedTodayKey
+        }
+        if (todayData != null) {
+            lastDashboardDate = resolvedToday
+            todayPrayerTime = todayData
+            _nextPrayer.value = getNextPrayerUseCase(
+                todayData,
+                now = LocalTime.now(resolvedZone),
+                today = resolvedToday,
+                zone = resolvedZone
+            )
+            updateOngoingNotification()
+            refreshDashboard()
+            startDashboardRefresh()
+            NamazWidgetUpdater.update(context)
+        }
+        if (prayerTimes.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            _lastUpdatedMillis.value = now
+            uiPrefs.edit().putLong("last_updated_millis", now).apply()
+            val resolvedTimezoneForSave = prayerTimes.first().timezone
+            if (currentPreferences.manualCityName.isNotEmpty()) {
+                if (currentPreferences.manualTimezone != resolvedTimezoneForSave) {
+                    viewModelScope.launch {
+                        preferencesRepository.updateManualTimezone(resolvedTimezoneForSave)
+                    }
+                }
+            } else {
+                viewModelScope.launch {
+                    preferencesRepository.setLastAutoLocation(
+                        name = location.cityName,
+                        districtName = location.districtName,
+                        latitude = location.latitude,
+                        longitude = location.longitude,
+                        districtId = location.districtId,
+                        timezone = resolvedTimezoneForSave
+                    )
+                }
+            }
+        }
+        scheduleNotifications(prayerTimes, location)
+        syncToWear(prayerTimes, location)
     }
 
     fun refreshDashboardImmediately() {

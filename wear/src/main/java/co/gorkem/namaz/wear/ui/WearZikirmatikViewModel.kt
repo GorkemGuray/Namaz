@@ -50,7 +50,9 @@ class WearZikirmatikViewModel @Inject constructor(
                 val savedMode = prefs[MODE_KEY] ?: 0
                 // Backward compatibility: Old Serbest Sayaç was 2, now 0.
                 _currentMode.value = if (savedMode == 2) 0 else savedMode.coerceIn(0, 1)
-                _interactiveStepIndex.value = prefs[INTERACTIVE_STEP_KEY] ?: 0
+                val maxStepIndex = co.gorkem.namaz.wear.ui.screens.WearNamazTesbihatiSteps.steps.lastIndex.coerceAtLeast(0)
+                _interactiveStepIndex.value = (prefs[INTERACTIVE_STEP_KEY] ?: 0)
+                    .coerceIn(0, maxStepIndex)
                 _interactiveCount.value = prefs[INTERACTIVE_COUNT_KEY] ?: 0
                 _freeCount.value = prefs[FREE_COUNT_KEY] ?: 0
                 _freeTarget.value = prefs[FREE_TARGET_KEY] ?: 0

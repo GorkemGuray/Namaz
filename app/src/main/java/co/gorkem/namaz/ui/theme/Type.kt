@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import co.gorkem.namaz.R
 
@@ -144,9 +145,10 @@ val Typography.arabicText: TextStyle
     get() = TextStyle(
         fontFamily = AmiriFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 24.sp,
-        lineHeight = 46.sp,
-        letterSpacing = 0.sp
+        fontSize = 28.sp,
+        lineHeight = 56.sp,
+        letterSpacing = 0.sp,
+        textDirection = TextDirection.Rtl
     )
 
 val Typography.serifTitle: TextStyle

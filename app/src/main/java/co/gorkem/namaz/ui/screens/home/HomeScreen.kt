@@ -73,7 +73,11 @@ import co.gorkem.namaz.ui.components.SourceChipRow
 import co.gorkem.namaz.ui.components.SpecialDayBanner
 import co.gorkem.namaz.ui.theme.PillShape
 import co.gorkem.namaz.util.DateTimeUtils
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,7 +106,22 @@ fun HomeScreen(
     val iqamahEnabled by viewModel.iqamahEnabled.collectAsState()
     val iqamahMinutes by viewModel.iqamahMinutes.collectAsState()
     val hijriOffsetDays by viewModel.hijriOffsetDays.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val lastUpdatedMillis by viewModel.lastUpdatedMillis.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    val lastUpdatedFormatted = lastUpdatedMillis?.let { millis ->
+        formatLastUpdated(
+            millis = millis,
+            nowZone = DateTimeUtils.zoneIdOrDefault(locationInfo.timezone),
+            locale = Locale.getDefault()
+        )
+    }
+    val lastUpdatedText = if (lastUpdatedFormatted != null) {
+        stringResource(R.string.source_last_updated, lastUpdatedFormatted)
+    } else {
+        null
+    }
 
     LaunchedEffect(dashboard?.currentPeriod?.prayerName) {
         onPrayerContextChanged(dashboard?.currentPeriod?.prayerName)
@@ -271,13 +290,6 @@ fun HomeScreen(
                                 onCountdownFinished = { viewModel.refreshDashboardImmediately() }
                             )
                         }
-                        item {
-                            SourceChipRow(
-                                dataSource = dataSource,
-                                onRefresh = { viewModel.retry() }
-                            )
-                        }
-
                         if (isDefaultLocation) {
                             item {
                                 DefaultLocationBanner(onClick = onLocationClick)
@@ -327,6 +339,15 @@ fun HomeScreen(
                                 nextPrayer = dash.nextPrayer,
                                 currentPrayerName = dash.currentPeriod.prayerName,
                                 currentPeriodType = dash.currentPeriod.periodType
+                            )
+                        }
+
+                        item {
+                            SourceChipRow(
+                                dataSource = dataSource,
+                                isRefreshing = isRefreshing,
+                                lastUpdatedText = lastUpdatedText,
+                                onRefresh = { viewModel.refresh() }
                             )
                         }
                     }
@@ -382,6 +403,15 @@ fun HomeScreen(
                                 currentPeriodType = null
                             )
                         }
+
+                        item {
+                            SourceChipRow(
+                                dataSource = dataSource,
+                                isRefreshing = isRefreshing,
+                                lastUpdatedText = lastUpdatedText,
+                                onRefresh = { viewModel.refresh() }
+                            )
+                        }
                     }
                 } else {
                     Column(
@@ -419,6 +449,17 @@ fun HomeScreen(
     }
 }
 
+}
+
+internal fun formatLastUpdated(millis: Long, nowZone: ZoneId, locale: Locale): String {
+    val dateTime = Instant.ofEpochMilli(millis).atZone(nowZone)
+    val today = LocalDate.now(nowZone)
+    val pattern = if (dateTime.toLocalDate() == today) {
+        "HH:mm"
+    } else {
+        "d MMM, HH:mm"
+    }
+    return DateTimeFormatter.ofPattern(pattern, locale).format(dateTime)
 }
 
 @Composable

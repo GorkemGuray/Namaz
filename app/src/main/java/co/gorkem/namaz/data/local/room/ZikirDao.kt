@@ -17,7 +17,7 @@ interface ZikirDao {
     fun getNamazTesbihati(): Flow<ZikirEntity?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertZikir(zikir: ZikirEntity)
+    suspend fun insertZikir(zikir: ZikirEntity): Long
 
     @Update
     suspend fun updateZikir(zikir: ZikirEntity)
@@ -28,6 +28,12 @@ interface ZikirDao {
     @Query("UPDATE zikirs SET currentCount = :count, currentPhase = :phase WHERE id = :id")
     suspend fun updateCountAndPhase(id: Int, count: Int, phase: Int)
 
-    @Query("UPDATE zikirs SET currentCount = currentCount + 1 WHERE id = :id AND (targetCount = 0 OR currentCount < targetCount)")
+    @Query("UPDATE zikirs SET currentCount = currentCount + 1 WHERE id = :id")
     suspend fun incrementCount(id: Int)
+
+    @Query("UPDATE zikirs SET currentCount = MAX(0, currentCount - 1) WHERE id = :id")
+    suspend fun decrementCount(id: Int)
+
+    @Query("UPDATE zikirs SET title = :title, targetCount = :targetCount WHERE id = :id")
+    suspend fun updateZikirDetails(id: Int, title: String, targetCount: Int)
 }

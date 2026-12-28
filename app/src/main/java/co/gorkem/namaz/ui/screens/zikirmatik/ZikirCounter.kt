@@ -5,8 +5,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -30,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -62,14 +59,6 @@ fun ZikirCounter(
         when (currentStep.type) {
             StepType.COUNTER -> {
                 val target = currentStep.targetCount
-                val progress = if (target > 0) {
-                    (currentCount.toFloat() / target.toFloat()).coerceIn(0f, 1f)
-                } else 0f
-                val animatedProgress by animateFloatAsState(
-                    targetValue = progress,
-                    animationSpec = tween(250),
-                    label = "progress"
-                )
 
                 Row(
                     modifier = Modifier
@@ -105,7 +94,6 @@ fun ZikirCounter(
                     ZikirProgressRing(
                         currentCount = currentCount,
                         targetCount = target,
-                        animatedProgress = animatedProgress,
                         onClick = {
                             val nextCount = currentCount + 1
                             val reached = target > 0 && nextCount % target == 0
@@ -169,17 +157,7 @@ fun ZikirCounter(
                         )
                     }
 
-                    IconButton(
-                        onClick = onResetAll,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.zikirmatik_reset_all),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    Spacer(modifier = Modifier.size(40.dp))
                 }
             }
             StepType.COMPLETED -> {

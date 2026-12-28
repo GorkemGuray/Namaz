@@ -9,7 +9,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -39,9 +41,9 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -66,10 +68,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.gorkem.namaz.R
+import co.gorkem.namaz.ui.theme.AmiriFontFamily
 import co.gorkem.namaz.ui.theme.arabicText
 import co.gorkem.namaz.ui.theme.serifTitle
 
@@ -84,12 +89,104 @@ fun NamazTesbihatiFlow(
     val activeSteps by viewModel.activeTesbihatSteps.collectAsState()
     val currentStepIndex by viewModel.currentTesbihatStepIndex.collectAsState()
     val currentCount by viewModel.currentTesbihatCount.collectAsState()
+    val arabicFontSizeSp by viewModel.arabicFontSizeSp.collectAsState()
 
+    var showSelectorSheet by remember { mutableStateOf(false) }
     var showStepsSheet by remember { mutableStateOf(false) }
 
     val step = activeSteps.getOrNull(currentStepIndex) ?: return
     val totalSteps = activeSteps.size
     val isTurkishLocale = remember { java.util.Locale.getDefault().language == "tr" }
+
+    if (showSelectorSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSelectorSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.zikirmatik_selector_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { showSelectorSheet = false }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.zikirmatik_close)
+                        )
+                    }
+                }
+
+                SelectorModeCard(
+                    title = stringResource(R.string.zikirmatik_long_tesbihat),
+                    subtitle = stringResource(R.string.zikirmatik_uzun_subtitle),
+                    selected = selectedMode == TesbihatMode.UZUN,
+                    onClick = { viewModel.setTesbihatMode(TesbihatMode.UZUN) }
+                )
+                SelectorModeCard(
+                    title = stringResource(R.string.zikirmatik_short_tesbihat),
+                    subtitle = stringResource(R.string.zikirmatik_kisa_subtitle),
+                    selected = selectedMode == TesbihatMode.KISA,
+                    onClick = {
+                        viewModel.setTesbihatMode(TesbihatMode.KISA)
+                        showSelectorSheet = false
+                    }
+                )
+
+                if (selectedMode == TesbihatMode.UZUN) {
+                    Text(
+                        text = stringResource(R.string.zikirmatik_prayer_time_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TesbihatPrayerTime.values().forEach { prayer ->
+                            val isSelected = selectedPrayerTime == prayer
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    viewModel.setPrayerTime(prayer)
+                                    showSelectorSheet = false
+                                },
+                                label = {
+                                    Text(
+                                        text = prayer.displayName,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     if (showStepsSheet) {
         ModalBottomSheet(
@@ -108,14 +205,21 @@ fun NamazTesbihatiFlow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = if (selectedMode == TesbihatMode.KISA) stringResource(R.string.zikirmatik_short_steps_title) else stringResource(R.string.zikirmatik_steps_title, selectedPrayerTime.displayName),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
                     )
+                    TextButton(onClick = { viewModel.resetTesbihat() }) {
+                        Text(
+                            text = stringResource(R.string.zikirmatik_reset_all),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
                     IconButton(onClick = { showStepsSheet = false }) {
                         Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.zikirmatik_close))
                     }
@@ -197,6 +301,101 @@ fun NamazTesbihatiFlow(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                onClick = { showSelectorSheet = true },
+                modifier = Modifier.weight(1f),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            ) {
+                Text(
+                    text = if (selectedMode == TesbihatMode.KISA) {
+                        stringResource(R.string.zikirmatik_selector_short_label)
+                    } else {
+                        stringResource(R.string.zikirmatik_selector_long_label, selectedPrayerTime.displayName)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                )
+            }
+
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "A−",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(
+                                onClickLabel = stringResource(R.string.zikirmatik_font_decrease),
+                                onClick = { viewModel.decreaseArabicFontSize() }
+                            )
+                            .padding(horizontal = 8.dp, vertical = 9.dp)
+                    )
+                    Text(
+                        text = "A+",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(
+                                onClickLabel = stringResource(R.string.zikirmatik_font_increase),
+                                onClick = { viewModel.increaseArabicFontSize() }
+                            )
+                            .padding(horizontal = 8.dp, vertical = 9.dp)
+                    )
+                }
+            }
+
+            Surface(
+                onClick = { showStepsSheet = true },
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.List,
+                        contentDescription = stringResource(R.string.zikirmatik_all_steps),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "${currentStepIndex + 1} / $totalSteps",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        LinearProgressIndicator(
+            progress = { (currentStepIndex + 1).toFloat() / totalSteps.toFloat() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(CircleShape),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+        )
+
         if (!isTurkishLocale) {
             Text(
                 text = stringResource(R.string.zikirmatik_turkish_content_note),
@@ -208,131 +407,6 @@ fun NamazTesbihatiFlow(
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(
-                selected = selectedMode == TesbihatMode.UZUN,
-                onClick = { viewModel.setTesbihatMode(TesbihatMode.UZUN) },
-                label = {
-                    Text(
-                        text = stringResource(R.string.zikirmatik_long_tesbihat),
-                        fontWeight = if (selectedMode == TesbihatMode.UZUN) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                },
-                modifier = Modifier.weight(1f),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-            FilterChip(
-                selected = selectedMode == TesbihatMode.KISA,
-                onClick = { viewModel.setTesbihatMode(TesbihatMode.KISA) },
-                label = {
-                    Text(
-                        text = stringResource(R.string.zikirmatik_short_tesbihat),
-                        fontWeight = if (selectedMode == TesbihatMode.KISA) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                },
-                modifier = Modifier.weight(1f),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
-
-        if (selectedMode == TesbihatMode.UZUN) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TesbihatPrayerTime.values().forEach { prayer ->
-                    val isSelected = selectedPrayerTime == prayer
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { viewModel.setPrayerTime(prayer) },
-                        label = {
-                            Text(
-                                text = prayer.displayName,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    )
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.zikirmatik_step_progress, currentStepIndex + 1, totalSteps),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (step.type == StepType.COUNTER) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.zikirmatik_counter_label, step.targetCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(2.dp))
-                LinearProgressIndicator(
-                    progress = { (currentStepIndex + 1).toFloat() / totalSteps.toFloat() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(CircleShape),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                )
-            }
-
-            FilledTonalIconButton(
-                onClick = { showStepsSheet = true },
-                modifier = Modifier.size(38.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.List,
-                    contentDescription = stringResource(R.string.zikirmatik_all_steps),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
 
         AnimatedContent(
@@ -370,17 +444,21 @@ fun NamazTesbihatiFlow(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = 120.dp)
                             .padding(vertical = 4.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                            containerColor = MaterialTheme.colorScheme.surface
                         ),
-                        shape = MaterialTheme.shapes.large
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(horizontal = 20.dp, vertical = 22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Top
                         ) {
@@ -398,9 +476,14 @@ fun NamazTesbihatiFlow(
                                     Text(
                                         text = annotatedArabic,
                                         style = MaterialTheme.typography.arabicText.copy(
+                                            fontFamily = AmiriFontFamily,
+                                            fontSize = arabicFontSizeSp.sp,
+                                            lineHeight = (arabicFontSizeSp * 2.0f).sp,
+                                            textDirection = TextDirection.Rtl,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             textAlign = TextAlign.Center
                                         ),
-                                        modifier = Modifier.padding(bottom = 10.dp)
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
@@ -414,26 +497,19 @@ fun NamazTesbihatiFlow(
                                 } else emptyList()
                             }
 
+                            if (currentStep.textArabic.isNotEmpty() && currentStep.textTurkish.isNotEmpty()) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 14.dp),
+                                    thickness = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                )
+                            }
+
                             if (currentStep.textTurkish.isNotEmpty()) {
                                 Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                        modifier = Modifier.padding(bottom = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.zikirmatik_reading),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
-                                        )
-                                    }
                                     if (triggerMatches.isNotEmpty()) {
                                         val highlightColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f)
                                         val onHighlightColor = MaterialTheme.colorScheme.onTertiaryContainer
@@ -448,23 +524,21 @@ fun NamazTesbihatiFlow(
                                         Text(
                                             text = annotatedText,
                                             style = MaterialTheme.typography.bodyLarge.copy(
-                                                fontSize = 16.sp,
-                                                lineHeight = 24.sp,
-                                                textAlign = TextAlign.Center,
-                                                fontWeight = FontWeight.Medium
+                                                fontSize = 15.sp,
+                                                lineHeight = 23.sp,
+                                                textAlign = TextAlign.Center
                                             ),
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
                                         )
                                     } else {
                                         Text(
                                             text = currentStep.textTurkish,
                                             style = MaterialTheme.typography.bodyLarge.copy(
-                                                fontSize = 16.sp,
-                                                lineHeight = 24.sp,
-                                                textAlign = TextAlign.Center,
-                                                fontWeight = FontWeight.Medium
+                                                fontSize = 15.sp,
+                                                lineHeight = 23.sp,
+                                                textAlign = TextAlign.Center
                                             ),
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
                                         )
                                     }
                                 }
@@ -472,7 +546,7 @@ fun NamazTesbihatiFlow(
 
                             if (currentStep.handGesture != null && triggerMatches.isEmpty()) {
                                 Row(
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
+                                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
@@ -489,7 +563,7 @@ fun NamazTesbihatiFlow(
                             if (currentStep.meaning.isNotEmpty()) {
                                 TextButton(
                                     onClick = { showMeaning = !showMeaning },
-                                    modifier = Modifier.padding(top = 2.dp),
+                                    modifier = Modifier.padding(top = 8.dp),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                                 ) {
                                     Icon(
@@ -535,6 +609,16 @@ fun NamazTesbihatiFlow(
                                         }
                                     }
                                 }
+                            }
+
+                            if (!currentStep.source.isNullOrBlank()) {
+                                Text(
+                                    text = currentStep.source,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
                             }
                         }
                     }
@@ -620,6 +704,59 @@ fun NamazTesbihatiFlow(
                         }
                     },
                     context = context
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectorModeCard(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = stringResource(R.string.zikirmatik_current),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

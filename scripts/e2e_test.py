@@ -175,6 +175,14 @@ class Device:
         self.adb("shell", "input", "swipe", x1, y1, x2, y2, duration)
         time.sleep(0.6)
 
+    def scroll_down(self, max_swipes=4):
+        for _ in range(max_swipes):
+            self.swipe(540, 1850, 540, 900, 250)
+
+    def scroll_up(self, max_swipes=4):
+        for _ in range(max_swipes):
+            self.swipe(540, 900, 540, 1850, 250)
+
     def key(self, keycode):
         self.adb("shell", "input", "keyevent", keycode)
         time.sleep(0.5)
@@ -286,11 +294,15 @@ def phone_flow(phone: Device, runner: TestRunner):
     def tesbihat_flow():
         phone.tap(text="Tesbihat", near_bottom=True)
         assert phone.wait_for(text="Namaz Tesbihatı", timeout=8), "Tesbihat ekranı açılmadı"
-        assert phone.has_text(text="Serbest Sayaç"), "Serbest Sayaç sekmesi yok"
-        phone.tap(text="Serbest Sayaç")
+        assert phone.has_text(text="Zikirmatik"), "Zikirmatik sekmesi yok"
+        phone.tap(text="Zikirmatik")
         assert phone.wait_for(text="Saymak için dokun", timeout=8), "Serbest sayaç açılmadı"
-        assert phone.has_text(contains="Sübhanallah"), "Zikir başlığı yok"
+        assert phone.has_text(text="Serbest Sayaç"), "Serbest sayaç başlığı yok"
+        phone.tap(text="Serbest Sayaç")
+        assert phone.wait_for(text="Zikirlerim", timeout=5), "Zikirlerim sayfası açılmadı"
+        assert phone.has_text(contains="Sübhanallah"), "Kayıtlı zikirler yok"
         phone.screenshot(runner.artifacts, "02_tesbihat")
+        phone.key("4")
     runner.step("Tesbihat sekmesi + serbest sayaç", tesbihat_flow)
 
     def kaza_flow():
@@ -404,8 +416,11 @@ def phone_flow(phone: Device, runner: TestRunner):
     runner.step("Uçak modu: Aladhan → offline yedek çalışır", offline_fallback)
 
     def city_search():
-        phone.tap(desc="Yenile")
+        phone.scroll_down()
+        assert phone.wait_for(text="Yenile", timeout=5), "Yenile butonu görünür değil"
+        phone.tap(text="Yenile")
         time.sleep(0.8)
+        phone.scroll_up()
         phone.adb("shell", "input", "tap", "240", "320")
         assert phone.wait_for(text="Konum Seç", timeout=8) or phone.wait_for(desc="Sürükleme tutamacı", timeout=3), "Konum seçici açılmadı"
         time.sleep(0.4)
