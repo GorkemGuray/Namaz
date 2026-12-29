@@ -8,32 +8,20 @@ import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUp
 
 class ComplicationUpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        try {
-            val requester1 = ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = ComponentName(context, PrayerComplicationService::class.java)
-            )
-            requester1.requestUpdateAll()
-            
-            val requester2 = ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = ComponentName(context, PrayerCountdownComplicationService::class.java)
-            )
-            requester2.requestUpdateAll()
-
-            val requester3 = ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = ComponentName(context, PrayerProgressComplicationService::class.java)
-            )
-            requester3.requestUpdateAll()
-
-            val requester4 = ComplicationDataSourceUpdateRequester.create(
-                context = context,
-                complicationDataSourceComponent = ComponentName(context, PrayerNextDetailComplicationService::class.java)
-            )
-            requester4.requestUpdateAll()
-        } catch (e: Exception) {
-            // Ignore
+        val services = listOf(
+            PrayerComplicationService::class.java,
+            PrayerCountdownComplicationService::class.java,
+            HijriDateComplicationService::class.java
+        )
+        for (service in services) {
+            try {
+                ComplicationDataSourceUpdateRequester.create(
+                    context = context,
+                    complicationDataSourceComponent = ComponentName(context, service)
+                ).requestUpdateAll()
+            } catch (_: Exception) {
+                // Ignore
+            }
         }
     }
 }

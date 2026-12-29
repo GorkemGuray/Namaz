@@ -181,9 +181,7 @@ class WearDataLayerService @Inject constructor(
         val services = listOf(
             co.gorkem.namaz.wear.complication.PrayerComplicationService::class.java,
             co.gorkem.namaz.wear.complication.PrayerCountdownComplicationService::class.java,
-            co.gorkem.namaz.wear.complication.PrayerProgressComplicationService::class.java,
-            co.gorkem.namaz.wear.complication.PrayerNextDetailComplicationService::class.java,
-            co.gorkem.namaz.wear.complication.PrayerQadaComplicationService::class.java
+            co.gorkem.namaz.wear.complication.HijriDateComplicationService::class.java
         )
         for (service in services) {
             try {

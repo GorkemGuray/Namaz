@@ -10,14 +10,13 @@
     <string name="wear_synced_from_phone">Synced from phone</string>
     <string name="wear_standalone_mode">Standalone mode</string>
     <string name="wear_prayer">Prayer</string>
-    <string name="wear_prayer_time">Prayer Time</string>
+    <string name="wear_prayer_time">Next Prayer</string>
     <string name="wear_prayer_times">Prayer Times</string>
     <string name="wear_minutes_left"> min left</string>
     <string name="wear_kerahat_active">kerahat active</string>
     <string name="wear_kerahat_approaching">kerahat approaching</string>
     <string name="wear_kerahat_remaining">min until</string>
-    <string name="wear_prayer_progress">Prayer Progress</string>
-    <string name="wear_next_prayer_detail">Next Prayer Details</string>
+    <string name="wear_hijri_date_label">Hijri Date</string>
     <string name="wear_unknown_location">Your Location</string>
     <string name="wear_load_error">Could not load prayer times</string>
     <string name="wear_qibla_finder">Qibla Finder</string>
@@ -49,14 +48,29 @@
     <string name="wear_target_reached">Target reached</string>
     <string name="wear_no_data">No prayer data</string>
     <string name="wear_updated_at">Updated: %1$s</string>
-    <string name="wear_preview_countdown">-1h 30m</string>
-    <string name="wear_preview_next_detail">15:30 • -1h 30m</string>
+    <string name="wear_preview_countdown">1h 30m</string>
+    <string name="wear_preview_countdown_short">1h 30m</string>
+    <string name="wear_preview_hijri_short_month">Ram</string>
+    <string name="wear_preview_hijri_long">15 Ramadan 1448</string>
     <string name="wear_qibla_compass_desc">Qibla compass, %1$d degrees off</string>
     <string name="wear_qada">Qada</string>
     <string name="wear_qada_total">Total Qada Debt</string>
     <string name="wear_qada_decrease">Decrease debt</string>
     <string name="wear_qada_increase">Increase debt</string>
     <string name="wear_qada_hint">Syncs automatically with your phone</string>
-    <string name="wear_qada_complication_label">Qada Debt</string>
     <string name="wear_zikir_round_count">Round %1$d</string>
+    <string-array name="wear_hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-awwal</item>
+        <item>Rabi\' al-thani</item>
+        <item>Jumada al-awwal</item>
+        <item>Jumada al-thani</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadan</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qi\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
 </resources>
