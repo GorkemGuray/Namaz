@@ -69,6 +69,25 @@ import kotlin.math.sqrt
 
 enum class GuidanceTone { NEUTRAL, WARNING }
 
+@Composable
+private fun localizedCardinalDirection(cardinal: String): String {
+    val n = stringResource(R.string.compass_north)
+    val e = stringResource(R.string.compass_east)
+    val s = stringResource(R.string.compass_south)
+    val w = stringResource(R.string.compass_west)
+    return when (cardinal) {
+        "K" -> n
+        "KD" -> "$n$e"
+        "D" -> e
+        "GD" -> "$s$e"
+        "G" -> s
+        "GB" -> "$s$w"
+        "B" -> w
+        "KB" -> "$n$w"
+        else -> cardinal
+    }
+}
+
 enum class CompassGuidance(
     val tone: GuidanceTone,
     val showsFigureEight: Boolean,
@@ -328,7 +347,7 @@ fun QiblaDegreeDisplay(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Text(
-                        text = cardinalDirection,
+                        text = localizedCardinalDirection(cardinalDirection),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold
                         ),

@@ -240,6 +240,7 @@
     <string name="notification_permission_settings_action">Open Settings</string>
     <string name="home_start_tesbihat">Start Tasbih</string>
     <string name="home_tesbihat_vakti">Prayer Tasbih</string>
+    <string name="home_tesbihat_vakti_format">%1$s Tasbih</string>
     <string name="zikir_free_counter">Free Counter</string>
     <string name="zikir_tab_zikirmatik">Dhikr Counter</string>
     <string name="zikir_reset">Reset</string>

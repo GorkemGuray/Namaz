@@ -240,6 +240,7 @@
     <string name="notification_permission_settings_action">Ayarları Aç</string>
     <string name="home_start_tesbihat">Tesbihat\'a Başla</string>
     <string name="home_tesbihat_vakti">Namaz Tesbihatı</string>
+    <string name="home_tesbihat_vakti_format">%1$s Tesbihatı</string>
     <string name="zikir_free_counter">Serbest Sayaç</string>
     <string name="zikir_tab_zikirmatik">Zikirmatik</string>
     <string name="zikir_reset">Sıfırla</string>

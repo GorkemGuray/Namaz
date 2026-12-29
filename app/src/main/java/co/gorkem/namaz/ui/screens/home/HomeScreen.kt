@@ -682,7 +682,11 @@ private fun TesbihatQuickCard(
 
                 Column {
                     Text(
-                        text = if (currentPeriodName != null) "$currentPeriodName Tesbihatı" else stringResource(R.string.home_tesbihat_vakti),
+                        text = if (currentPeriodName != null) {
+                            stringResource(R.string.home_tesbihat_vakti_format, currentPeriodName)
+                        } else {
+                            stringResource(R.string.home_tesbihat_vakti)
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

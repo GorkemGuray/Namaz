@@ -265,7 +265,10 @@ class PrayerTimeRepositoryImpl @Inject constructor(
         if (local.isNotEmpty()) return local
         if (!isNetworkAvailable()) return emptyList()
         return try {
-            val response = nominatimApiService.search(query = trimmed)
+            val response = nominatimApiService.search(
+                query = trimmed,
+                language = co.gorkem.namaz.LocaleManager.getLanguage(context)
+            )
             response.map { place ->
                 val lat = place.lat.toDoubleOrNull() ?: 0.0
                 val lon = place.lon.toDoubleOrNull() ?: 0.0
