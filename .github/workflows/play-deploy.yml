@@ -68,9 +68,10 @@ jobs:
             BASE_CODE="${{ inputs.base_version_code }}"
           else
             TAG_COUNT=$(git tag --list | wc -l | xargs)
-            BASE_CODE=$((TAG_COUNT + 1))
+            BASE_CODE=$((TAG_COUNT + 2))
           fi
           echo "baseVersionCode=${BASE_CODE}" >> "$GITHUB_OUTPUT"
+          echo "phoneVersionCode=$((BASE_CODE * 10))" >> "$GITHUB_OUTPUT"
           if [ -n "${{ inputs.version_name }}" ]; then
             echo "versionNameArg=-PciVersionName=${{ inputs.version_name }}" >> "$GITHUB_OUTPUT"
           else
@@ -98,6 +99,21 @@ jobs:
             --no-daemon
           rm -f "$KEYSTORE_PATH"
 
+      - name: Prepare Google Play release notes
+        run: |
+          mkdir -p play-whatsnew
+          VC="${{ steps.version.outputs.phoneVersionCode }}"
+          for LOCALE in tr-TR en-US; do
+            SRC="fastlane/metadata/android/${LOCALE}/changelogs/${VC}.txt"
+            if [ ! -f "$SRC" ]; then
+              SRC=$(ls -1 "fastlane/metadata/android/${LOCALE}/changelogs/"*.txt 2>/dev/null | sort -V | tail -n 1 || true)
+            fi
+            if [ -n "$SRC" ] && [ -f "$SRC" ]; then
+              head -c 500 "$SRC" > "play-whatsnew/whatsnew-${LOCALE}"
+              echo "Prepared play-whatsnew/whatsnew-${LOCALE} from ${SRC}"
+            fi
+          done
+
       - name: Upload Phone AAB to Google Play
         if: ${{ inputs.deploy_phone }}
         uses: r0adkll/upload-google-play@v1
@@ -108,7 +124,7 @@ jobs:
           track: ${{ inputs.track }}
           status: completed
           mappingFile: app/build/outputs/mapping/release/mapping.txt
-          whatsNewDirectory: fastlane/metadata/android
+          whatsNewDirectory: play-whatsnew
 
       - name: Upload Wear OS AAB to Google Play
         if: ${{ inputs.deploy_wear }}
@@ -120,4 +136,4 @@ jobs:
           track: wear:${{ inputs.track }}
           status: completed
           mappingFile: wear/build/outputs/mapping/release/mapping.txt
-          whatsNewDirectory: fastlane/metadata/android
+          whatsNewDirectory: play-whatsnew

@@ -43,10 +43,13 @@ jobs:
           VERSION_NAME="${TAG_NAME#v}"
           echo "Version name: ${VERSION_NAME}"
           echo "versionName=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          # v2.0.0 was uploaded manually to Play Console as base 18 (180/181) without a git tag,
+          # so baseVersionCode = TAG_COUNT + 1 keeps version codes monotonically increasing.
           TAG_COUNT=$(git tag --list | wc -l | xargs)
-          PHONE_VERSION_CODE=$((TAG_COUNT * 10))
-          echo "Tag count: ${TAG_COUNT} (Phone versionCode: ${PHONE_VERSION_CODE}, Wear: $((PHONE_VERSION_CODE + 1)))"
-          echo "baseVersionCode=${TAG_COUNT}" >> "$GITHUB_OUTPUT"
+          BASE_CODE=$((TAG_COUNT + 1))
+          PHONE_VERSION_CODE=$((BASE_CODE * 10))
+          echo "Tag count: ${TAG_COUNT} -> base: ${BASE_CODE} (Phone versionCode: ${PHONE_VERSION_CODE}, Wear: $((PHONE_VERSION_CODE + 1)))"
+          echo "baseVersionCode=${BASE_CODE}" >> "$GITHUB_OUTPUT"
           echo "versionCode=${PHONE_VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Verify unit tests and string mirror
@@ -204,16 +207,50 @@ jobs:
           git diff --staged --quiet || git commit -m "Update website and version to v${VERSION}"
           git push origin gh-pages
 
+      - name: Check optional secrets
+        id: check_secrets
+        env:
+          HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          if [ "$HAS_CF_TOKEN" = "true" ] && [ "$HAS_CF_ACCOUNT" = "true" ]; then
+            echo "cloudflare=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cloudflare=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$HAS_PLAY_JSON" = "true" ]; then
+            echo "play=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "play=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy website & version.json to Cloudflare Pages
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: steps.check_secrets.outputs.cloudflare == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy public-repo --project-name=namaz --branch=main
 
+      - name: Prepare Google Play release notes
+        if: steps.check_secrets.outputs.play == 'true'
+        run: |
+          mkdir -p play-whatsnew
+          VC="${{ steps.version.outputs.versionCode }}"
+          for LOCALE in tr-TR en-US; do
+            SRC="fastlane/metadata/android/${LOCALE}/changelogs/${VC}.txt"
+            if [ ! -f "$SRC" ]; then
+              SRC=$(ls -1 "fastlane/metadata/android/${LOCALE}/changelogs/"*.txt 2>/dev/null | sort -V | tail -n 1 || true)
+            fi
+            if [ -n "$SRC" ] && [ -f "$SRC" ]; then
+              head -c 500 "$SRC" > "play-whatsnew/whatsnew-${LOCALE}"
+              echo "Prepared play-whatsnew/whatsnew-${LOCALE} from ${SRC}"
+            fi
+          done
+
       - name: Upload Phone AAB to Google Play (Internal)
-        if: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        if: steps.check_secrets.outputs.play == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -222,10 +259,10 @@ jobs:
           track: internal
           status: completed
           mappingFile: app/build/outputs/mapping/release/mapping.txt
-          whatsNewDirectory: fastlane/metadata/android
+          whatsNewDirectory: play-whatsnew
 
       - name: Upload Wear OS AAB to Google Play (Wear Internal)
-        if: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        if: steps.check_secrets.outputs.play == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -234,4 +271,4 @@ jobs:
           track: wear:internal
           status: completed
           mappingFile: wear/build/outputs/mapping/release/mapping.txt
-          whatsNewDirectory: fastlane/metadata/android
+          whatsNewDirectory: play-whatsnew

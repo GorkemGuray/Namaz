@@ -1,0 +1,5 @@
+Namaz Vakitleri 2.1.0
+- İlk kurulum (onboarding) akışı ve akıcı sayfa geçiş animasyonları
+- Yenilenen Wear OS kadran komplikasyonları ve yeni Hicri Tarih komplikasyonu
+- İngilizce arayüz iyileştirmeleri (pusula yönleri, tesbihat başlığı, şehir araması)
+- Arayüz ve kararlılık iyileştirmeleri

@@ -133,10 +133,10 @@ dependencies {
 }
 
 fun getVersionCode(): Int {
-    val base = (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 18
+    val base = (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 19
     return base * 10
 }
 
 fun getVersionName(): String {
-    return (project.findProperty("ciVersionName") as? String) ?: "2.0.0"
+    return (project.findProperty("ciVersionName") as? String) ?: "2.1.0"
 }

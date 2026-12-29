@@ -1,0 +1,5 @@
+Prayer Times 2.1.0
+- New onboarding flow and smooth transition animations
+- Refreshed Wear OS watch-face complications and new Hijri Date complication
+- English UI improvements (compass directions, tasbih header, localized city search)
+- UI polish and stability improvements
