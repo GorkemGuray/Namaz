@@ -1,7 +1,7 @@
 {
-  "version": "1.3.7",
-  "versionCode": 17,
-  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v1.3.7",
-  "releaseNotes": "feat(ui): yardim bolumu, wear tile gorsel stiller ve wear tema kontrast testi  ",
-  "appSha256": "8c9354b6d4e382c11a320f0387e73bc482e6cfedd3d394b41d4e5421958daa1d"
+  "version": "2.1.0",
+  "versionCode": 190,
+  "releaseUrl": "https://github.com/GorkemGuray/Namaz/releases/tag/v2.1.0",
+  "releaseNotes": "chore(release): fix CI/CD workflows and prepare v2.1.0 (190/191)  ",
+  "appSha256": "ea12720ca1af52c72f7a6cc8d8b7ba037db778acee1bb0e8905fd7a625789d59"
 }
