@@ -59,6 +59,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val MANUAL_TIMEZONE = stringPreferencesKey("manual_timezone")
         val APP_THEME = intPreferencesKey("app_theme")
         val LAST_UPDATE_CHECK_MS = stringPreferencesKey("last_update_check_ms")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     override val preferences: Flow<UserPreferences>
@@ -111,7 +112,9 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 lastAutoDistrictId = prefs[LAST_AUTO_DISTRICT_ID] ?: "",
                 lastAutoTimezone = prefs[LAST_AUTO_TIMEZONE] ?: "Europe/Istanbul",
                 manualTimezone = prefs[MANUAL_TIMEZONE] ?: "Europe/Istanbul",
-                lastUpdateCheckMs = (prefs[LAST_UPDATE_CHECK_MS] ?: "0").toLongOrNull() ?: 0L
+                lastUpdateCheckMs = (prefs[LAST_UPDATE_CHECK_MS] ?: "0").toLongOrNull() ?: 0L,
+                onboardingCompleted = prefs[ONBOARDING_COMPLETED]
+                    ?: ((prefs[MANUAL_CITY_NAME] ?: "").isNotEmpty() || (prefs[LAST_AUTO_CITY_NAME] ?: "").isNotEmpty())
             )
         }
 
@@ -296,5 +299,13 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         dataStore.edit { prefs ->
             prefs[LAST_UPDATE_CHECK_MS] = System.currentTimeMillis().toString()
         }
+    }
+
+    override suspend fun setOnboardingCompleted(completed: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[ONBOARDING_COMPLETED] = completed
+        }
+        context.getSharedPreferences("ui_prefs", Context.MODE_PRIVATE)
+            .edit().putBoolean("onboarding_completed", completed).apply()
     }
 }

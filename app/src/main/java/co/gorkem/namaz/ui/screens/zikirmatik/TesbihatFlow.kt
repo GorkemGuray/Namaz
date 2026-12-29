@@ -2,8 +2,8 @@ package co.gorkem.namaz.ui.screens.zikirmatik
 
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.tween
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -413,14 +413,14 @@ fun NamazTesbihatiFlow(
             targetState = currentStepIndex,
             transitionSpec = {
                 val direction = if (targetState > initialState) 1 else -1
-                slideInHorizontally(
-                    animationSpec = tween(300, easing = EaseInOut),
-                    initialOffsetX = { fullWidth -> fullWidth / 2 * direction }
-                ) + fadeIn(tween(300)) togetherWith
-                slideOutHorizontally(
-                    animationSpec = tween(300, easing = EaseInOut),
-                    targetOffsetX = { fullWidth -> fullWidth / 2 * -direction }
-                ) + fadeOut(tween(300))
+                (slideInHorizontally(
+                    animationSpec = tween(260, easing = NamazMotion.EmphasizedDecelerate),
+                    initialOffsetX = { fullWidth -> (fullWidth * 0.22f).toInt() * direction }
+                ) + fadeIn(tween(220, easing = NamazMotion.EmphasizedDecelerate))) togetherWith
+                    (slideOutHorizontally(
+                        animationSpec = tween(180, easing = NamazMotion.EmphasizedAccelerate),
+                        targetOffsetX = { fullWidth -> -(fullWidth * 0.16f).toInt() * direction }
+                    ) + fadeOut(tween(150, easing = NamazMotion.EmphasizedAccelerate)))
             },
             label = "tesbihat_step_transition",
             modifier = Modifier.fillMaxWidth()

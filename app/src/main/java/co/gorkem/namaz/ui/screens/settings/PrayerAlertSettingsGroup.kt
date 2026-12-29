@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -178,7 +180,12 @@ fun PrayerAlertSettingsGroup(
                 )
         )
 
-        if (preferences.prayerSilenceEnabled) {
+        AnimatedVisibility(
+            visible = preferences.prayerSilenceEnabled,
+            enter = NamazMotion.expandVerticalEnter(),
+            exit = NamazMotion.shrinkVerticalExit()
+        ) {
+            Column {
             Spacer(modifier = Modifier.height(10.dp))
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -260,6 +267,7 @@ fun PrayerAlertSettingsGroup(
                         }
                     }
                 }
+            }
             }
         }
     }

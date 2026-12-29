@@ -42,7 +42,8 @@ data class UserPreferences(
     val lastAutoDistrictId: String = "",
     val lastAutoTimezone: String = "Europe/Istanbul",
     val manualTimezone: String = "Europe/Istanbul",
-    val lastUpdateCheckMs: Long = 0L
+    val lastUpdateCheckMs: Long = 0L,
+    val onboardingCompleted: Boolean = false
 )
 
 val UserPreferences.activeDataSource: Int

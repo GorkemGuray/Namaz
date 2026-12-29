@@ -478,4 +478,61 @@
     <string name="zikir_target_pill">Hedef: %1$d</string>
     <string name="zikir_target_pill_unlimited">Hedef: ∞</string>
     <string name="zikir_target_cycle">Hedefi değiştir</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Geç</string>
+    <string name="onboarding_back">Geri</string>
+    <string name="onboarding_next">Devam Et</string>
+    <string name="onboarding_start">Uygulamaya Başla</string>
+    <string name="onboarding_step_label">Adım %1$d / %2$d</string>
+
+    <string name="onboarding_welcome_badge">Zümrüt &amp; Kâğıt</string>
+    <string name="onboarding_welcome_title">Vaktinde, Huzurla</string>
+    <string name="onboarding_welcome_desc">Bulunduğunuz konuma göre hassas namaz vakitleri, zamanında hatırlatmalar, kıble pusulası ve tesbihat tek bir dingin deneyimde.</string>
+    <string name="onboarding_feature_times_title">Hassas Vakitler &amp; Çevrimdışı Destek</string>
+    <string name="onboarding_feature_times_desc">Diyanet uyumlu hesaplama ve internet yokken bile kesintisiz vakit takibi.</string>
+    <string name="onboarding_feature_alerts_title">Vaktinde Ezan &amp; Akıllı Hatırlatma</string>
+    <string name="onboarding_feature_alerts_desc">Vakit öncesi uyarılar, tam ekran alarm ve vakit bazlı ses tercihleri.</string>
+    <string name="onboarding_feature_companion_title">Kıble, Tesbihat &amp; Kaza Merkezi</string>
+    <string name="onboarding_feature_companion_desc">Sensör ve güneş destekli kıble, boncuklu tesbihat ve kaza takibi.</string>
+
+    <string name="onboarding_location_title">Konumunuzu Belirleyin</string>
+    <string name="onboarding_location_desc">Namaz vakitlerini ve kıble açısını bulunduğunuz yere göre doğru hesaplayabilmemiz için konumunuzu seçin.</string>
+    <string name="onboarding_location_grant">Konumumu Otomatik Bul</string>
+    <string name="onboarding_location_manual">Şehir / İlçe Seç</string>
+    <string name="onboarding_location_detecting">Konum bulunuyor…</string>
+    <string name="onboarding_location_ready">Konum hazır: %1$s</string>
+    <string name="onboarding_location_change">Değiştir</string>
+    <string name="onboarding_location_privacy">Konum bilginiz yalnızca cihazınızda vakitleri ve kıbleyi hesaplamak için kullanılır; hiçbir sunucuda saklanmaz.</string>
+    <string name="onboarding_location_denied_note">Konum izni verilmedi. İsterseniz manuel şehir seçebilir veya İstanbul ile devam edebilirsiniz.</string>
+
+    <string name="onboarding_notif_title">Vakitleri Kaçırmayın</string>
+    <string name="onboarding_notif_desc">Namaz vakitleri girmeden önce hatırlatma almak ve ezan uyarısını duymak için bildirimleri açın.</string>
+    <string name="onboarding_notif_enable_btn">Bildirimlere İzin Ver ve Aç</string>
+    <string name="onboarding_notif_open_settings">Bildirim Ayarlarını Aç</string>
+    <string name="onboarding_notif_status_on">Bildirimler açık ve hazır</string>
+    <string name="onboarding_notif_status_off">Bildirim izni henüz verilmedi</string>
+    <string name="onboarding_notif_reminder_label">Vakit öncesi hatırlatma</string>
+    <string name="onboarding_notif_at_time">Tam vaktinde</string>
+    <string name="onboarding_notif_minutes_before">%1$d dk önce</string>
+    <string name="onboarding_notif_voice_title">Ezan Sesi</string>
+    <string name="onboarding_notif_voice_desc">Vakit girdiğinde bildirim sesi yerine ezan okunsun</string>
+    <string name="onboarding_notif_fullscreen_title">Tam Ekran Vakit Alarmı</string>
+    <string name="onboarding_notif_fullscreen_desc">Kilit ekranında vakit uyarısı göster</string>
+
+    <string name="onboarding_ready_title">Zamanında Alarm Güvencesi</string>
+    <string name="onboarding_ready_desc">Android pil tasarrufu nedeniyle bildirimlerin gecikmemesi için bu iki izni kontrol etmeniz önerilir.</string>
+    <string name="onboarding_perm_exact_title">Kesin Alarm İzni</string>
+    <string name="onboarding_perm_exact_desc">Vakit bildirimlerinin tam dakikasında tetiklenmesini sağlar.</string>
+    <string name="onboarding_perm_battery_title">Pil Kısıtlamasını Kaldır</string>
+    <string name="onboarding_perm_battery_desc">Telefon uyku modundayken bildirimlerin ve widget\'ların gecikmesini önler.</string>
+    <string name="onboarding_perm_allow">İzin Ver</string>
+    <string name="onboarding_perm_granted">Hazır</string>
+    <string name="onboarding_summary_title">Kurulum Özeti</string>
+    <string name="onboarding_summary_location">Konum</string>
+    <string name="onboarding_summary_default_city">İstanbul (Varsayılan)</string>
+    <string name="onboarding_summary_notifications">Bildirimler</string>
+    <string name="onboarding_summary_notif_on">Açık</string>
+    <string name="onboarding_summary_notif_off">Kapalı</string>
+    <string name="onboarding_later_note">Tüm bu ayarları dilediğiniz zaman Ayarlar ekranından değiştirebilirsiniz.</string>
 </resources>

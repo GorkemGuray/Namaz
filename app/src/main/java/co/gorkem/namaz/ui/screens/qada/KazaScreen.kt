@@ -1,6 +1,8 @@
 package co.gorkem.namaz.ui.screens.qada
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -337,14 +339,20 @@ private fun QadaHeroCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f)
                 )
-                Text(
-                    text = totalDebt.toString(),
-                    style = MaterialTheme.typography.displayMedium.copy(
-                        fontFeatureSettings = "tnum",
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                AnimatedContent(
+                    targetState = totalDebt,
+                    transitionSpec = NamazMotion.counterRollSpec(),
+                    label = "qada_total_debt_roll"
+                ) { animatedDebt ->
+                    Text(
+                        text = animatedDebt.toString(),
+                        style = MaterialTheme.typography.displayMedium.copy(
+                            fontFeatureSettings = "tnum",
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
                 Text(
                     text = stringResource(R.string.qada_hero_subtitle),
                     style = MaterialTheme.typography.bodyMedium,

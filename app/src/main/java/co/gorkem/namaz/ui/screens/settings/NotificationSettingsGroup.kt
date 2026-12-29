@@ -6,8 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -183,8 +182,8 @@ fun NotificationSettingsGroup(
 
         AnimatedVisibility(
             visible = preferences.notificationsEnabled,
-            enter = fadeIn(),
-            exit = fadeOut()
+            enter = NamazMotion.expandVerticalEnter(),
+            exit = NamazMotion.shrinkVerticalExit()
         ) {
             Column {
                 Spacer(modifier = Modifier.height(12.dp))

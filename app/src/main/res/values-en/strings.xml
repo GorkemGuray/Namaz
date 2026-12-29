@@ -478,4 +478,61 @@
     <string name="zikir_target_pill">Target: %1$d</string>
     <string name="zikir_target_pill_unlimited">Target: ∞</string>
     <string name="zikir_target_cycle">Change target</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_start">Get Started</string>
+    <string name="onboarding_step_label">Step %1$d / %2$d</string>
+
+    <string name="onboarding_welcome_badge">Emerald &amp; Paper</string>
+    <string name="onboarding_welcome_title">On Time, in Peace</string>
+    <string name="onboarding_welcome_desc">Accurate prayer times for your location, timely reminders, Qibla compass, and tasbih in one serene experience.</string>
+    <string name="onboarding_feature_times_title">Accurate Times &amp; Offline Support</string>
+    <string name="onboarding_feature_times_desc">Diyanet-compatible calculations and uninterrupted tracking even without internet.</string>
+    <string name="onboarding_feature_alerts_title">Timely Adhan &amp; Smart Reminders</string>
+    <string name="onboarding_feature_alerts_desc">Pre-prayer alerts, full-screen alarm, and per-prayer sound preferences.</string>
+    <string name="onboarding_feature_companion_title">Qibla, Tasbih &amp; Qada Hub</string>
+    <string name="onboarding_feature_companion_desc">Sensor and solar Qibla compass, beaded tasbih, and missed prayer tracking.</string>
+
+    <string name="onboarding_location_title">Set Your Location</string>
+    <string name="onboarding_location_desc">Choose your location so we can accurately calculate prayer times and Qibla direction.</string>
+    <string name="onboarding_location_grant">Detect My Location</string>
+    <string name="onboarding_location_manual">Choose City / District</string>
+    <string name="onboarding_location_detecting">Detecting location…</string>
+    <string name="onboarding_location_ready">Location ready: %1$s</string>
+    <string name="onboarding_location_change">Change</string>
+    <string name="onboarding_location_privacy">Your location is only used on-device to calculate prayer times and Qibla; it is never stored on any server.</string>
+    <string name="onboarding_location_denied_note">Location permission was denied. You can choose a city manually or continue with Istanbul.</string>
+
+    <string name="onboarding_notif_title">Never Miss a Prayer</string>
+    <string name="onboarding_notif_desc">Enable notifications to receive reminders before prayer times and hear the Adhan alert.</string>
+    <string name="onboarding_notif_enable_btn">Allow &amp; Enable Notifications</string>
+    <string name="onboarding_notif_open_settings">Open Notification Settings</string>
+    <string name="onboarding_notif_status_on">Notifications enabled and ready</string>
+    <string name="onboarding_notif_status_off">Notification permission not granted yet</string>
+    <string name="onboarding_notif_reminder_label">Pre-prayer reminder</string>
+    <string name="onboarding_notif_at_time">At prayer time</string>
+    <string name="onboarding_notif_minutes_before">%1$d min before</string>
+    <string name="onboarding_notif_voice_title">Adhan Sound</string>
+    <string name="onboarding_notif_voice_desc">Play the Adhan instead of a standard alert sound</string>
+    <string name="onboarding_notif_fullscreen_title">Full-Screen Prayer Alarm</string>
+    <string name="onboarding_notif_fullscreen_desc">Show prayer alert on the lock screen</string>
+
+    <string name="onboarding_ready_title">Timely Alarm Reliability</string>
+    <string name="onboarding_ready_desc">To prevent Android battery optimization from delaying prayer alerts, we recommend checking these two permissions.</string>
+    <string name="onboarding_perm_exact_title">Exact Alarm Permission</string>
+    <string name="onboarding_perm_exact_desc">Ensures prayer notifications trigger at the exact minute.</string>
+    <string name="onboarding_perm_battery_title">Unrestricted Battery</string>
+    <string name="onboarding_perm_battery_desc">Prevents alerts and widgets from being delayed while the phone is asleep.</string>
+    <string name="onboarding_perm_allow">Allow</string>
+    <string name="onboarding_perm_granted">Ready</string>
+    <string name="onboarding_summary_title">Setup Summary</string>
+    <string name="onboarding_summary_location">Location</string>
+    <string name="onboarding_summary_default_city">Istanbul (Default)</string>
+    <string name="onboarding_summary_notifications">Notifications</string>
+    <string name="onboarding_summary_notif_on">Enabled</string>
+    <string name="onboarding_summary_notif_off">Disabled</string>
+    <string name="onboarding_later_note">You can change any of these settings anytime from Settings.</string>
 </resources>

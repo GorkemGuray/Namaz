@@ -77,6 +77,7 @@ import co.gorkem.namaz.ui.components.QiblaDegreeDisplay
 import co.gorkem.namaz.ui.state.QiblaUiState
 import co.gorkem.namaz.ui.state.SolarQiblaGuidance
 import co.gorkem.namaz.ui.theme.LocalPrayerContext
+import co.gorkem.namaz.ui.theme.NamazMotion
 import co.gorkem.namaz.ui.theme.prayerAmbientColor
 import kotlin.math.cos
 import kotlin.math.sin
@@ -135,7 +136,7 @@ fun QiblaScreen(
         }
         Crossfade(
             targetState = qiblaKind,
-            animationSpec = tween(400),
+            animationSpec = tween(260, easing = NamazMotion.EmphasizedDecelerate),
             label = "qibla_state"
         ) { kind ->
             when (kind) {
@@ -260,9 +261,9 @@ fun QiblaScreen(
                     }
 
                     LaunchedEffect(Unit) {
-                        delay(400)
+                        delay(50)
                         showCompass = true
-                        delay(200)
+                        delay(90)
                         showDisplay = true
                     }
 
@@ -275,9 +276,9 @@ fun QiblaScreen(
                     ) {
                         AnimatedVisibility(
                             visible = showCompass,
-                            enter = fadeIn(tween(600)) + scaleIn(
-                                animationSpec = tween(600),
-                                initialScale = 0.8f
+                            enter = fadeIn(tween(320, easing = NamazMotion.EmphasizedDecelerate)) + scaleIn(
+                                animationSpec = tween(360, easing = NamazMotion.EmphasizedDecelerate),
+                                initialScale = 0.9f
                             )
                         ) {
                             QiblaCompass(
@@ -294,7 +295,7 @@ fun QiblaScreen(
 
                         AnimatedVisibility(
                             visible = showDisplay,
-                            enter = fadeIn(tween(400))
+                            enter = fadeIn(tween(260, easing = NamazMotion.EmphasizedDecelerate))
                         ) {
                             QiblaDegreeDisplay(
                                 bearing = state.qiblaDirection.bearing,

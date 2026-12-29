@@ -1,6 +1,8 @@
 package co.gorkem.namaz.ui.screens.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,7 +63,12 @@ fun IqamahSettingsGroup(
                     onValueChange = { viewModel.setIqamahEnabled(it) }
                 )
         )
-        if (preferences.iqamahEnabled) {
+        AnimatedVisibility(
+            visible = preferences.iqamahEnabled,
+            enter = NamazMotion.expandVerticalEnter(),
+            exit = NamazMotion.shrinkVerticalExit()
+        ) {
+            Column {
             Spacer(modifier = Modifier.height(10.dp))
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -101,6 +108,7 @@ fun IqamahSettingsGroup(
                         }
                     }
                 }
+            }
             }
         }
     }

@@ -1,6 +1,15 @@
 package co.gorkem.namaz.ui.screens.calendar
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import co.gorkem.namaz.ui.theme.NamazMotion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -160,13 +169,36 @@ fun CalendarScreen(
                         )
                     }
 
-                    Text(
-                        text = monthYearText,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
-                    )
+                    AnimatedContent(
+                        targetState = selectedYear * 12 + selectedMonth,
+                        transitionSpec = {
+                            val dir = if (targetState >= initialState) 1 else -1
+                            (slideInHorizontally(
+                                animationSpec = tween(220, easing = NamazMotion.EmphasizedDecelerate),
+                                initialOffsetX = { (it * 0.25f).toInt() * dir }
+                            ) + fadeIn(tween(200))) togetherWith
+                                (slideOutHorizontally(
+                                    animationSpec = tween(160, easing = NamazMotion.EmphasizedAccelerate),
+                                    targetOffsetX = { -(it * 0.25f).toInt() * dir }
+                                ) + fadeOut(tween(140)))
+                        },
+                        label = "calendar_month_title"
+                    ) { monthKey ->
+                        val yr = (monthKey - 1) / 12
+                        val mo = (monthKey - 1) % 12 + 1
+                        val labelText = try {
+                            LocalDate.of(yr, mo, 1).format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+                        } catch (_: Exception) {
+                            monthYearText
+                        }
+                        Text(
+                            text = labelText,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                    }
 
                     IconButton(onClick = { viewModel.nextMonth() }) {
                         Icon(
@@ -194,11 +226,31 @@ fun CalendarScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            when {
-                isLoading -> {
-                    LoadingState(message = stringResource(R.string.home_loading))
+            val contentState = when {
+                isLoading -> "loading"
+                error != null -> "error"
+                prayerTimes.isEmpty() -> "empty"
+                else -> "list"
+            }
+
+            Crossfade(
+                targetState = contentState,
+                animationSpec = tween(220, easing = NamazMotion.EmphasizedDecelerate),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                label = "calendar_content_state"
+            ) { state ->
+            when (state) {
+                "loading" -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LoadingState(message = stringResource(R.string.home_loading))
+                    }
                 }
-                error != null -> {
+                "error" -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -210,7 +262,7 @@ fun CalendarScreen(
                         )
                     }
                 }
-                prayerTimes.isEmpty() -> {
+                "empty" -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -225,9 +277,7 @@ fun CalendarScreen(
                 }
                 else -> {
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         ),
@@ -304,6 +354,7 @@ fun CalendarScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

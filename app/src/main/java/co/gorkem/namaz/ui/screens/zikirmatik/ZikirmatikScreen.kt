@@ -64,7 +64,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import co.gorkem.namaz.R
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import co.gorkem.namaz.domain.model.Zikir
+import co.gorkem.namaz.ui.theme.NamazMotion
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,16 +105,32 @@ fun ZikirmatikScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (mode == 0) {
-                NamazTesbihatiFlow(
-                    viewModel = viewModel,
-                    context = context
-                )
-            } else {
-                FreeZikirCounter(
-                    viewModel = viewModel,
-                    context = context
-                )
+            AnimatedContent(
+                targetState = mode,
+                transitionSpec = {
+                    val dir = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(
+                        animationSpec = tween(260, easing = NamazMotion.EmphasizedDecelerate),
+                        initialOffsetX = { (it * 0.14f).toInt() * dir }
+                    ) + fadeIn(tween(220, easing = NamazMotion.EmphasizedDecelerate))) togetherWith
+                        (slideOutHorizontally(
+                            animationSpec = tween(180, easing = NamazMotion.EmphasizedAccelerate),
+                            targetOffsetX = { -(it * 0.10f).toInt() * dir }
+                        ) + fadeOut(tween(140, easing = NamazMotion.EmphasizedAccelerate)))
+                },
+                label = "zikir_mode_transition"
+            ) { activeMode ->
+                if (activeMode == 0) {
+                    NamazTesbihatiFlow(
+                        viewModel = viewModel,
+                        context = context
+                    )
+                } else {
+                    FreeZikirCounter(
+                        viewModel = viewModel,
+                        context = context
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -153,12 +178,22 @@ private fun ModeSegment(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(220, easing = NamazMotion.EmphasizedDecelerate),
+        label = "mode_segment_bg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(220, easing = NamazMotion.EmphasizedDecelerate),
+        label = "mode_segment_fg"
+    )
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = CircleShape,
-        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+        color = containerColor,
+        contentColor = contentColor
     ) {
         Text(
             text = text,

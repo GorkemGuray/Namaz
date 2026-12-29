@@ -44,4 +44,5 @@ interface UserPreferencesRepository {
     )
     suspend fun updateManualTimezone(timezone: String)
     suspend fun setLastUpdateCheck()
+    suspend fun setOnboardingCompleted(completed: Boolean) = Unit
 }

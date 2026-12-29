@@ -197,7 +197,7 @@ class HomeViewModel @Inject constructor(
                             LocationSyncWorker.executeNow(context)
                         }
                     } else {
-                        _needsLocationPermission.value = true
+                        _needsLocationPermission.value = false
                         _needsBackgroundLocationPermission.value = false
                         loadPrayerTimes(LocationInfo.DEFAULT)
                     }
