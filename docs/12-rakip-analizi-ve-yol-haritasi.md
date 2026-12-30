@@ -1,5 +1,8 @@
 # 12 — Rakip Uygulama Analizi ve Ürün Yol Haritası
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman tarihsel planlama/analiz kaydıdır; güncel durum ve teknik ayrıntılar için `README.md`, `docs/00`–`docs/08` ve `docs/14`–`docs/18` dosyalarına bakın.
+
+
 > Tarih: Aralık 2026 · Kapsam: `example apps/` içindeki 3 uygulama · Amaç: kendi uygulamamıza (Namaz Vakitleri) alınabilecek özellikleri, iyileştirme alanlarını ve öncelikli planı çıkarmak.
 >
 > Bu doküman bir inceleme ve planlama çıktısıdır; uygulama kodunda değişiklik yapılmamıştır.

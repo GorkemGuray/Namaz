@@ -1,5 +1,8 @@
 # 10 — Derin UI/UX İncelemesi ve Ürün Bütünlüğü Planı
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman tarihsel planlama/analiz kaydıdır; güncel durum ve teknik ayrıntılar için `README.md`, `docs/00`–`docs/08` ve `docs/14`–`docs/18` dosyalarına bakın.
+
+
 > Durum: Faz UI-1, UI-2, UI-3, UI-4 kod işleri tamamlandı (Ara 2026); yalnızca içerik/asset/otomasyon bakım işleri kaldı. Kaynak kod incelemesi, lint raporu, ekran görüntüleri ve iki bağımsız UI/UX taraması esas alınmıştır.
 
 ## 1. Teşhis

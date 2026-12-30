@@ -2,32 +2,18 @@
 .DS_Store
 Thumbs.db
 
-# Gradle
+# Gradle / build outputs
 .gradle/
+.kotlin/
 **/build/
-!gradle-wrapper.jar
-
-# IDE — IntelliJ / Android Studio (local-only)
-*.iml
-.idea/caches/
-.idea/libraries/
-.idea/deploymentTargetSelector.xml
-.idea/deviceManager.xml
-.idea/gradle.xml
-.idea/misc.xml
-.idea/modules.xml
-.idea/workspace.xml
-.idea/navEditor.xml
-.idea/assetWizardSettings.xml
-.idea/migrations.xml
-
-# Local config
-local.properties
-
-# Generated / output
 /captures
-.externalNativeBuild
-.cxx
+.externalNativeBuild/
+.cxx/
+bin/
+gen/
+out/
+
+# Packaged artifacts (never commit)
 *.apk
 *.aab
 *.ap_
@@ -36,33 +22,32 @@ local.properties
 *.class
 *.hprof
 *.log
-bin/
-gen/
-out/
 
-# Security (DO NOT COMMIT)
+# Local config & signing (never commit secrets)
+local.properties
 *.jks
 *.keystore
+*.p12
+*.pem
 
-# NDK
-*.o
-*.so
-
-# Agent skills
-.agents/
-.eser/
-.opencode/
-skills-lock.json
-.reasonix/
-
-example apps/
-
-# IDE (tümü)
+# IDE
 .idea/
+*.iml
 
-# Agent / araç yerel ayarları
+# Cloudflare Wrangler local cache (account metadata)
+.wrangler/
+
+# Local AI / tooling data
 .agents/
 .codegraph/
 .commandcode/
+.eser/
+.opencode/
+.reasonix/
+.superpowers/
 .scratch/
 scratch/
+skills-lock.json
+
+# Local competitor APK samples (not part of the repository)
+example apps/

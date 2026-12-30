@@ -1,0 +1,27 @@
+Namaz Vakitleri
+Copyright (C) 2026 Görkem Güray
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+The full license text is in the LICENSE file (GNU GPL v3.0).
+
+Third-party notices
+-------------------
+
+- Offline Diyanet engine and data (core/src/main/kotlin/co/gorkem/namaz/core/offline/
+  and core/src/main/resources/diyanet_offline_db.json) are a Kotlin port derived from
+  the MIT-licensed zencefilefendi project: https://github.com/zencefilefendi
+  See that project for the original copyright and license text.
+
+- Prayer call audio (app/src/main/res/raw/ezan.mp3) is a CC0-licensed recording.

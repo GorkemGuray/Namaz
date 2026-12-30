@@ -1,15 +1,16 @@
-# Google Play Console Yayın ve CI/CD Rehberi — Namaz Vakitleri 2.0.0
+# Google Play Console Yayın ve CI/CD Rehberi — Namaz Vakitleri 2.1.0
 
 > Telefon + Wear OS aynı uygulama kaydı (paket: `co.gorkem.namaz`, aynı Upload Key).
-> Son güncelleme: 28 Aralık 2026
+> Son güncelleme: 30 Aralık 2026
 
 ## 1. Mevcut Yayın Durumu
 
 - **Play Console hesabı:** Onaylı (kişisel hesap · satıcı hesabı değil · ücretsiz / reklamsız).
 - **Uygulama paketi:** `co.gorkem.namaz` (Phone + Wear OS tek kayıt; Data Layer zorunluluğu).
-- **Sürüm kodlama şeması:** `base = tag sayısı` → Telefon `base * 10`, Wear OS `base * 10 + 1`.
-  - v2.0.0: Telefon **`180`**, Wear OS **`181`** (sonraki sürüm `v2.0.1` → `190` / `191`).
-- **Dahili test (Internal testing):** Telefon (`180`, kullanıcı indirme boyutu ~8.58 MB) ve Wear OS (`181`) yayında.
+- **Sürüm kodlama şeması:** `base = tag sayısı + 1` → Telefon `base * 10`, Wear OS `base * 10 + 1`.
+  - v2.0.0: Telefon **`180`**, Wear OS **`181`** (manuel yükleme; `v2.0.0` tag'i yok).
+  - v2.1.0 (18. tag → `base=19`): Telefon **`190`**, Wear OS **`191`** (`changelog 190.txt`).
+- **Dahili test (Internal testing):** Telefon (`180`, kullanıcı indirme boyutu ~8.58 MB) ve Wear OS (`181`) yayında; `v2.1.0` tag'li release pipeline'ı `190/191` imzalı AAB'leri üretir ve `PLAY_SERVICE_ACCOUNT_JSON` tanımlıysa `internal` / `wear:internal` kanalına otomatik yükler.
 - **Kapalı test (Closed testing - Alpha):** `180 (2.0.0)` 177 ülke ile Google Play incelemesinde (kişisel hesap için üretim öncesi 12 testçi / 14 gün kesintisiz opt-in şartı).
 
 ---
@@ -64,8 +65,8 @@
 Yeni sürüm yayınlamak için tek komut:
 ```bash
 # Önce fastlane/metadata/android/{tr-TR,en-US}/changelogs/<N*10>.txt ekle
-git tag -a v2.0.1 -m "Namaz Vakitleri 2.0.1"
-git push origin v2.0.1
+git tag -a v2.2.0 -m "Namaz Vakitleri 2.2.0"
+git push origin v2.2.0
 ```
 Pipeline sırayla şunları yapar:
 1. `python3 scripts/check_string_mirror.py` ve `./gradlew test --no-daemon` doğrular.
@@ -90,5 +91,6 @@ Tag atmadan doğrudan belirli bir Play kanalına göndermek için:
 - [x] Dahili test: Phone (`180`) + Wear OS (`181`) yayında
 - [x] Kapalı test (Alpha): `180` incelemeye gönderildi
 - [x] Google Play CI/CD (`release.yml` + `play-deploy.yml` + `PLAY_SERVICE_ACCOUNT_JSON`) kuruldu
-- [ ] Kapalı test onayı → 12 testçi ile 14 gün kesintisiz opt-in → **Production** başvurusu
-- [ ] İlk tag'li release (`v2.0.1` veya sonrası) ile GitHub Releases + IzzyOnDroid başvurusu (`docs/17-izzyondroid-yayin.md`)
+- [x] İlk tag'li release `v2.1.0` (29 Aralık 2026): GitHub Release'te imzalı `Namaz-2.1.0-{app,wear}-release.{apk,aab}`; Phone `190` / Wear `191`
+- [ ] Kapalı test (Alpha) inceleme onayı → 12 testçi ile 14 gün kesintisiz opt-in → **Production** başvurusu
+- [ ] IzzyOnDroid başvurusu (`docs/17-izzyondroid-yayin.md`)

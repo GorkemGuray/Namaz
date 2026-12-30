@@ -1,5 +1,8 @@
 # 09 — İcra Planı ve Kontrol (Başka Agent Uygulayacak)
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman tarihsel planlama/analiz kaydıdır; güncel durum ve teknik ayrıntılar için `README.md`, `docs/00`–`docs/08` ve `docs/14`–`docs/18` dosyalarına bakın.
+
+
 > Durum: TAMAMLANDI (Kas 2026) — T-200 → T-234, 17 commit, tree temiz, tüm testler yeşil. Yeni işler için `07-gelistirme-plani-roadmap.md` Faz E'ye bak.
 > İlke: her görev TDD, her görev sonu `./gradlew test` yeşil. Mimari: Clean + MVVM + Hilt korunur.
 

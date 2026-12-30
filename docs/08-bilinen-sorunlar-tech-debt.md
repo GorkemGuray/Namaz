@@ -1,81 +1,37 @@
-# 08 — Bilinen Sorunlar ve Teknik Borç
+# 08 — Bilinen Sınırlamalar ve Teknik Borç
 
-## ✅ Kapatılanlar
+> Son güncelleme: 30 Aralık 2026 (v2.1.0). Bu dosya yalnızca **açık** maddeleri listeler; kapatılan işler `07` ve `14` ilerleme kayıtlarındadır.
 
-### 1. Duplicate `PrayerNameHelper` (Wear) — ✅ ÇÖZÜLDÜ
-- Tek dosyada birleştirildi (`wear/PrayerNameHelper.kt`: mapper + calculateNextPrayer + complication alarm).
+## Ürün / Platform Sınırlamaları
 
-### 2. Wear Hardcoded Fallback — ✅ ÇÖZÜLDÜ (T-234)
-- `loadFromStandalone()` artık GPS → son DataStore konumu (`districtId` dahil) → İstanbul DEFAULT (9548) zincirini kullanır. `WearPrayerRepository` dataSource'a göre Aladhan veya İmsakiyem çağırır.
+1. **Arka plan konum:** `ACCESS_BACKGROUND_LOCATION` Play politikası nedeniyle manifest'te yoktur. Pasif konum dinleyicisi (`LocationPassiveReceiver`), 12 saatlik periyodik worker ve aktif widget varken çalışan dakikalık tick en iyi çaba (best-effort) prensibiyle çalışır; OS arka plan kısıtları nedeniyle konum güncellemesi uygulama açılana kadar gecikebilir. Manuel şehir seçiliyken otomatik konum takibi tamamen durur.
+2. **Yurt dışı çevrimdışı doğrulama:** Diyanet çevrimdışı motoru yalnızca Türkiye'nin 82 il / 973 ilçesi için resmi veriyle kalibre edilmiştir. Yurt dışında Aladhan birincil kaynaktır; çevrimdışı kalındığında astronomik fallback (Diyanet açıları/offsetleri) kullanılır ve yerel otorite takvimiyle farklılık gösterebilir.
+3. **Kandil tablosu 2028 sonuna kadar doludur:** `SpecialDays.kt` tablosu 2026-2028 Diyanet resmi günlerini içerir; `SpecialDaysTest` mevcut + sonraki yılı denetler. 2028'de 2029 verileri eklenmelidir (tablo bitince test kırmızı olur).
+4. **Tam ekran alarm politikası:** `USE_FULL_SCREEN_INTENT` manifest'te alarm gerekçesiyle beyan edilir; Google Play incelemesinde gerekçe güncel tutulmalı, kullanıcı ayardan kapatabilir.
+5. **Kaza veri modeli:** Her borç bir satır (`qada_prayers`); 80 yıllık toplu borç 146.000 satır ekleyebilir. 1000'lik chunk insert ve `getLatestUndone` (`LIMIT 1`) optimizasyonları vardır; çok büyük toplu eklemelerde ileri iş olarak vakit başına `count` özet tablosu düşünülebilir.
 
-### 3. CI-CD-PLAN.md Güncel Değil — ✅ ÇÖZÜLDÜ (T-103)
-- Wear `applicationId`, JDK (CI 17 / yerel 11+, bytecode Java 11), `versionCode` (tag sayısı), README rozetleri gerçekle eşitlendi.
+## Ertelenen Doğrulamalar
 
-### 4. Wear ↔ App Duplicate Kod — ✅ ÇÖZÜLDÜ (T-211/211b)
-- `QiblaDirection/QiblaUseCase/Aladhan*` `:core`'a taşındı, wear kopyaları silindi.
+6. **Fiziksel / paired cihaz testleri (release öncesi yapılmalı):**
+   - Telefon ↔ Wear gerçek Data Layer senkronu (kaza kuyruğu uçtan uca, tema/dil) — son temiz paired test henüz tamamlanmadı.
+   - Planlı vakit bildirimi + ezan sesi + ikamet bildirimi gerçek zamanında; sessize alma penceresinin başlangıç/bitiş anı.
+   - Kilit ekranı tam ekran alarm + erteleme davranışı.
+   - Günlük Liste widget'ı fiziksel launcher'da; widget kaldırma sonrası alarm iptali.
+   - Wear tile/komplikasyonlar, zikirmatik, kıble ekranları; 11 tema + karanlık + İngilizce görsel tur.
+   - Ayrıntılı kontrol listesi ve 27 Aralık 2026 fiziksel test notları: [`15-test-ortami-ve-e2e.md`](15-test-ortami-ve-e2e.md) §6.
+7. **Instrumentation testi yok:** Kalite kapısı 50 dosyalık JVM unit testleri + emülatör E2E script'i (`scripts/e2e_test.py`, macOS/Android CLI gerektirir) + lint + string mirror'a dayanır. CI'da E2E koşulmaz.
 
-### 5. `UserPreferencesSerializer` Ölü Kod — ✅ ÇÖZÜLDÜ (T-105)
-- 23 Mayıs 2026'da silindi, referans kalmadı.
+## Yayın / Operasyon
 
-### 6. CitySelection API İhlali — ✅ ÇÖZÜLDÜ (T-212)
-- ViewModel artık `ApiService` görmüyor; arama `PrayerTimeRepository` üzerinden.
+8. **Google Play kapalı test → üretim:** `v2.0.0` (180/181) dahili test + kapalı test incelemesi süreci devam ediyor; 12 testçi / 14 gün kesintisiz opt-in şartı tamamlanmadan production başvurusu yapılamaz. `v2.1.0` (190/191) tag'i ile release pipeline çalıştı; Play'e yükleme `PLAY_SERVICE_ACCOUNT_JSON` secret'ına bağlıdır. Güncel durum: [`18-play-console-yayin.md`](18-play-console-yayin.md).
+9. **IzzyOnDroid başvurusu:** Teknik hazırlık (Fastlane metadata, imzalı release, self-updater'sız güncelleme, 27 MB APK) tamam; başvuru issueları henüz açılmadı. [`17-izzyondroid-yayin.md`](17-izzyondroid-yayin.md).
+10. **F-Droid ana deposu:** GMS (`play-services-location`, `play-services-wearable`) ve MapLibre native kütüphaneleri engel; `fdroid` flavor çalışması yapılmadı. [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md).
+11. **Cloudflare Pages / canlı `version.json`:** `gh-pages` dalında `version.json` `2.1.0` iken 30 Aralık 2026 kontrolünde `https://namaz.gorkem.co/version.json` hâlâ `1.3.7` dönüyordu. `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` secret'ları ve Cloudflare Pages dağıtımı/cache durumu kontrol edilmeli. (Depodaki `website/version.json` 2.1.0 ile güncellendi.)
+12. **Repo lisans algılama — çözüldü:** `LICENSE` canonical GNU GPLv3 metniyle değiştirildi, proje telif/lisans bildirimi ve üçüncü taraf atıfları [`NOTICE`](../NOTICE) dosyasına taşındı. GitHub lisans sınıflandırması `GPL-3.0` olarak algılanmalıdır.
 
-### 7. Domain/Data Ters Bağımlılık — ✅ ÇÖZÜLDÜ (T-213)
-- `NetworkResult` domain'de, `ZikirEntity` domain'e sızmıyor, Data katmanı service çağırmıyor.
+## Düşük Öncelikli Teknik Borç
 
-### 11. Kandil Tablosu ve Otomasyonu — ✅ ÇÖZÜLDÜ (E4)
-- `java.time.chrono.HijrahChronology` (Umm al-Qura) spike testi yapıldı. Diyanet İşleri Başkanlığı'nın hilal/ru'yet ve kandil gecesi hesaplama kriterleri ile Umm al-Qura hesaplaması arasında ±1 gün tutarsızlık olduğu tespit edildi (ör. 2026 Kadir gecesi 0 gün fark, Miraç ve Berat 1 gün fark).
-- Resmi Diyanet takvimi tablosu korundu, 2028 yılı resmi kandil tarihleri eklendi.
-- `SpecialDaysTest` guard testi eklendi: içinde bulunulan yıl + sonraki yıl için 5 kandilin tamamının çözümlenebilir olması şart koşuldu. Tablo biterse test kırmızı olur (sessiz hata engellendi). Yıllık bakım artık guard test ile denetlenmektedir.
-
-### 9. `generate_static.py` CI Entegrasyonu — ✅ ÇÖZÜLDÜ (E7)
-- `deploy-website.yml` ve `release.yml` workflow'larında website kopyalanmadan önce `python3 website/generate_static.py` adımı bağlandı; sitemap ve statik sayfaların eskimesi riski önlendi.
-
-### 12. EN/TR String Mirror Denetimi — ✅ ÇÖZÜLDÜ (E6)
-- `.github/workflows/string-mirror-check.yml` ve `scripts/check_string_mirror.py` eklendi; TR/EN string XML dosyaları arasındaki anahtar uyumu CI'da zorunlu kılındı.
-
-## P1 — Kısa Vadede
-
-### 8. Room Migration Stratejisi (v7)
-- `NamazDatabase` v7, `exportSchema=true`, şemalar `app/schemas/` altında. v5→v6 ve v6→v7 migration'ları registry'ye kaydedildi; `prayer_times` tablosu `cacheDistrictId` anahtarıyla yeniden oluşturuluyor.
-- **Kural:** v8+ şema değişikliğinde migration + test zorunlu.
-
-### 10. Complication/Tile Null-State — ✅ ÇÖZÜLDÜ
-- Bayat önbellek artık "Yükleniyor..." yerine Bağımsız mod etiketiyle gösteriliyor; tarih alanı ve günlük telefon senkronizasyonu eklendi.
-
-## Faz F — Kapatılan Kritik Düzeltmeler (Ara 2026)
-
-- Çevrimdışı lokal hesap resmi cache'i ezmiyor; lokal veriler ayrı `dataSource=2` altında saklanıyor, hicri alanlar korunuyor.
-- Cache anahtarına `districtId` eklendi (Room v7 migration).
-- Konum saat dilimi geri sayım, bildirim, widget ve Wear senkronuna uygulandı.
-- Telefon→Wear protokolü `:core` WearPrayerData'ya taşındı; enum vakit adları + date/timezone/method/school/activeDataSource gönderiliyor, eski JSON uyumlu, 30 saniyelik tekrarlı sync engellendi.
-- Wear tile ve komplikasyonları kalan dakika/kerahat değerlerini canlı hesaplıyor; standalone sonucu kalıcılaştırılıyor, tile/komplikasyonlara ulaşıyor, runtime konum izni ve boot alarm kurtarma eklendi.
-- Zikirmatik serbest sayaç/özel zikir ekranı bağlandı; hızlı dokunuş sayaç kaybı giderildi.
-- Veri kaynağı/dil değişimi Home+widget+Wear'ı yeniliyor; ay ve gün geçişi otomatik yeniden yükleniyor.
-- Güncelleme JSON alanları düzeltildi, release'te HTTP body log kapatıldı, Qibla kayıtlı konum fallback'i ve sensör yaşam döngüsü düzeltildi.
-
-## Faz G — Yayın ve Güvenilirlik Sertleştirmesi (Ara 2026)
-
-- Release build'ler artık imzalı ve R8 minified (`assembleRelease`); keystore GitHub Secrets üzerinden CI'a aktarılır.
-- Güncelleme akışı `app-release.apk` indiriyor ve `version.json` içindeki SHA-256 ile indirilen APK'yı doğruluyor; indirme dinleyicisi sızıntısı giderildi.
-- Namaz bildirimleri için `AlarmManager` (exact/inexact fallback) + `PrayerAlarmReceiver` eklendi; WorkManager yedek olarak korunuyor, boot/zaman değişikliğinde yeniden planlanıyor.
-- Yedekleme kuralları konum/tercih verilerini dışlayacak şekilde kapatıldı; release HTTP body logları kapalı.
-- Widget dakikalık tick konum timeout'u 5 sn'ye indirildi, on-demand worker `KEEP` politikasına alındı.
-- Wear tarafında saat dilimi geri sayım/komplikasyon hesaplarına uygulandı, kıble/zikirmatik metinleri string kaynaklarına taşındı, kıble hysteresis + retry eklendi.
-
-## Faz H — Kalan Özellik ve Bağımsız Mod Tamamlama (Ara 2026)
-
-- Astronomik hesap motoru (`CalculationMethod`, `SolarCalculations`, `PrayerTimeCalculator`) `:core` modülüne taşındı; app typealias ile kullanıyor.
-- Wear bağımsız modda `dataSource=2` artık gerçek lokal hesaplama yapıyor; method/mezhep/saat dilimi uygulanıyor.
-- Tile/komplikasyon verisi bayat veya yoksa Wear arka planda 15 dakikalık throttle ile bağımsız veri yeniliyor ve sonucu kalıcılaştırıp tile/komplikasyonları güncelliyor.
-- Telefon Zikirmatik ekranına zikir ekleme/silme diyaloğu eklendi.
-- Özel gün (cuma/kandil) bildirimleri de AlarmManager + acil WorkManager yedeği ile zamanlanıyor; boot/zaman değişikliklerinde yenileniyor.
-- Yeni Wear lokal hesap testi eklendi (193 test).
-
-## P2 — İzlenmeli
-
-- School default'u DataStore'da 0 (Şafii). Lokal motor doküman notu eskiden Hanefi varsayımı yazıyordu — tek kaynak DataStore'dur, çelişki giderildi (02 §2.1).
-- API 36 mock-konum zorunluluğu (`adb emu geo fix` çalışmaz) — bkz. `05` §4.
-- `QiblaSensorManager` core'da stub, platformda gerçek impl — bilinçli ayrım; saf smoothing matematiğini core'a taşıma fırsatı duruyor.
-- `REQUEST_INSTALL_PACKAGES` Play politika incelemesi gerektirir — gerekçe manifest'te yazılı, release öncesi tekrar değerlendirilmeli.
-- `SpecialDayNotificationWorker` kademeli ses yok; ezan sesi vakit bildirimlerinde kademeli olarak hazır (07/E1).
+13. **`QiblaSensorManager` core'da stub:** Gerçek sensör uygulaması app/wear içindedir; sin/cos smoothing matematiği ileride saf fonksiyon olarak `:core`'a taşınabilir.
+14. **API 36 emülatör konumu:** `adb emu geo fix` çalışmaz; mock provider adımları her test oturumunda uygulanır (bkz. `05` §4).
+15. **Wear fontları:** Playfair/Amiri yalnızca app'tedir; Wear boyut için sistem fontu kullanır. İstenirse Wear'a özel font eklenebilir.
+16. **E2E varsayılanları:** E2E varsayılan TR telefon + EN saat, Emerald temasıyla koşar; diğer tema/dil kombinasyonları manuel tur gerektirir.

@@ -1,5 +1,8 @@
 # Sitemap Redesign & Modernization Implementation Plan
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman Haziran 2026 tarihli eski bir plan/spec kaydıdır; güncel durum için `README.md` ve `docs/00`–`docs/08`'e bakın. Yerel `file://` bağlantıları göreli yollara çevrilmiştir.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Consolidate multiple sitemap files into a single, unified `sitemap.xml` with multilingual alternates (`xhtml:link`), moving the city registry to a clean JSON format.

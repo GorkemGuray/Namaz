@@ -1,5 +1,8 @@
 # Namaz Uygulaması Navigasyon ve UX İyileştirmesi Tasarım Belgesi
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman Haziran 2026 tarihli eski bir plan/spec kaydıdır; güncel durum için `README.md` ve `docs/00`–`docs/08`'e bakın. Yerel `file://` bağlantıları göreli yollara çevrilmiştir.
+
+
 **Tarih:** 2026-06-21  
 **Yazar:** Antigravity  
 **Konu:** 5 Sekmeli Alt Navigasyon (Bottom Navigation) Yapısına Geçiş
@@ -44,11 +47,11 @@ Zikirmatik sekmesinin ikonu olarak tesbih boncuklarını andıran `FilterVintage
 
 ## 3. Etkilenecek Dosyalar
 
-1. [NamazApp.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/NamazApp.kt) (Sınıf güncellenecek, sekme listesine Zikirmatik eklenecek, Pager kaldırılacak).
-2. [HomeScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/home/HomeScreen.kt) (TopAppBar'daki navigasyon ikonu ve Zikirmatik geçiş callback'i kaldırılacak).
-3. [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) (TopAppBar'daki geri dön butonu ve `onBackClick` callback parametresi kaldırılacak/temizlenecek).
-4. [strings.xml](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values/strings.xml) (`nav_zikirmatik` eklenecek).
-5. [strings.xml (en)](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values-en/strings.xml) (`nav_zikirmatik` eklenecek).
+1. [NamazApp.kt](../../../app/src/main/java/co/gorkem/namaz/NamazApp.kt) (Sınıf güncellenecek, sekme listesine Zikirmatik eklenecek, Pager kaldırılacak).
+2. [HomeScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/home/HomeScreen.kt) (TopAppBar'daki navigasyon ikonu ve Zikirmatik geçiş callback'i kaldırılacak).
+3. [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) (TopAppBar'daki geri dön butonu ve `onBackClick` callback parametresi kaldırılacak/temizlenecek).
+4. [strings.xml](../../../app/src/main/res/values/strings.xml) (`nav_zikirmatik` eklenecek).
+5. [strings.xml (en)](../../../app/src/main/res/values-en/strings.xml) (`nav_zikirmatik` eklenecek).
 
 ---
 

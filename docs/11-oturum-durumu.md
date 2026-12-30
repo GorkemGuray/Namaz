@@ -1,5 +1,8 @@
 # 11 — Oturum Durumu ve Devam Notları (Hafıza Ankacı)
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman tarihsel planlama/analiz kaydıdır; güncel durum ve teknik ayrıntılar için `README.md`, `docs/00`–`docs/08` ve `docs/14`–`docs/18` dosyalarına bakın.
+
+
 > Bu dosya context özetlenirse/oturum kesilirse kaldığımız yeri ve kuralları hatırlatmak için tutulur. İş bitince güncellenir.
 
 ## Güncel Durum — v2.0.0 (Aralık 2026)

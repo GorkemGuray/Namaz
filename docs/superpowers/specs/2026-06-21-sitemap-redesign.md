@@ -1,5 +1,8 @@
 # Sitemap Redesign & Modernization Specification
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman Haziran 2026 tarihli eski bir plan/spec kaydıdır; güncel durum için `README.md` ve `docs/00`–`docs/08`'e bakın. Yerel `file://` bağlantıları göreli yollara çevrilmiştir.
+
+
 This document details the redesign of the Namaz Vakitleri website's sitemap generation to resolve indexing issues in Google Search Console (GSC) and ensure compliance with modern SEO standards.
 
 ## 1. Problem Statement

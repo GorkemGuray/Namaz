@@ -2,37 +2,58 @@
 
 ## 1. Genel
 
-- Kök: `wear/src/main/java/co/gorkem/namaz/wear/` (29 Kotlin dosyası).
-- Navigasyon: `WearApp.kt` → `WearTheme(themeId)` + `AppScaffold` + `SwipeDismissableNavHost(home/qibla/zikirmatik)`. Eski HorizontalPager/chevron kaldırıldı.
-- `implementation(project(":core"))` — duplicate kopyalar (QiblaDirection/QiblaUseCase/Aladhan*) T-211b’de silindi, core’dan import edilir. `QiblaSensorManager` platform impl wear’da durur.
-- `applicationId` mobil ile eşit (`co.gorkem.namaz`) — Data Layer zorunluluğu.
-- Manifest: `standalone=true`, Tile + Complication service, izinler FINE/COARSE_LOCATION + INTERNET + WAKE_LOCK, `android.hardware.type.watch`.
+- Kaynak: `wear/src/main/java/co/gorkem/namaz/wear/` — 32 Kotlin dosyası.
+- Kök: `WearApplication` (`@HiltAndroidApp`), `MainActivity`, `WearApp`.
+- Navigasyon: `SwipeDismissableNavHost` rotaları `home`, `qibla`, `zikirmatik`, `qada`. `MainActivity` intent'ine `open_route` extra'sı verilirse doğrudan o ekran açılır (ör. `--es open_route qada`).
+- `applicationId` mobil ile aynıdır (`co.gorkem.namaz`) — Data Layer için zorunlu. VersionCode Wear'da `base * 10 + 1`'dir.
+- `implementation(project(":core"))`: Diyanet çevrimdışı motoru, Aladhan API/DTO, `WearPrayerData`, kıble/güneş/hicri hesapları paylaşılır. `data/QiblaSensorManager.kt` platform sensör uygulamasıdır.
+- Manifest: `standalone=true`, izinler `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `INTERNET`, `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`; `allowBackup="false"`; `android.hardware.type.watch`.
 
-## 2. Senkronizasyon Protokolü
+## 2. Telefon → Wear Senkronizasyonu
 
-- Telefon `WearSyncManager.syncData(prayerTimes, location, themeId, getNext, getDashboard)` → `Wearable.DataClient` path `/namaz_prayer_data`, key `prayer_json`, urgent.
-- İçerik: vakit listesi + konum (lat/lon) + `districtId` + `dataSource` (T-234) + next prayer + kerahat (`WearKerahatInfo`) + `themeId` + timestamp. Dil `LocaleManager` ile kullanıcının seçtiği dilde lokalize edilir.
-- Saat `WearDataLayerService` (`OnDataChangedListener` + başlangıçta `dataItems` sorgusu): JSON'u `wear_prayer_prefs` DataStore'a cache'ler, complication update tetikler. Parse tek fonksiyonda: `parsePrayerData()` (T-221). `getLatestPrayerData()` Tile/Complication için suspend helper.
-- İyileştirme: saat açılışta 2sn DataLayer bekler, sonra standalone'a düşer; standalone verisi sync verisini ezmez.
-- DTO: `WearPrayerData(cityName/prayers/nextPrayer(targetTimeMillis)/kerahat/themeId/lat/lon/timestamp)` + `WearPrayerItem/WearNextPrayer/WearKerahatInfo` (Gson `fromJson`).
+- `WearSyncManager` (`app`) → `Wearable.DataClient`:
+  - `/namaz_prayer_data` (`prayer_json`, `timestamp`): vakitler + konum + `districtId` + `dataSource` + sıradaki vakit + kerahat + tema + tarih + saat dilimi + method/school + `isStandalone=false`.
+  - `/namaz_qada_data` (`qada_json`): kaza sayaçları.
+- Veri modeli `:core/WearPrayerData.kt`: `cityName`, `prayers` (`WearPrayerItem(name, time)`), `nextPrayer` (`WearNextPrayer(name, time, remainingMinutes, targetTimeMillis)`), `kerahat` (`WearKerahatInfo`), `themeId`, lat/lon, `timestamp`, `districtId`, `dataSource`, `date`, `timezone`, `method`, `school`, `isStandalone`, `qadaCounts`. `fromJson` ArrayMap-toleranslı ve eksik alanlarda güvenli varsayılanlıdır.
+- `WearDataLayerService`:
+  - Başlangıçta `dataItems` taramasıyla son veriyi alır (`/namaz_prayer_data`, `/namaz_qada_data`), açılışta ~2 sn bekler; standalone verisi senkron veriyi ezmez.
+  - `OnDataChangedListener` ile güncellemeleri `wear_prayer_prefs` DataStore'a yazar, komplikasyon/tile yenileme isteği gönderir.
+  - Parse tek fonksiyonda: `parsePrayerData()`.
+  - Telefon capability'si `namaz_phone_app` (telefon `res/values/wear.xml`); saat `CapabilityClient` ile telefon erişilebilir olunca bekleyen kaza kuyruğunu otomatik boşaltır.
 
-## 3. Standalone Mod
+## 3. Saat → Telefon Kaza Kuyruğu
 
-`WearPrayerRepository`: telefon yoksa saat kendi GPS'i + `dataSource`'a göre Aladhan veya İmsakiyem API ile çalışır (T-234). `WearViewModel`: DataLayer collect → 2sn bekle → `loadFromStandalone()`. Konum zinciri: saat GPS → telefondan gelen son DataStore konumu (`districtId` dahil) → İstanbul DEFAULT (9548). Countdown ViewModel'de değil, `WearCountdownHero` composable'ında `System.currentTimeMillis()` tick'i ile hesaplanır (T-220, polling kaldırıldı).
+- `QadaPendingQueue`: her dokunuşu `PendingQadaAction(id: UUID, prayerName, delta)` olarak tutar; aynı vakitteki ardışık deltaları eritir (net 0 → kaldır), `id,prayer,delta;...` biçiminde seri hale getirir.
+- `WearDataLayerService`:
+  - İyimser yerel güncelleme + `pending_qada_actions` DataStore kalıcılığı.
+  - `flushPendingQada()` Mutex ile tek seferde tek batch `MessageClient.sendMessage(node, "/namaz_qada_action", payload)` gönderir; başarıda yalnız gönderilen kimlikleri düşer, hata durumunda kuyruk korunur.
+- `WearActionListenerService` (`app`, manifest `MESSAGE_RECEIVED` + `wear://*/namaz_qada_action`):
+  - `parseWearQadaBatch` yeni biçim + eski `prayer|delta` / `prayer:delta` uyumluluğu.
+  - Son 100 işlem kimliğini `wear_qada_dedupe` SharedPreferences'inde tutar; aynı kimlik tekrar uygulanmaz.
+  - Uygulama sonrası güncel sayıları `/namaz_qada_data` ile saate geri yollar.
 
-`WearNetworkModule`: OkHttp (BASIC log, 30sn) + `Retrofit(ezanvakti.imsakiyem.com/)` + ayrı `Retrofit(api.aladhan.com/v1/)`. `WearDataEntryPoint` (`@EntryPoint`) Tile/Complication'a repo erişimi sağlar.
+## 4. Standalone Mod
 
-## 4. UI
+- `WearPrayerRepository.loadStandalone(...)`:
+  - `dataSource == 2` (veya ağ yok / Aladhan boş veya hatalı) → `DiyanetOfflineEngine.timesForDistrict` (districtId `il|ilçe`) veya `times(...)` fallback.
+  - `dataSource == 0` → Aladhan API; hata/çevrimdışıda çevrimdışı motora düşer.
+- Konum zinciri: saat GPS'i → telefondan gelen son DataStore konumu (`districtId` dahil) → İstanbul DEFAULT (Silivri / `districtId` 9548).
+- `WearViewModel`: DataLayer collect → 2 sn bekle → gerekirse `loadFromStandalone()`; geri sayım ViewModel'de polling yapmaz, `WearCountdownHero` composable'ı `System.currentTimeMillis()` ile her tick yeniden hesaplar.
+- `WearNetworkModule`: OkHttp (HTTP body logu yalnız `BuildConfig.DEBUG`), Aladhan Retrofit; çevrimdışı motor `:core`'dan gelir.
 
-- `WearHomeScreen`: `TransformingLazyColumn` 2×3 grid + status header + `WearCountdownHero` (`System.currentTimeMillis()` tick, T-220), TimeText overlap korumalı.
-- `WearQiblaScreen` (T-214: ince iskelet) + `WearQiblaCompass` + `WearQiblaDegreeDisplay` + `WearQiblaViewModel`: öncelik telefon koordinatı → saat GPS → İstanbul. Magnetometer varsa `CompassActive` (canvas glow ring + rotating Kaaba + hizalanmada haptik), yoksa `StaticDirection`.
-- `WearZikirmatikScreen` + `WearZikirmatikViewModel` + `WearNamazTesbihatiStep`: serbest sayaç + rehberli tesbihat, progress halka, `wear_zikir_prefs` DataStore (mode/step/count/target).
-- Tema: OLED siyah zeminli 4 palet (`themeId` telefondan sync) — `Theme.kt/Color.kt/Type.kt`.
-- Kerahat: `WearKerahatBanner` aktif/yaklaşan kompakt gösterim.
+## 5. Ekranlar
 
-## 5. Tile ve Complication
+- **`WearHomeScreen`:** `TransformingLazyColumn`, 2×3 vakit ızgarası, başlık/veri durumu, `WearCountdownHero`, kerahat banner'ı, Kıble / Zikirmatik / Kaza (`Kaza · toplam`) kısayolları. TimeText çakışması `ListHeader`/inset kurallarıyla önlenir.
+- **`WearQiblaScreen`:** `WearQiblaViewModel`; öncelik manuel/telefon koordinatı → saat GPS → İstanbul. Manyetometre varsa `CompassActive` (canvas pusula, glow, dönen Kabe, hizalanmada haptik), yoksa `StaticDirection`. `WearQiblaCompass` + `WearQiblaDegreeDisplay`.
+- **`WearZikirmatikScreen`:** rehberli tesbihat + serbest sayaç (33 boncuklu medallion, tur sayacı, hedef döngüsü sınırsız); durum `wear_zikir_prefs` DataStore'da kalıcıdır.
+- **`WearQadaScreen`:** toplam borç + 5 vakit +/- (40 dp hedef), senkron ipucu.
+- **Tema:** OLED siyah zeminli 4 palet (`themeId` telefondan senkronlanır); sistem fontu kullanılır.
 
-- `PrayerTileService` (Horologist `SuspendingTileService`): next prayer adı:saat + kalan dakika; null ise mock `AKSAM:20:33` preview.
-- `PrayerComplicationService` (ShortText): `title`=vakit adı, `text`=saat; veri yoksa `NoData` + 5dk alarm; vakit geçişinde `scheduleComplicationUpdateAlarm()`.
-- `PrayerCountdownComplicationService` (SHORT_TEXT/LONG_TEXT): `TimeDifferenceComplicationText(STOPWATCH)` native geri sayım ("İkindi 1sa 30dk"), OS işletir (pil dostu).
-- `ComplicationUpdateReceiver`: `ComplicationDataSourceUpdateRequester` ile kadranı anında yeniler.
+## 6. Tile ve Komplikasyonlar
+
+- **`PrayerTileService`** (Horologist `SuspendingTileService`): sıradaki vakit adı + saati + kalan dakika; kerahat aktifken kompakt uyarı; veri yoksa örnek önizleme.
+- **`PrayerComplicationService`:** sıradaki vakit / vakit penceresi (`SHORT_TEXT`, `LONG_TEXT`, `RANGED_VALUE`, `MONOCHROMATIC_IMAGE`); veri yoksa "Yükleniyor..." yerine bağımsız mod etiketi ve 5 dk'lık güncelleme alarmı.
+- **`PrayerCountdownComplicationService`:** native `TimeDifferenceComplicationText` geri sayım (OS işletir).
+- **`HijriDateComplicationService`:** hicri gün/ay/yıl; ayar ve akşamla gün değişimi tercihi uygulanır.
+- **`ComplicationUpdateReceiver`:** boot, paket güncelleme, tarih ve saat dilimi değişiminde üç komplikasyonu yeniler.
+- EPG/AndroidX complication izinleri manifest'te `BIND_TILE_PROVIDER` / `BIND_COMPLICATION_PROVIDER` ile korunur.

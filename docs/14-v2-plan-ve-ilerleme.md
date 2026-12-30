@@ -1,7 +1,8 @@
-# 14 — v2.0 Uygulama Planı ve İlerleme Takibi
+# 14 — v2.0/v2.1 Uygulama Planı ve İlerleme Takibi
 
-> Son güncelleme: 27 Aralık 2026 · Sürüm: **2.0.0**
-> Bu dosya, v2.0 büyük güncellemesinde başka bir agent'ın kaldığı yerden devam edebilmesi için canlı tutulur.
+> Son güncelleme: 30 Aralık 2026 · Güncel sürüm: **v2.1.0** (Phone `190` / Wear `191`)
+> Bu dosya, v2.0/v2.1 sürümlerinde başka bir agent'ın/katkıcının kaldığı yerden devam edebilmesi için tutulan ilerleme kaydıdır. F1–F19 v2.0.0 dönemini, F20 v2.1.0 dönemini belgeler.
+> **Tarihsel not:** Aşağıdaki F1–F19 maddelerinden bazı ayrıntılar sonraki sürümlerde değişti: örneğin Wear'da artık 3 komplikasyon vardır (Vakit, Geri Sayım, Hicri Tarih); `PrayerQadaComplicationService` kaldırıldı. Güncel teknik durum için `00`–`08` dokümanlarına bakın.
 
 ## Kararlar
 
@@ -214,19 +215,28 @@
 - [x] **Play Console:** Phone (`180`) + Wear OS (`181`) Dahili testte yayında; Kapalı test - Alpha (`180`, 177 ülke, Tam ekran intent: "Diğer") incelemeye gönderildi.
 - [x] **CI/CD:** `release.yml` (test/mirror kapısı, ARM APK + all-ABI AAB, opsiyonel Cloudflare Pages, `r0adkll/upload-google-play@v1` ile `internal` + `wear:internal` + R8 `mapping.txt`) + `play-deploy.yml` (manuel kanal seçmeli deploy) + `PLAY_SERVICE_ACCOUNT_JSON` secret'ı eklendi. Detay: `docs/18-play-console-yayin.md`.
 
+## F20 — v2.1.0: Onboarding, Hicri Tarih Komplikasyonu ve İyileştirmeler ✅ (29-30 Aralık 2026)
+
+- [x] **Onboarding:** `ui/screens/onboarding/OnboardingScreen.kt` + `OnboardingViewModel.kt`; ilk açılışta tanıtım, izinler, kaynak seçimi ve konum yönlendirmesi; `onboarding_completed` tercih anahtarı; `NamazMotion` ile sayfa geçiş animasyonları.
+- [x] **Hicri günün akşamla ilerlemesi:** `hijriChangeAtMaghrib` tercihi (varsayılan `true`), `HijriDateAdjuster` güncellemesi, Ayarlar → Hicri takvim anahtarı, yedek kapsamı ve testler.
+- [x] **Widget'larda Hicri tarih:** ana widget, Mini ve Günlük Liste'de hicri tarih satırı (`NamazWidget.kt`, `WidgetLayout.kt`, `WidgetFamily`, `WidgetLayoutResolutionTest`).
+- [x] **Wear komplikasyonları yenilendi:** `PrayerComplicationService`, `PrayerCountdownComplicationService`, `HijriDateComplicationService` (3 komplikasyon); önizleme modelleri ve testleri (`HijriDateComplicationTest`, `PrayerComplicationPreviewTest`, `PrayerWindowProgressTest`).
+- [x] **İngilizce arayüz düzeltmeleri:** pusula yönleri, tesbihat başlığı, şehir araması; TR/EN string mirror 470 anahtar.
+- [x] **CI/CD ve sürüm:** `release.yml` / `play-deploy.yml` / `deploy-website.yml` sertleştirme ve düzeltmeleri; `v2.1.0` tag'i (29 Aralık 2026), GitHub Release'te 4 asset (`Namaz-2.1.0-{app,wear}-release.{apk,aab}`), `versionCode` 190/191, `fastlane/.../changelogs/190.txt`.
+- [x] **Test durumu:** 50 test dosyası, 335 `@Test` (app 33/222, wear 13/78, core 4/35); `./gradlew test` ve string mirror yeşil.
+
 ## Sonraki Agent İçin Notlar / Bilinen Sınırlamalar
 
-1. **Artık yıl:** Çözüldü — `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Yine de farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
-2. **Yurt dışı offline:** Offline motor yalnızca Türkiye ilçeleri için birebir kalibre. Diğer ülkelerde Aladhan online birincil; çevrimdışı fallback genel astronomik yaklaşımdır (kaynak çipi kullanıcıyı bilgilendirir).
-3. **Tam ekran alarm Play politikası:** `USE_FULL_SCREEN_INTENT` alarm/hatırlatıcı gerekçesiyle manifest'te; Play Console'da gerekçe beyanı gerekebilir. İstenirse ayardan kapatılabilir.
-4. **Kaza sync kuyruğu (F8):** Saatte bekleyen işlemler DataStore kuyruğunda tutulup bağlantı gelince batch mesajla gönderiliyor (birim testli). Fiziksel/paired cihazla uçtan uca doğrulama hâlâ yapılmalı; telefon çevrimdışıyken saatte yapılan değişiklikler telefon açılınca uygulanır.
-5. **Kaza veri modeli:** Her borç 1 satır (`qada_prayers`). 30 yıllık borç hesaplama 54.750 satır ekler; `insertAll` ile batch yapılıyor ama çok büyük yıllar (80 yıl = 146.000 satır) yavaş olabilir. İleri iş: vakit başına `count` kolonlu özet tablo.
-6. **Wear komplikasyon/tile:** 5 komplikasyon (4 vakit + Kaza Borcu) ve tile mevcut. Tile hâlâ sıradaki vakti gösteriyor; kaza bilgisi tile'a eklenmedi (opsiyonel).
-7. **QadaSettingsGroup** eski ayar bileşeni kodda duruyor (SettingsScreen'den kaldırıldı); ileride silinebilir.
-8. **Eski `domain/calculator`** dosyaları (app) hâlâ duruyor ve testleri var; offline akış artık `:core` Diyanet motorunu kullanıyor. İleride sadeleştirilebilir.
-9. **Wear fontları:** Playfair/Amiri sadece app'te; Wear sistem fontu kullanıyor (boyut için). İstenirse Wear'a Playfair eklenebilir.
-10. **Ertelenen fiziksel cihaz testleri (kullanıcı kararı, 27 Ara 2026):** Fiziksel telefon + Wear cihazında şunlar sonraya bırakıldı — telefon↔Wear gerçek Data Layer senkronu (kaza kuyruğu + tema/dil), gerçek manyetometre pusula hizalanması, kilit ekranı tam ekran alarm/erteleme, widget ekleme/tema/Chronometer, karanlık tema ve İngilizce arayüz görsel turu. E2E emülatör testleri ve birim testleri bu maddelerin yerine geçmez; release öncesi fiziksel cihaz turu yapılmalı.
-11. **Cihaz üstü görsel doğrulama:** Telefon ve Wear emülatörlerinde yapıldı (bkz. F6). Tam ekran alarm ekranı ve gerçek saat senkronu emülatörde tetiklenmedi; fiziksel cihaz/paired emülatör testi sonraki adım.
+> Güncel ve bakımlı liste [`08-bilinen-sorunlar-tech-debt.md`](08-bilinen-sorunlar-tech-debt.md) içindedir. Aşağıdaki kısa notlar tarihsel bağlamı korur.
+
+1. **Artık yıl:** `signatureDayIndex()` leap yılların Mart–Aralık günlerini non-leap indeksine eşler. Farklı ilçelerde resmi Diyanet takvimiyle geniş doğrulama ileride yapılmalı.
+2. **Yurt dışı offline:** Offline motor yalnızca Türkiye ilçeleri için birebir kalibre. Diğer ülkelerde Aladhan online birincil; çevrimdışı fallback astronomik yaklaşımdır.
+3. **Tam ekran alarm Play politikası:** `USE_FULL_SCREEN_INTENT` alarm/hatırlatıcı gerekçesiyle manifest'te; Play Console gerekçesi güncel tutulmalı, kullanıcı ayardan kapatabilir.
+4. **Kaza sync kuyruğu:** Saatte bekleyen işlemler UUID'li `pending_qada_actions` kuyruğunda tutulup bağlantı gelince batch mesajla gönderiliyor (birim testli). Fiziksel/paired cihazla uçtan uca doğrulama hâlâ yapılmalı.
+5. **Kaza veri modeli:** Her borç 1 satır (`qada_prayers`). 80 yıllık borç hesaplama 146.000 satır ekler; 1000'lik chunk insert yapılıyor, çok büyük yıllar yavaş olabilir. İleri iş: vakit başına `count` kolonlu özet tablo.
+6. **Wear komplikasyon/tile:** 3 komplikasyon (Vakit, Geri Sayım, Hicri Tarih) + tile mevcut; kaza bilgisi komplikasyonda yoktur, Wear'da Kaza ekranı butonla/deep link ile açılır.
+7. **Wear fontları:** Playfair/Amiri sadece app'te; Wear sistem fontu kullanıyor (boyut için).
+8. **Ertelenen fiziksel cihaz testleri:** Telefon↔Wear gerçek Data Layer senkronu, planlı bildirim/ezan/ikamet, sessize alma penceresi, kilit ekranı alarm, widget turu, karanlık/EN görsel turu release öncesi yapılmalı.
 
 ## Hızlı Doğrulama Komutları
 

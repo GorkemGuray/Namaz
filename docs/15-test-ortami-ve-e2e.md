@@ -85,7 +85,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 
 ## 3. Manuel Test Kontrol Listesi
 
-- [ ] Temiz kurulum: uygulama ilk açılışta konum izni + arka plan konum bilgisi; varsayılan konum uyarısı görünür.
+- [ ] Temiz kurulum: uygulama ilk açılışta onboarding akışı, konum/bildirim izinleri; arka plan konum izni istenmez; varsayılan konum (İstanbul) veya manuel seçim akışı görünür.
 - [ ] Diyanet Çevrimdışı seçiliyken uçak modunda tüm vakitler cihazda hesaplanır (Aladhan'a istek yok).
 - [ ] Aladhan seçiliyken internet kesilince offline Diyanet yedeği devreye girer.
 - [ ] Tam ekran alarm: kilit ekranı üzerinde açılır, Durdur/Ertele çalışır; vakit bitimine 15 dk kala Ertele gizlenir.
@@ -104,7 +104,7 @@ Ekran görüntüleri `build/e2e/` altına kaydedilir (`phone_*.png`, `wear_*.png
 - [ ] Ayarlar: Sistem Sağlığı kartı izin durumlarını doğru gösterir, "Aç" butonları ilgili sistem ekranına gider.
 - [ ] Tema: 11 tema ve karanlık mod; özellikle Kaza/Tesbihat/Ayarlar kontrastı.
 - [ ] Dil: TR ↔ EN geçişi, bildirimlerde ve Wear'da dil senkronu.
-- [ ] Wear: bağımsız vakitler, kaza ekranı, zikirmatik medallion, tile + 5 komplikasyon (Kaza Borcu dahil), deep link.
+- [ ] Wear: bağımsız vakitler, kaza ekranı, zikirmatik medallion, tile + 3 komplikasyon (Vakit, Geri Sayım, Hicri Tarih), `open_route=qada` deep link.
 
 ## 4. Birim / Derleme / Lint Kapıları
 
@@ -145,7 +145,7 @@ Bu maddeler release öncesi fiziksel cihaz turunda işaretlenmeli.
 - **Alarmı Test Et** butonu: tam ekran alarm ekranını anında açar.
 - `scripts/e2e.sh` + `scripts/e2e_test.py`: otomatik emülatör başlatma, APK kurulumu, 15 adımlık E2E, ekran görüntüsü ve logcat FATAL kontrolü.
 - Bu tur: Veri Yedeği/Geri Yükleme (`BackupUseCase`, SAF UI), Güneşle Kıble (`QiblaSolar` + kart), Kıble manuel konum/GPS timeout düzeltmesi.
-- Önceki tur: artık yıl imza düzeltmesi, Wear `PrayerQadaComplicationService` + `open_route=qada` deep link, Sistem Sağlığı kartı, Alarmı Test Et.
+- Önceki tur: artık yıl imza düzeltmesi, Wear kaza deep link'i (`open_route=qada`; o dönemdeki kaza komplikasyonu v2.1.0'da Hicri Tarih komplikasyonuyla değiştirildi), Sistem Sağlığı kartı, Alarmı Test Et.
 
 
 ## 6. Fiziksel Cihaz Testi — 27 Ara 2026 (Pixel 9 Pro + Galaxy Watch7)

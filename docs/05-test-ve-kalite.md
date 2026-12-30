@@ -1,71 +1,94 @@
 # 05 — Test ve Kalite
 
-## 1. TDD Kuralı (AGENTS.md, zorunlu)
+## 1. TDD ve Kalite Kuralları
 
-1. İş mantığı (UseCase/ViewModel/Repository) yazmadan **önce** unit test yazılır/güncellenir.
-2. Her değişiklikten sonra `./gradlew test` — geçmeden sonraki adıma geçilmez.
-3. **Her görev commit ile biter** — `git status` boş olmadan yeni göreve başlanmaz (T-213 sonrası kural).
-4. Zaman bağımlı mantıkta clock dışarıdan opsiyonel parametre alınır (`now: LocalTime = now()`), testte deterministik girdi verilir.
-5. Konum: `app/src/test/`, saat: `wear/src/test/`, paylaşım: `core/src/test/`.
+1. İş mantığı (UseCase/ViewModel/Repository/yardımcı) yazmadan **önce** unit test yazılır/güncellenir.
+2. Her değişiklikten sonra `./gradlew test`; geçmeden sonraki adıma geçilmez.
+3. **Her görev commit ile biter** — `git status` temiz bırakılır.
+4. Zaman bağımlı mantıkta saat/tarih opsiyonel parametre olarak dışarıdan alınır (`now: LocalTime = ...`); testte deterministik girdi verilir.
+5. UI metinleri hardcoded yazılmaz; TR (`values/strings.xml`) + EN (`values-en/strings.xml`) birlikte eklenir ve `python3 scripts/check_string_mirror.py` ile denetlenir.
+6. Yorum satırı kullanılmaz; yalnızca gerekli KDoc/teknik notlar istisnadır.
 
-## 2. Mevcut Test Envanteri (Kas 2026 — 30 dosya)
+## 2. Test Envanteri (30 Aralık 2026 — 50 dosya / 335 `@Test`)
 
-### app/src/test (23 dosya)
-| Dosya | Kapsam |
-|-------|--------|
-| `ExampleUnitTest.kt` | Şablon |
-| `domain/calculator/PrayerTimeCalculatorTest.kt` | İstanbul Mayıs/Ocak/Aralık/Haziran + Ankara, Diyanet'e ±5/10dk tolerans |
-| `domain/model/PrayerNameTest.kt` | TR-locale `I/İ/ı/i` + `fromName` (T-201) |
-| `domain/usecase/QiblaUseCaseTest.kt` | core'a taşındı — bkz. core bölümü (eski dosya silindi) |
-| `domain/usecase/GetNextPrayerUseCaseTest.kt` | Sıradaki vakit + kalan dakika geçişleri |
-| `domain/usecase/GetPrayerDashboardUseCaseTest.kt` | Periyot + kerahat pencereleri |
-| `domain/usecase/GetRamadanCountersUseCaseTest.kt` | 6 test: ay 9 aktifliği, sahur/iftar kalan süre, ay-dışı null (T-232) |
-| `domain/usecase/GetSpecialDayUseCaseTest.kt` | Cuma + 2026/2027 kandiller + negatif gün (T-233) |
-| `domain/usecase/QadaUseCasesTest.kt` | Borç artır/azalt, 6 vakit sayımı, toggle (T-231) |
-| `data/local/room/QadaPrayerDaoTest.kt` | CRUD, vakit sayımı, done filtresi (T-231) |
-| `data/local/room/NamazDatabaseMigrationTest.kt` | Migration yolu + registry tutarlılığı |
-| `ui/screens/cityselection/CitySelectionViewModelTest.kt` | 6 test: debounce, Diyanet/Nominatim arama, hata, kaydetme (T-212) |
-| `ui/screens/zikirmatik/TesbihatStepInitializationTest.kt` | Tesbihat adım init |
-| `ui/screens/zikirmatik/GestureTriggerResolverTest.kt` | Jest tetikleyici çözümleme |
-| `ui/screens/zikirmatik/SacredWordAnnotationTest.kt` | Kutsal kelime anotasyonu |
-| `ui/components/CompassGuidanceTest.kt` | Pusula yönlendirme metni |
-| `ui/theme/ThemeIdStabilityTest.kt` | 11 tema ID kararlılığı |
-| `util/LocationMathTest.kt` | 10km displacement hesabı |
-| `service/PrayerNotificationSchedulingTest.kt` | 6 vakit zamanlama hesabı |
-| `service/PrayerNotificationChannelTest.kt` | Voice/normal kanal seçimi (T-230) |
-| `service/SpecialDayNotificationSchedulingTest.kt` | 09:00 hedef + `special_day_` adlandırma (T-233) |
-| `service/WidgetLayoutResolutionTest.kt` | Widget layout çözümü |
-| `service/AlarmStrategyResolutionTest.kt` | Alarm stratejisi (exact/inexact fallback) |
+### `app/src/test` — 33 dosya / 222 test
+| Dosya | Test | Kapsam |
+|-------|-----:|--------|
+| `ExampleUnitTest.kt` | 1 | Şablon |
+| `data/local/room/NamazDatabaseMigrationTest.kt` | 16 | Migration yolu, registry tutarlılığı, canMigrate, downgrade |
+| `data/local/room/QadaPrayerDaoTest.kt` | 4 | Kaza DAO sorguları |
+| `domain/model/PrayerNameTest.kt` | 3 | TR-locale `I/İ/ı/i` + `fromName` |
+| `domain/model/SpecialDaysTest.kt` | 5 | Kandil tablosu bütünlüğü + 2026-2028 guard testi |
+| `domain/usecase/BackupUseCaseTest.kt` | 5 | Codec roundtrip/geçersiz şema, export, import/restore, eski v1 yedek, hicri akşam ayarı |
+| `domain/usecase/GetNextPrayerUseCaseTest.kt` | 4 | Sıradaki vakit + kalan dakika + gün sarması |
+| `domain/usecase/GetPrayerDashboardUseCaseTest.kt` | 8 | Periyot + 3 kerahat penceresi |
+| `domain/usecase/GetRamadanCountersUseCaseTest.kt` | 6 | Hicri ay 9 aktifliği, sahur/iftar kalan süre, ay dışı `null` |
+| `domain/usecase/GetSpecialDayUseCaseTest.kt` | 6 | Cuma + kandil eşleşmesi + negatif gün |
+| `domain/usecase/IqamahCalculatorTest.kt` | 3 | İkamet saati, sınırlar, gece sarması |
+| `domain/usecase/PrayerAlertResolverTest.kt` | 2 | Varsayılan/Bildirim/Ezan/Sessiz çözümlemesi |
+| `domain/usecase/QadaDebtCalculatorTest.kt` | 4 | Yıl × 365 × 5 vakit borç önerisi |
+| `domain/usecase/QadaUseCasesTest.kt` | 5 | Kaza artır/azalt/toggle, 5 vakit sayımı |
+| `service/AlarmStrategyResolutionTest.kt` | 20 | Exact/inexact strateji seçimi, `nextMinuteBoundary` |
+| `service/PrayerExtrasResolversTest.kt` | 4 | İkamet ve sessize alma pencere planlama |
+| `service/PrayerNotificationChannelTest.kt` | 4 | Voice/normal kanal seçimi ve ses URI |
+| `service/PrayerNotificationSchedulingTest.kt` | 12 | 6 vakit zamanlama, pencere sonu, yeniden planlama |
+| `service/SpecialDayNotificationSchedulingTest.kt` | 3 | 09:00 hedef + `special_day_` adlandırma |
+| `service/WearQadaPayloadParseTest.kt` | 5 | Batch + eski `prayer\|delta` payload parse |
+| `service/WearSyncMappingTest.kt` | 6 | Telefon → Wear veri eşlemesi |
+| `service/WidgetFamilyTest.kt` | 2 | Widget liste satırları |
+| `service/WidgetLayoutResolutionTest.kt` | 13 | Widget layout seçimi/st referansı + hicri tarih satırı |
+| `ui/components/CompassGuidanceTest.kt` | 17 | Pusula yönlendirme/kalibrasyon metinleri |
+| `ui/navigation/NavigationStateTest.kt` | 8 | Sekme/stack durumu |
+| `ui/screens/cityselection/CitySelectionViewModelTest.kt` | 6 | Debounce, yerel ilçe araması, hata, seçim kaydetme |
+| `ui/screens/zikirmatik/GestureTriggerResolverTest.kt` | 11 | Jest tetikleyici çözümleme |
+| `ui/screens/zikirmatik/SacredWordAnnotationTest.kt` | 9 | Kutsal kelime anotasyonu |
+| `ui/screens/zikirmatik/TesbihatStepInitializationTest.kt` | 5 | Tesbihat adım başlangıcı |
+| `ui/screens/zikirmatik/ZikirmatikLogicTest.kt` | 11 | Sayaç/tur/hedef mantığı |
+| `ui/theme/ThemeContrastTest.kt` | 1 | Tema kontrast kuralı |
+| `ui/theme/ThemeIdStabilityTest.kt` | 7 | 11 tema ID kararlılığı |
+| `util/LocationMathTest.kt` | 6 | Mesafe + 10 km eşiği |
 
-### wear/src/test (6 dosya)
-| Dosya | Kapsam |
-|-------|--------|
-| `PrayerNextPrayerCalculationTest.kt` | 3 test (`now/today` parametreli): 02:00→İmsak 90dk, 14:00→İkindi 185dk, 23:00→yarın İmsak 270dk |
-| `PrayerNameMappingTest.kt` | İsim → stringRes eşleşmesi |
-| `WearDataFreshnessTest.kt` | Data tazeliği |
-| `data/WearPrayerRepositoryTest.kt` | 9 test: dataSource 0/1 dallanma + hata (T-234) |
-| `data/WearDataLayerParseTest.kt` | `parsePrayerData()` (T-221) |
-| `ui/StandaloneLocationResolutionTest.kt` | GPS → DataStore → DEFAULT fallback (T-234) |
+### `wear/src/test` — 13 dosya / 78 test
+| Dosya | Test | Kapsam |
+|-------|-----:|--------|
+| `WearDataFreshnessTest.kt` | 19 | Veri tazeliği ve yenileme kriterleri |
+| `KerahatFreshnessTest.kt` | 3 | Kerahat bilgisinin tazeliği |
+| `PrayerNameMappingTest.kt` | 10 | Vakit adı → string kaynağı / görüntü eşlemesi |
+| `PrayerNextPrayerCalculationTest.kt` | 3 | `now/today` parametreli sıradaki vakit |
+| `complication/HijriDateComplicationTest.kt` | 2 | Hicri komplikasyon metni |
+| `complication/PrayerComplicationPreviewTest.kt` | 3 | Komplikasyon önizleme modeli |
+| `complication/PrayerWindowProgressTest.kt` | 4 | Vakit penceresi ilerlemesi |
+| `data/QadaPendingQueueTest.kt` | 6 | UUID kuyruğu, delta birleştirme, encode/decode |
+| `data/WearDataLayerParseTest.kt` | 4 | `parsePrayerData()` / `WearPrayerData.fromJson` |
+| `data/WearPrayerRepositoryTest.kt` | 5 | Aladhan + çevrimdışı Diyanet fallback |
+| `tile/PrayerTileLayoutTest.kt` | 4 | Tile layout + kerahat satırı |
+| `ui/StandaloneLocationResolutionTest.kt` | 14 | GPS → DataStore → DEFAULT zinciri |
+| `ui/theme/WearThemeContrastTest.kt` | 1 | Wear tema kontrastı |
 
-### core/src/test (1 dosya)
-| Dosya | Kapsam |
-|-------|--------|
-| `QiblaUseCaseTest.kt` | 6 test: İstanbul ~151.6°, NYC ~58.5°, Sydney ~277.5°, Kabe 0°, kardinal GD/KD (app'ten taşındı, T-211) |
+### `core/src/test` — 4 dosya / 35 test
+| Dosya | Test | Kapsam |
+|-------|-----:|--------|
+| `DiyanetOfflineEngineTest.kt` | 9 | Vakit vektörleri, artık gün/non-leap imza eşlemesi, arama, normalize, fallback, yurt dışı |
+| `HijriDateAdjusterTest.kt` | 13 | ± gün ekleme, ay/yıl sınırları, akşamla gün değişimi |
+| `QiblaSolarTest.kt` | 7 | Güneş azimut/yükseklik/gölge yönü/bağıl açı |
+| `QiblaUseCaseTest.kt` | 6 | İstanbul ~151.6°, NYC ~58.5°, Sydney ~277.5°, Kabe 0°, kardinal yönler |
 
 ## 3. Komutlar
 
 ```bash
-./gradlew test            # tümü (app + wear + core)
-./gradlew :app:test       # mobil
-./gradlew :wear:test      # wear
-./gradlew :core:test      # paylaşım
-./gradlew :app:testDebugUnitTest --rerun-tasks  # gerçek koşum (UP-TO-DATE'e güvenme)
-./gradlew connectedAndroidTest  # cihaz testi (gerekirse)
+./gradlew test                                   # tümü (app + wear + core)
+./gradlew :app:test                              # mobil
+./gradlew :wear:test                             # wear
+./gradlew :core:test                             # paylaşım
+./gradlew :app:testDebugUnitTest --rerun-tasks   # UP-TO-DATE'e güvenmeden gerçek koşum
+./gradlew :app:assembleDebug :wear:assembleDebug
+./gradlew :app:lintDebug :wear:lintDebug         # 0 error beklenir
+python3 scripts/check_string_mirror.py           # 470 anahtar eşleşmesi
 ```
 
-Kontrol notu: `UP-TO-DATE` çıktısı testin koştuğunu göstermez; revizyon doğrulamasında `--rerun-tasks` kullanılır.
+Kontrol notu: `UP-TO-DATE` çıktısı testin koştuğunu göstermez; doğrulamada `--rerun-tasks` kullanılır.
 
-## 4. Manuel Test — Emülatör Konumu
+## 4. Emülatör Konumu (Manuel Test)
 
 API 36 emülatörde `adb emu geo fix` çalışmaz (OK döner, konum güncellenmez). Mock provider:
 
@@ -83,4 +106,9 @@ adb shell am broadcast -a co.gorkem.namaz.WIDGET_MINUTE_TICK \
 adb logcat -d | grep -E "WidgetMinuteReceiver|NamazWidgetUpdater|LocationSyncWorker"
 ```
 
-Android CLI: `android layout --pretty` (UI hataları), `android screen capture` (PNG), `android docs search <terim>` (resmi doküman).
+## 5. E2E ve CI Kapıları
+
+- `scripts/e2e.sh` / `scripts/e2e_test.py`: 16 adımlık telefon + Wear emülatör senaryosu, ekran görüntüleri `build/e2e/`, logcat FATAL kontrolü. Ayrıntı: [`15-test-ortami-ve-e2e.md`](15-test-ortami-ve-e2e.md).
+- `.github/workflows/string-mirror-check.yml`: push/PR'da string mirror denetimi.
+- `.github/workflows/release.yml` ve `play-deploy.yml`: release/Play öncesi `check_string_mirror.py` + `./gradlew test --no-daemon`.
+- Android CLI faydalı komutlar: `android layout --pretty`, `android screen capture`, `android run --debug`, `android emulator list/start/stop`.

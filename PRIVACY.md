@@ -1,6 +1,6 @@
 # Gizlilik Politikası / Privacy Policy
 
-Son güncelleme: 27 Aralık 2026 · Uygulama: Namaz Vakitleri (paket: `co.gorkem.namaz`, telefon + Wear OS)
+Son güncelleme: 30 Aralık 2026 · Uygulama: Namaz Vakitleri (paket: `co.gorkem.namaz`, telefon + Wear OS)
 
 ## Özet
 Namaz Vakitleri reklam, analitik veya izleme içermez; hesap gerektirmez. Kişisel verileriniz sunucularımıza gönderilmez (zaten kendi sunucumuz yoktur); ayarlarınız, kaza kayıtlarınız, zikirleriniz ve konum bilgileriniz cihazınızda yerel olarak saklanır.
@@ -14,7 +14,7 @@ Namaz Vakitleri reklam, analitik veya izleme içermez; hesap gerektirmez. Kişis
 Bu veriler uygulamayı kaldırdığınızda silinir. İsterseniz Ayarlar → Veri Yedeği ile JSON olarak dışa aktarabilirsiniz; dosya sizin seçtiğiniz konumda saklanır.
 
 ## Kullanılan izinler
-- **Konum (yaklaşık/kesin, isteğe bağlı arka plan):** Namaz vakitlerini ve kıble yönünü hesaplamak, şehir/ilçeyi belirlemek. Arka planda sürekli GPS çalışmaz; yalnızca 10 km'den büyük yer değişimlerinde konum güncellenir.
+- **Konum (yaklaşık/kesin):** Namaz vakitlerini ve kıble yönünü hesaplamak, şehir/ilçeyi belirlemek. Arka plan konum izni istenmez; konum yalnızca izin verdiğinizde ve uygulamanın izin verdiği zamanlarda güncellenir, 10 km'den küçük yer değişimleri yok sayılır.
 - **Bildirimler:** Vakit, ikamet, özel gün hatırlatıcıları ve isteğe bağlı sürekli geri sayım.
 - **Kesin alarm:** Vakit bildirimlerinin zamanında gelmesi.
 - **Rahatsız Etmeyin erişimi (isteğe bağlı):** Yalnızca "Namaz vaktinde sessize al" özelliğini açarsanız kullanılır.

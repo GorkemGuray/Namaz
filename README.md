@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="128" height="128" alt="Namaz Vakitleri Logo"/>
+  <img src="website/app_icon.png" width="128" height="128" alt="Namaz Vakitleri uygulama ikonu"/>
   <h1>Namaz Vakitleri</h1>
   <p><b>Android &amp; Wear OS için konum bazlı namaz vakitleri, kaza takibi, tesbihat ve kıble uygulaması</b></p>
   <p>Jetpack Compose · Clean Architecture · MVVM · GPLv3</p>
@@ -10,7 +10,7 @@
   [![API](https://img.shields.io/badge/minSdk-24%20|%20targetSdk-36-brightgreen)](https://developer.android.com/tools/releases/platforms)
   [![Release](https://img.shields.io/github/v/release/GorkemGuray/Namaz)](https://github.com/GorkemGuray/Namaz/releases/latest)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-  [![Tests](https://img.shields.io/badge/tests-49%20files%20passing-success)](docs/05-test-ve-kalite.md)
+  [![Tests](https://img.shields.io/badge/tests-50%20files%20passing-success)](docs/05-test-ve-kalite.md)
 </div>
 
 ---
@@ -53,7 +53,8 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 - **Ayarlar** ve **Takvim**, Vakitler üst barındaki ikonlardan açılan alt ekranlardır.
 - **"Zümrüt & Kâğıt"** tasarım dili: zümrüt, kâğıt ve pirinç paleti; Playfair Display başlıklar.
 - **11 tema:** Emerald Oasis (varsayılan), Sapphire Night, Amber Sands, Monochrome Platinum, Yumuşak Aydınlık, Tam Aydınlık, Saman Kâğıdı, Karanlık, Galaksi, Gün Batımı, Amber Gece. Sistem dinamik renkleri (Monet) devre dışıdır.
-- **TR / EN** tam çeviri (387 string anahtarı mirror denetimli).
+- **TR / EN** tam çeviri (470 string anahtarı mirror denetimli).
+- **İlk kurulum (onboarding)** akışı ve yumuşak sayfa geçiş animasyonları.
 
 ### 🕋 Kıble
 - **Gerçek manyetometre pusulası:** sin/cos tabanlı azimuth smoothing, 360°→0° sarmalama sorunu yok; histerezisli hizalanma (≤4° gir, ≥6.5° çık), ±5°'de titreşim + glow.
@@ -66,7 +67,7 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 - **Serbest Sayaç:** Hedefli (33/99/100/1000) veya sınırsız; 33 boncuklu medallion halka, "Tur N", haptik geri bildirim.
 - **Kaza merkezi:** Ayrı Kaza sekmesi; 5 vakit (İmsak, Öğle, İkindi, Akşam, Yatsı — Güneş hariç), +/- sayacı, geri al, geçmiş kaydı, "Kaç yıldır?" borç hesaplama.
 - **İkamet sayacı:** Ayarlar'dan açılır, 5/10/15/20 dk; Vakitler hero'sunda `Öğle • İkamet: 13:28`.
-- **Hicri takvim düzeltmesi:** Ayarlar'dan ±3 gün kaydırma; ay/yıl sınırı doğru hesaplanır.
+- **Hicri takvim düzeltmesi:** Ayarlar'dan ±3 gün kaydırma; hicri günün akşam ezanıyla ilerlemesi (varsayılan açık, kapatılabilir); ay/yıl sınırı doğru hesaplanır.
 - **Ramazan modu:** Hicri 9. ayda sahur/iftar çift sayacı.
 - **Cuma/kandil:** Sabah 09:00 bildirimi + ana ekranda banner.
 
@@ -81,8 +82,8 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 ### 📱 Widget Ailesi
 | Widget | Boyut | İçerik |
 |--------|-------|--------|
-| **Ana widget** | 2×2+ | Sıradaki vakit, saat, native Chronometer, kerahat modu; otomatik/kompakt/geniş + ayar ekranı |
-| **Mini** | 1×1 | Sıradaki vakit, saat, kalan süre, şehir, kerahat rozeti |
+| **Ana widget** | 2×2+ | Sıradaki vakit, saat, native Chronometer, hicri tarih, kerahat modu; otomatik/kompakt/geniş + ayar ekranı |
+| **Mini** | 1×1 | Sıradaki vakit, saat, kalan süre, şehir, hicri tarih, kerahat rozeti |
 | **Günlük Liste** | 4×4 | Şehir, sıradaki vakit ve günün 6 vakti; sıradaki satır vurgulu |
 
 - Geri sayım **native `Chronometer`** ile Launcher/SystemUI tarafından işletilir; uygulama uyurken %0 CPU / %0 wake lock.
@@ -90,14 +91,15 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 
 ### 💾 Veri Yedeği
 - **Ayarlar → Veri Yedeği**: JSON dışa/içe aktarma (SAF dosya seçici, schema v1).
-- Kapsam: ayarlar (tema, dil, bildirimler, veri kaynağı, konum, ikamet, uyarı modları, sessize alma, hicri düzeltme) + kaza sayaçları + zikirler.
+- Kapsam: ayarlar (tema, dil, bildirimler, veri kaynağı, konum, ikamet, uyarı modları, sessize alma, hicri düzeltme ve akşamla gün değişimi) + kaza sayaçları + zikirler.
 - Geri yüklemede onay diyaloğu ve özet; kaza geçmişi temizlenir; eski v1 yedeklerle geriye dönük uyumludur.
 
 ### ⌚ Wear OS
 - **Senkron:** Vakit, konum, tema, dil, kaza sayıları Data Layer API ile iletilir; **işlem kimliği + telefon tarafı dedupe** ile tekrar güvenli kaza kuyruğu, bağlantı gelince otomatik gönderim.
 - **Bağımsız mod:** Telefon yoksa saat kendi GPS'i ve seçili veri kaynağıyla çalışır.
-- **Ekranlar:** 2×3 vakit ızgarası, Kıble, Zikirmatik (medallion), Kaza (deep link `open_route=qada`), kerahat banner'ı.
-- **Tile + komplikasyonlar:** Vakit, geri sayım ve kaza borcu komplikasyonları; telefonla senkron.
+- **Ekranlar:** 2×3 vakit ızgarası, Kıble, Zikirmatik (medallion), Kaza (`open_route=qada` deep link desteği), kerahat banner'ı.
+- **Tile + komplikasyonlar:** Vakit, geri sayım ve hicri tarih komplikasyonları; telefonla senkron.
+- **Kaza senkronu:** Saatte yapılan +/- işlemleri telefon yokken kuyruğa alınır, bağlantı gelince tekrar güvenli biçimde telefona iletilir.
 
 ### 🔋 Konum ve Pil Dostu Arka Plan
 - **Pasif dinleyici:** 10 km yer değişimi / 15 dk aralık; yalnızca anlamlı hareketlerde uyanır (arka plan konum izniyle).
@@ -106,7 +108,7 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 - **Uyarı:** Manuel şehir seçiliyse otomatik konum takibi durur; sahayı takip için "Konumumu Kullan" modu açık ve arka plan konum izni verilmiş olmalıdır.
 
 ### 💻 Teknik Kalite
-- **49 test dosyası** (app 32, wear 13, core 4) — TDD yaklaşımı, `./gradlew test`.
+- **50 test dosyası / 335 test** (app 33, wear 13, core 4) — TDD yaklaşımı, `./gradlew test`.
 - **Dağıtım:** GitHub Releases (imzalı release APK'lar), Fastlane metadata (`fastlane/metadata/android/{tr-TR,en-US}`), IzzyOnDroid başvuru paketi; uygulama içi güncelleme tarayıcıda Releases sayfasını açar (kendi kendine APK kurmaz).
 - **E2E emülatör testi:** 16 adım (telefon 11 + Wear 5) — `scripts/e2e.sh`, kılavuz [`docs/15`](docs/15-test-ortami-ve-e2e.md).
 - **Lint kapısı:** `:app:lintDebug :wear:lintDebug` 0 error; string mirror denetimi (`scripts/check_string_mirror.py`).
@@ -196,7 +198,7 @@ Detaylar: [`docs/README.md`](docs/README.md) — mimari, veri kaynakları, arka 
 3. `./gradlew :app:lintDebug :wear:lintDebug` ve `python3 scripts/check_string_mirror.py` geçmeli.
 4. Her görev tek commit ile biter, `git status` temiz bırakılır.
 5. Yorum satırı proje konvansiyonu olarak kullanılmaz; yeni stringler `values/strings.xml` + `values-en/strings.xml` olarak eklenir.
-6. Pull request açın.
+6. Pull request açın. Güvenlik açığı bildirimi için [`SECURITY.md`](SECURITY.md) akışını kullanın; gizlilik için [`PRIVACY.md`](PRIVACY.md).
 
 ## 📄 Lisans
 
@@ -204,7 +206,7 @@ Bu proje **GNU General Public License v3.0 (GPLv3)** ile lisanslanmıştır — 
 
 Özetle: kullanabilir, değiştirebilir ve dağıtabilirsiniz; dağıttığınız her türev çalışmanın kaynak kodu da GPLv3 olarak açık olmalıdır.
 
-Çevrimdışı Diyanet motoru, MIT lisanslı [zencefilefendi](https://github.com/zencefilefendi) veri/motor portundan türetilmiştir; lisans ve atıf notları [`docs/14-v2-plan-ve-ilerleme.md`](docs/14-v2-plan-ve-ilerleme.md) içinde tutulur.
+Çevrimdışı Diyanet motoru, MIT lisanslı [zencefilefendi](https://github.com/zencefilefendi) veri/motor portundan türetilmiştir; üçüncü taraf atıfları [`NOTICE`](NOTICE) dosyasında, lisans geçmişi [`docs/14-v2-plan-ve-ilerleme.md`](docs/14-v2-plan-ve-ilerleme.md) içinde tutulur.
 
 ## 🌐 Tanıtım Sitesi
 

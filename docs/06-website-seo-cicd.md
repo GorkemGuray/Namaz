@@ -2,49 +2,61 @@
 
 ## 1. Website Yapısı (`website/`)
 
-Canlı adres: `namaz.gorkem.co` — Cloudflare Pages projesi `namaz` (`namaz-8ks.pages.dev`), DNS CNAME `namaz` → `namaz-8ks.pages.dev`; GitHub Pages (`gorkemguray.github.io/Namaz`) yedek dağıtım olarak kalır. Hibrit prerendering: her şehir için statik HTML (title/meta/JSON-LD/OG gömülü), vakit değerleri JS ile canlı doldurulur.
+Birincil adres: `https://namaz.gorkem.co` — Cloudflare Pages projesi `namaz` (`namaz-8ks.pages.dev`). GitHub Pages (`gorkemguray.github.io/Namaz`, `gh-pages` dalı) yedek dağıtımdır. Hibrit prerendering: her şehir için statik HTML (title/meta/canonical/JSON-LD/OG gömülü) üretilir, vakit değerleri istemci tarafında canlı doldurulur.
 
 | Dosya/Dizin | Açıklama |
 |-------------|----------|
-| `index.html` / `en/index.html` | TR/EN ana sayfa (tanıtım + canlı widget) |
-| `app.js` (764 satır) | SPA motoru: tema, version.json → APK linkleri, `?sehir=X` → `/sehir/X/` redirect, Aladhan+Nominatim+ipapi canlı vakit |
-| `style.css` | Responsive (9 breakpoint) |
-| `cities.json` | TR 976 + EN 983 kayıt (`param+priority`) |
-| `generate_static.py` (539 satır) | Statik sayfa üretici |
-| `sehir/{city}/index.html` | ~976 TR prerender sayfa |
-| `en/city/{city}/index.html` | ~983 EN prerender sayfa |
+| `index.html` / `en/index.html` | TR/EN ana sayfa (tanıtım + canlı vakit widget'ı) |
+| `app.js` (~766 satır) | SPA motoru: tema, `version.json` okuma, `/sehir/{city}/` canonical yönlendirme, canlı vakitler |
+| `style.css` (~1334 satır) | Responsive "Zümrüt & Kâğıt" teması |
+| `privacy.html` / `en/privacy.html` | Gizlilik politikası sayfaları |
+| `cities.json` | TR 976 + EN 983 şehir kaydı (`param` + `priority`) |
+| `generate_static.py` (~544 satır) | Statik şehir sayfası + sitemap üretici |
+| `sehir/{city}/index.html` | 976 TR prerender şehir sayfası |
+| `en/city/{city}/index.html` | 983 EN prerender şehir sayfası |
 | `sehirler/index.html`, `en/cities/index.html` | Alfabetik site haritası |
 | `sitemap.xml` | Birleşik sitemap (`xhtml:link` alternates) |
 | `robots.txt` | `Sitemap: .../sitemap.xml` |
-| `version.json` | `1.0.4/4` + TR/EN notes |
-
-Akış: `Googlebot → /sehir/istanbul/ → statik HTML (title/meta/h1/JSON-LD + window.PRERENDERED_CITY) → app.js API'den canlı vakitleri doldurur (--:-- → 04:30)`.
+| `version.json` | Sürüm kontrolü fallback dosyası (gh-pages'te release workflow günceller) |
+| `app_icon.png`, `app_icon.webp`, `app_screenshot_*.png/webp`, `wear_screenshot_home.png` | README/mağaza/site görselleri |
 
 ### Kritik adım — `generate_static.py`
-Sitemap/şehir/şablon değişikliğinden sonra **mutlaka**:
+Sitemap, şehir listesi veya sayfa şablonu değiştiğinde mutlaka çalıştırılır:
+
 ```bash
 python3 website/generate_static.py
 ```
-Sitemap'lerden şehir listesini okur, her şehir için benzersiz HTML üretir. `deploy-website.yml` bunu otomatik çalıştırır (T-402); yerelde şablon test ederken manuel koşulabilir. Not: `release.yml` de `website/*` kopyalar — orada da üretim adımı gerekir (T-404).
 
-URL: `/sehir/{city}/`, `/en/city/{city}/` (eski `?sehir=` redirect ile taşınır). SEO: benzersiz title/description/h1/canonical, OG/Twitter Card, JSON-LD (WebApplication+Place, sahte aggregateRating kaldırıldı), hreflang, GA4, lazy img, birleşik sitemap (`sitemap.xml`, `xhtml:link` alternates).
+`deploy-website.yml` ve `release.yml` bu adımı dağıtımdan önce otomatik çalıştırır. Yeni/büyük değişikliklerden sonra üretilen dosyalar commit'e dahil edilmelidir.
 
-## 2. CI/CD (`.github/workflows/`)
+- URL yapısı: `/sehir/{city}/` ve `/en/city/{city}/`; eski `?sehir=` URL'leri `app.js` içinde yönlendirilir.
+- SEO: benzersiz title/description/h1/canonical, OG/Twitter Card, JSON-LD (`WebApplication` + `Place`, sahte `aggregateRating` yok), hreflang, GA4, lazy görseller, birleşik sitemap.
 
-### 2.1 `deploy-website.yml` (site)
-Tetikleyici: `main` + `website/**` push. Süreç: `GorkemGuray/Namaz@gh-pages` klonla (yoksa orphan) → `version.json` yedekle/geri yükle → `website/*` kopyala → commit+push. Secret: `RELEASE_REPO_TOKEN`.
+## 2. GitHub Actions (`.github/workflows/`)
 
-### 2.2 `release.yml` (uygulama)
-Tetikleyici: `v*` tag push. Süreç: JDK 17 + Gradle cache → `versionName=tag-v`, `versionCode=tag sayısı` → `:app:assembleRelease :wear:assembleRelease -PciVersion*` → `Namaz-{v}-app/wear-release.apk` rename → `softprops/action-gh-release` ile release → `version.json` üretip siteyle `gh-pages`'e push.
+| Workflow | Tetikleyici | Yaptığı iş | Yetki/Secret |
+|----------|-------------|-----------|--------------|
+| `deploy-website.yml` | `main` push + `website/**` değişimi | Python 3.12 kurulumu → `generate_static.py` → `gh-pages` klonlanır → mevcut `version.json` korunur → `website/*` kopyalanır → commit + push; opsiyonel Cloudflare Pages deploy | `GITHUB_TOKEN` (built-in), opsiyonel `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` |
+| `string-mirror-check.yml` | push/PR + `app/src/main/res/values*/**`, `scripts/**` | `python3 scripts/check_string_mirror.py` | Read-only `GITHUB_TOKEN` |
+| `release.yml` | `v*` tag push | Test + mirror kapısı → imzalı ARM APK'lar (`assembleRelease`) + all-ABI AAB'ler (`bundleRelease -PallAbis=true`) → 4 asset GitHub Release'e yüklenir → statik sayfalar + `version.json` `gh-pages`'e push → opsiyonel Cloudflare sayfa deploy'u → opsiyonel Phone/Wear AAB'lerini Google Play `internal` / `wear:internal` kanalına yükler | `GITHUB_TOKEN` (contents: write), `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, opsiyonel `PLAY_SERVICE_ACCOUNT_JSON`, opsiyonel Cloudflare secret'ları |
+| `play-deploy.yml` | Manuel (`workflow_dispatch`) | `track` (internal/alpha/beta/production), `deploy_phone`, `deploy_wear`, opsiyonel `version_name`, `base_version_code`; test + mirror kapısı → imzalı AAB'ler → seçilen kanala yükleme | `KEYSTORE_*`, `PLAY_SERVICE_ACCOUNT_JSON` |
 
-Release komutları:
+### Sürüm ve versionCode Şeması
+- `versionName`: release'te tag'den (`v2.1.0` → `2.1.0`). `app`/`wear` `build.gradle.kts` varsayılanı `2.1.0`, taban `ciVersionCode` varsayılanı `19`.
+- `versionCode`: `base = TAG_COUNT + 1` (v2.0.0'ın manuel 18 tabanıyla süreklilik için); Phone `base * 10`, Wear `base * 10 + 1`. `v2.1.0` (18. tag) → `base=19` → **190 / 191**.
+- Manuel `play-deploy.yml` boş `base_version_code` verilirse `TAG_COUNT + 2` kullanır.
+- Google Play, Phone ve Wear OS'u aynı kayıt (`co.gorkem.namaz`) altında iki form factor olarak alır.
+
+### Sürüm Çıkışı
 ```bash
-git add -A
-git commit -m "feat: yeni özellikler"
-git push origin main
-git tag -a v1.0.5 -m "Sürüm notları"
-git push origin v1.0.5
+# 1) fastlane/metadata/android/{tr-TR,en-US}/changelogs/<phoneVersionCode>.txt ekle
+# 2) Tag'i oluştur ve pushla
+git tag -a v2.1.0 -m "Namaz Vakitleri 2.1.0"
+git push origin v2.1.0
 ```
+Pipeline başarısı GitHub Actions ve Release sayfasından kontrol edilir. Play tarafı ayrıntıları [`18-play-console-yayin.md`](18-play-console-yayin.md).
 
-### 2.3 CI-CD-PLAN.md Fark Notu
-`CI-CD-PLAN.md` plan dokümanıdır, güncel gerçekle 3 farkı vardır: (1) wear `applicationId` planda `co.gorkem.namaz.wear`, gerçekte `co.gorkem.namaz`; (2) planda JDK 17 + `signingConfigs` taslağı, yerel derleme JDK 11; (3) versionCode stratejisi planda tag-sayısı/date alternatifli, gerçek workflow tag sayısı kullanır. Release öncesi bu dosyanın güncellenmesi önerilir (bkz. `08`).
+### secret Hijyeni
+- Tüm gizli değerler GitHub Secrets üzerinden `env` ile geçirilir; repoya asla yazılmaz (`.gitignore`: `*.jks`, `*.keystore`, `local.properties`, `.wrangler/`).
+- `GITHUB_TOKEN` yalnız gerekli workflow'larda ve `contents: write` yetkisiyle kullanılır; üçüncü taraf aksiyonlar sabit major sürümle pinlidir.
+- Şüpheli erişim veya sızıntı bildirimi için [`SECURITY.md`](../SECURITY.md).

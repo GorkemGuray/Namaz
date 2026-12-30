@@ -1,24 +1,25 @@
 # F-Droid Yayın Hazırlığı — Durum ve Plan
 
-> Tarih: 27 Aralık 2026 · Sürüm: 2.0.0 · Lisans: GPLv3
+> Tarih: 30 Aralık 2026 · Güncel sürüm: 2.1.0 (v2.1.0 tag'i yayınlandı) · Lisans: GPLv3
 
-Bu belge F-Droid (ana depo) yayını için mevcut durumu, engelleri ve yapılacak işleri özetler.
+Bu belge F-Droid (ana depo) yayını için mevcut durumu, engelleri ve yapılacak işleri özetler. F-Droid ana deposu için **henüz kod değişikliği (`fdroid` flavor) yapılmamıştır**; hazırlık tamamlananlar aşağıda ✅ ile işaretlidir.
 
 ## 1. Uygunluk Özeti
 
 | Kriter | Durum | Not |
 |--------|:-----:|-----|
-| Açık kaynak lisans | ✅ | GPLv3 (`LICENSE`) |
+| Açık kaynak lisans | ✅ | GPLv3 (`LICENSE` canonical metin + `NOTICE`) |
 | Kaynak kodun tamamı açık | ✅ | GitHub: `GorkemGuray/Namaz` (app + wear + core + website) |
 | Ücretli / reklam | ✅ | Reklam yok, ücret yok, hesap yok |
-| İzinsiz ağ çağrısı | ✅ | Yalnızca Aladhan API + OpenStreetMap Nominatim + GitHub sürüm kontrolü |
+| İzinsiz ağ çağrısı | ✅ | Yalnızca Aladhan API + OpenStreetMap Nominatim + `namaz.gorkem.co/version.json` sürüm kontrolü |
 | **Özgür olmayan bağımlılık** | ❌ | `play-services-location` (FusedLocation) ve `play-services-wearable` (Data Layer) Google Play Services'e bağlı |
-| **Kendi kendini güncelleme** | ❌ | `REQUEST_INSTALL_PACKAGES` + `UpdateDownloader` APK indirip kurucu açar; F-Droid depolama ilkeleriyle çelişir |
-| MapLibre native `.so` | ⚠️ | MapLibre Compose Maven AAR'ı prebuilt native kütüphane taşır; F-Droid tarayıcısı klonlanabilir kaynak doğrulaması isteyebilir |
-| İmzalı release sürümü | ⚠️ | Release workflow şu an debug APK üretiyor (keystore/secret yok) |
-| Sürüm etiketi | ⚠️ | F-Droid sürüm izlemesi için hedef `v2.0.0` tag'i atılmalı |
-| Fastlane metadata | ❌ | `fastlane/metadata/android/{tr-TR,en-US}/...` henüz yok |
-| Gizlilik ilkesi | ❌ | F-Droid için zorunlu değil ama Play/mağaza kalitesi için eklenmeli |
+| **Kendi kendini güncelleme** | ✅ | `UpdateDownloader` ve `REQUEST_INSTALL_PACKAGES` v2.0'da kaldırıldı; "İndir" GitHub Releases sayfasını tarayıcıda açar |
+| MapLibre native `.so` | ⚠️ | MapLibre Compose AAR'ı prebuilt native kütüphane taşır; F-Droid tarayıcısı klonlanabilir kaynak doğrulaması isteyebilir |
+| İmzalı release sürümü | ✅ | Kalıcı Upload Key + `release.yml` imzalı release APK/AAB üretir; `v2.1.0` GitHub Release'te yayınlandı |
+| Sürüm etiketi | ✅ | `v2.1.0` (Phone `190` / Wear `191`) yayınlandı |
+| Fastlane metadata | ✅ | `fastlane/metadata/android/{tr-TR,en-US}` — başlık, kısa/uzun açıklama, ikon, 4 telefon + 1 saat ekran görüntüsü, changelog |
+| Gizlilik ilkesi | ✅ | `PRIVACY.md` + `website/privacy.html` + `website/en/privacy.html` (`namaz.gorkem.co/privacy`) |
+| **`fdroid` flavor** | ❌ | GMS'siz konum + Wear'sız varyant henüz kodlanmadı (aşağıdaki plan) |
 
 ## 2. Teknik Engeller ve Çözüm Yolları
 
@@ -36,7 +37,7 @@ F-Droid ana deposu **özgür olmayan bağımlılıkları** kabul etmez. Uygulama
    - Telefon uygulaması `fdroid` flavor'ında Wear modülü/servisleri olmadan derlenir (tek APK, saat senkronu ve Wear özellikleri yok).
    - Wear uygulaması ayrı bir F-Droid başvurusu olarak ya bırakılmaz ya da yalnızca Bluetooth/RFCOMM gibi GMS'siz bir protokole taşınır (büyük iş; v2 sonrası).
    - **Kullanıcıya dürüstlük:** F-Droid sürümünde Wear OS senkronu yoktur; tam deneyim GitHub Releases'te kalır.
-3. `fdroid` flavor manifest'inden `REQUEST_INSTALL_PACKAGES` kaldırılır ve `UpdateChecker`/`UpdateDownloader` gizlenir (veya flavor'da devre dışı bırakılır).
+3. `fdroid` flavor manifest'inde zaten bulunmayan `REQUEST_INSTALL_PACKAGES`/self-updater kapalı kalır; `UpdateChecker` yalnız sürüm notu/bağlantı gösterir.
 4. MapLibre: F-Droid derleme sunucusu AAR içindeki native `.so` kütüphanelerini kabul ederse harita korunur; kabul edilmezse `fdroid` flavor'ında MapLibre yerine statik derece pusulası gösterilir (BuildConfig bayrağı).
 
 ### 2.2 F-Droid Metadata (Fastlane)
@@ -74,9 +75,9 @@ RepoType: git
 Repo: https://github.com/GorkemGuray/Namaz.git
 
 Builds:
-  - versionName: 2.0.0
-    versionCode: 200
-    commit: v2.0.0
+  - versionName: 2.1.0
+    versionCode: 190
+    commit: v2.1.0
     subdir: app
     gradle:
       - fdroid
@@ -84,31 +85,32 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.0.0
-CurrentVersionCode: 200
+CurrentVersion: 2.1.0
+CurrentVersionCode: 190
 ```
 
-> Not: Yukarıdaki tarif `fdroid` flavor'ı ve imzalama düzeni netleşince güncellenmeli; `prebuild` satırı gerçek Gradle yapısına göre doğrulanmalı.
+> Not: Yukarıdaki tarif taslaktır; `fdroid` flavor'ı ve imzalama düzeni netleşince güncellenmelidir. `prebuild` satırı gerçek Gradle yapısına göre doğrulanmalıdır. (Wear modülü de aynı paket adını taşıdığından F-Droid tarifinin `app` ve `wear` için ayrı ele alınması gerekir.)
 
 ## 3. Yapılacaklar Sırası
 
 ### Aşama 1 — Kod hazırlığı (F-Droid flavor)
 - [ ] `LocationProvider` soyutlaması ve `libre` (LocationManager) implementasyonu
-- [ ] `fdroid` product flavor'ı: Wear servisleri yok, self-updater yok, `REQUEST_INSTALL_PACKAGES` yok
+- [ ] `fdroid` product flavor'ı: Wear servisleri yok, `REQUEST_INSTALL_PACKAGES` zaten yok, güncelleme yönlendirmesi korunur
 - [ ] MapLibre'nin flavor seçeneği (gerekirse statik pusulaya düşüş)
 - [ ] F-Droid flavor için ayrı unit testler (`LocationProvider` seçimi, manifest izinleri)
-- [ ] Release imzalama düzeni (debug değil, `signingConfig` ve GitHub Secrets)
+- [x] Release imzalama düzeni (imzalı release, GitHub Secrets — v2.1.0 ile doğrulandı)
 
 ### Aşama 2 — Mağaza varlıkları
-- [ ] `fastlane/metadata/android/tr-TR` ve `en-US` (title, short/full description, 4+ telefon, 2+ saat ekran görüntüsü)
-- [ ] Gizlilik ilkesi sayfası (`website/gizlilik.html` + EN) ve README bağlantısı
-- [ ] Değişiklik günlüğü (`fastlane/.../changelogs/{versionCode}.txt`)
+- [x] `fastlane/metadata/android/tr-TR` ve `en-US` (title, short/full description, ikon, 4 telefon + 1 saat ekran görüntüsü, changelog)
+- [x] Gizlilik ilkesi sayfaları (`website/privacy.html` + `website/en/privacy.html`) ve README bağlantısı
+- [x] Değişiklik günlüğü (`fastlane/.../changelogs/{versionCode}.txt` — 180, 190)
+- [x] `PRIVACY.md`
 
 ### Aşama 3 — Yayın
-- [ ] Sürüm sürüm kontrolü: `v2.0.0` tag'i, CI imzalı APK, `version.json`
-- [ ] `fdroiddata` MR taslağı (buildserver denemesi için)
-- [ ] F-Droid ana deposu reddederse alternatif: **IzzyOnDroid** deposu (GMS bağımlılığına izin verir) veya libre flavor ile ana depo
+- [x] Sürüm sürüm kontrolü: `v2.1.0` tag'i, CI imzalı APK/AAB, `version.json` (gh-pages)
+- [ ] `fdroiddata` MR taslağı (buildserver denemesi için) — `fdroid` flavor öncesi hazır değil
+- [ ] F-Droid ana deposu reddederse alternatif: **IzzyOnDroid** deposu (GMS bağımlılığına izin verir; `17`) veya libre flavor ile ana depo
 
 ## 4. Sonuç
-- **Bugünkü tam sürüm:** GitHub Releases + (planlanan) IzzyOnDroid için hazır; GPLv3, açık kaynak, reklamsız.
-- **F-Droid ana deposu:** Teknik olarak mümkün ama `fdroid` flavor'ı (GMS'siz konum + Wear'sız) ve self-updater'ın kapatılması gerekli. Bu, ayrı bir faz (~F13) olarak planlanmalı.
+- **Bugünkü tam sürüm:** GitHub Releases + Play Console (kapalı test) için hazır; GPLv3, açık kaynak, reklamsız. IzzyOnDroid başvurusu `17` içindeki adımlarla yapılabilir.
+- **F-Droid ana deposu:** Teknik olarak mümkün ama `fdroid` flavor'ı (GMS'siz konum + Wear'sız + MapLibre fallback) gerekir. Bu, ayrı bir faz olarak planlanmalıdır.

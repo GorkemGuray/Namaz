@@ -1,56 +1,65 @@
 # 07 — Geliştirme Planı (Roadmap)
 
-> İlke: her faz TDD ile (önce test), her görev commit ile biter, her faz sonunda `./gradlew assembleDebug + test` yeşil. Mimari: Clean + MVVM + Hilt + `:core` korunur.
+> İlke: her faz TDD ile (önce test), her görev commit ile biter, her faz sonunda `./gradlew assembleDebug + test` ve `check_string_mirror.py` yeşil. Mimari: Clean + MVVM + Hilt + `:core` korunur.
 
-## Tamamlanan Fazlar (Kas 2026 — T-200 → T-234 ✅)
+## Tamamlanan Fazlar
 
-| Faz | Görevler | Durum |
-|-----|----------|-------|
-| **A — Risksiz temizlik** | T-200 string'ler, T-201 TR-locale, T-202 build borcu | ✅ 3 commit |
-| **B — Mimari** | T-210 `:core` modül, T-211 taşıma, T-211b wear dedup, T-212 CitySelection repo, T-213 domain/data ayrışması, T-214 dosya parçalama | ✅ 5 commit |
-| **C — Performans** | T-220 wear polling kaldırma, T-221 parse tekleştirme, T-222 widget sorgu+log, T-222b cache invalidation | ✅ 4 commit |
-| **D — Yeni özellikler** | T-230 ezan sesi toggle, T-231/231b kaza takibi, T-232 ramazan, T-233 cuma/kandil, T-234 wear Diyanet | ✅ 5 commit |
+### Kasım 2026 — Temel Olgunlaşma (T-200 → T-234) ✅
+| Faz | İşler | Durum |
+|-----|-------|-------|
+| **A — Risksiz temizlik** | T-200 string'ler, T-201 TR-locale, T-202 build borcu | ✅ |
+| **B — Mimari** | T-210 `:core` modülü, T-211 taşıma, T-211b wear dedup, T-212 CitySelection repo, T-213 domain/data ayrışması, T-214 dosya parçalama | ✅ |
+| **C — Performans** | T-220 wear polling kaldırma, T-221 tek parse, T-222 widget sorgu+log, T-222b cache invalidation | ✅ |
+| **D — Yeni özellikler** | T-230 ezan sesi, T-231/231b kaza takibi, T-232 ramazan, T-233 cuma/kandil, T-234 wear Diyanet | ✅ |
 
-Detay + kontrol modeli: `09-icra-plani-ve-kontrol.md` (tümü DONE).
+İcra detayları (arşiv): [`09-icra-plani-ve-kontrol.md`](09-icra-plani-ve-kontrol.md).
 
-## Faz E — Yeni İşler (öneri, öncelik sırasız)
+### Faz E — Takip İşleri ✅
+- E1 gerçek ezan sesi (CC0 kayıt + 10 sn ses artışı) ✅
+- E2 R8/ProGuard kuralları ve release küçültme doğrulaması ✅
+- E3 Navigation 3 geçişi ✅
+- E4 2026-2028 kandil tablosu + `SpecialDaysTest` guard ✅
+- E5 edge-to-edge + Wear Tile kerahat uyarısı ✅
+- E6 TR/EN string mirror CI workflow ✅
+- E7 `generate_static.py` CI adımı ✅
 
-### E1. Gerçek ezan sesi (T-230 devamı) — ✅ ÇÖZÜLDÜ
-- `res/raw/ezan.mp3` altına CC0 lisanslı 30.5 saniyelik ezan kaydı eklendi (+256 KB). `PrayerAudioPlayer` ile ilk 10 saniye kademeli ses artışı sağlandı. Voice kanalına `setSound()` ve `AudioAttributes(USAGE_NOTIFICATION)` bağlandı. Ayarlar'a "Sesi dene" butonu eklendi.
+### Aralık 2026 — v2.0.0 (F1–F19) ✅
+- **F1** 4 sekmeli navigasyon + "Zümrüt & Kâğıt" tasarım sistemi
+- **F2** Kaza merkezi + Room v8 `qada_history`
+- **F3** Tesbihat medallion/tur sayacı
+- **F4** Tam ekran alarm, bildirim aksiyonları, sürekli Chronometer bildirimi
+- **F5** Wear kaza senkronu, `WearQadaScreen`, komplikasyon/tile yenileme
+- **F6** E2E test altyapısı (`scripts/e2e.sh` + `e2e_test.py`), Sistem Sağlığı kartı
+- **F7/F7b** JSON veri yedeği, Güneşle Kıble, kıble konum düzeltmeleri
+- **F8/F8b** Wear kaza kuyruğu (UUID + telefon dedupe + capability ile otomatik flush)
+- **F9** İkamet sayacı ve bildirimi
+- **F10** Vakit başına uyarı modu + namaz vaktinde sessize alma
+- **F11** Hicri tarih ±3 gün düzeltme
+- **F12** Widget ailesi: ana + Mini (1×1) + Günlük Liste (4×4)
+- **F13** Repo temizliği, README, ölü kod/string temizliği
+- **F14** IzzyOnDroid hazırlığı (Fastlane, PRIVACY.md, self-updater kaldırıldı)
+- **F15** Play Console hazırlığı (AAB, feature graphic, gizlilik sayfaları, Data Safety)
+- **F16/F17** `namaz.gorkem.co` özel alan adı + Cloudflare Pages
+- **F18** Website v2.0 teması ve içerik düzeltmeleri
+- **F19** R8 keep kuralları, Phone/Wear versionCode ayrımı, imzalı release, Play CI/CD
 
-### E2. R8/ProGuard küçültme — ✅ TAMAMLANDI
-- `r8-analyzer` skill ile keep kuralları analiz edildi. Glance, Hilt, Room, MapLibre ve Gson modelleri doğrulandı.
-- `app/proguard-rules.pro` ve `wear/proguard-rules.pro` optimize edildi; AAR tüketici kurallarıyla çakışmayan temiz kurallar yazıldı.
-- Boyut ölçümü: Debug APK 72.5 MB (76,070,372 bayt) → Minified Release APK 50.9 MB (53,444,364 bayt) ile %29.7 tasarruf (-21.6 MB).
-- Canlı cihaz (emülatör) testi: 0 çökme, MainActivity 811 ms'de sorunsuz açıldı.
-- `isMinifyEnabled = false` korundu, kurallar gelecekteki release derlemelerine hazır bırakıldı.
+Detay: [`14-v2-plan-ve-ilerleme.md`](14-v2-plan-ve-ilerleme.md).
 
-### E3. Navigation-3 geçişi — ✅ TAMAMLANDI (b08e5139)
-- `navigation-3` skill: `NavHost` → Navigation 3 sahne modeli. Qada ekranını ayrı route yapma fırsatı (T-231b'de silindi, ihtiyaç olursa geri gelir).
+### Aralık 2026 — v2.1.0 ✅
+- Onboarding akışı ve sayfa geçiş animasyonları (`NamazMotion`)
+- Hicri günün akşam ezanıyla ilerlemesi ayarı (`hijriChangeAtMaghrib`, varsayılan açık, yedeke dahil)
+- Widget'larda hicri tarih satırı
+- Yenilenen Wear komplikasyonları + yeni Hicri Tarih komplikasyonu (3 komplikasyon)
+- İngilizce arayüz düzeltmeleri (pusula yönleri, tesbihat başlığı, şehir araması)
+- Sürüm `2.1.0` / Phone `190` · Wear `191`; tag `v2.1.0` GitHub Release + Play internal (secret tanımlıysa) yayını
 
-### E4. Kandil takvimi otomasyonu — ✅ ÇÖZÜLDÜ
-- `SpecialDays.kt` 2028 resmi Diyanet takvimi eklendi. `SpecialDaysTest` guard testi ile içinde bulunulan + sonraki yıl denetimi bağlandı (tablo biterse test kırmızı olur). Umm al-Qura spike'ında ±1 gün Diyanet sapması görüldüğü için tablo + guard yaklaşımı benimsendi.
+## Sonraki Aday İşler (öncelik sırasız)
 
-### E5. Edge-to-edge + Wear Tile kerahat — ✅ ÇÖZÜLDÜ
-- `edge-to-edge` skill kurallarına göre `MainActivity`'ye `isNavigationBarContrastEnforced = false` ve `AndroidManifest.xml`'e `adjustResize` eklendi.
-- `QiblaScreen` tüm durumlarında status bar taşması önlendi (`statusBarsPadding()`).
-- `WearHomeScreen` `CompactHeader` Material 3 `ListHeader` ile sarılarak `TimeText` çakışması giderildi. `WearQiblaScreen`'de pusula modunda `ScreenScaffold(timeText = {})` ile saat gizlenerek derece rozetiyle üst üste binmesi önlendi.
-- Wear Tile'a kerahat aktifken kompakt kerahat uyarısı (`⚠️ kerahat aktif (-Xdk)`) eklendi ve `PrayerTileLayoutTest` ile doğrulandı.
-
-### E6. EN/TR string mirror otomasyonu — ✅ ÇÖZÜLDÜ
-- `.github/workflows/string-mirror-check.yml` + `scripts/check_string_mirror.py` ile PR ve push'larda XML string anahtar uyumu denetimi eklendi.
-
-### E7. `generate_static.py` CI adımı — ✅ ÇÖZÜLDÜ
-- `deploy-website.yml` ve `release.yml` adımlarında site dosyaları kopyalanmadan önce `generate_static.py` çalıştırılarak sitemap ve SEO sayfaları güncellenir.
-
-## Öncelik Önerisi
-
-| İş | Etki | Efor | Öneri |
-|----|------|------|-------|
-| E4 kandil otomasyonu | Yüksek (2028'e kadar zorunlu) | Düşük | P0 |
-| E2 R8 küçültme | Orta | Orta | P1 |
-| E1 gerçek ezan sesi | Yüksek | Orta | P1 |
-| E6 string mirror CI | Düşük | Düşük | P1 |
-| E7 generate_static CI | Düşük | Düşük | P1 |
-| E5 edge-to-edge + tile | Orta | Orta | P2 |
-| E3 navigation-3 | Orta | Yüksek | ✅ bitti |
+| Aday | Not |
+|------|-----|
+| Fiziksel/paired cihaz turu | Kilit ekranı alarm, sessize alma penceresi, planlı bildirim/ezan, Wear Data Layer kuyruğu, tüm komplikasyon/tile ve karanlık/EN görsel turu (bkz. `15` §6) |
+| F-Droid ana deposu | GMS'siz `fdroid` flavor (LocationManager + Wear'sız + MapLibre fallback); plan `16` |
+| IzzyOnDroid başvurusu | `v2.1.0` release asset'leri hazır; başvuru adımları `17` |
+| Play production | Kapalı test onayı + 12 testçi/14 gün şartı sonrası üretim başvurusu; `18` |
+| Kaza özet tablosu | Çok büyük yıllarda satır sayısını azaltmak için vakit başına `count` kolonu (opsiyonel) |
+| Website canlı `version.json` senkronu | Cloudflare Pages deploy secret'larının/dağıtımının periyodik doğrulanması |

@@ -1,5 +1,7 @@
 # Namaz — CI/CD Sürekli Entegrasyon ve Dağıtım Planı
 
+> **Arşiv notu (30 Aralık 2026):** Bu dosya tarihsel planlama kaydıdır ve güncel değildir. Güncel CI/CD akışı için `.github/workflows/` dosyalarına ve [`docs/06-website-seo-cicd.md`](../06-website-seo-cicd.md) / [`docs/18-play-console-yayin.md`](../18-play-console-yayin.md) dokümanlarına bakın. (Örn. bu plan debug APK'dan söz eder; güncel akış imzalı release APK/AAB, test kapısı, Play yüklemesi ve Cloudflare/GitHub Pages dağıtımı içerir.)
+
 ## 1. Genel Bakış
 
 Bu pipeline, **Git tag** bazlı çalışan bir GitHub Actions workflow'udur. Amaç, her yeni sürüm etiketi (`v1.2.3`) push'landığında otomatik olarak:

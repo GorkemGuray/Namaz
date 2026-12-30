@@ -1,5 +1,8 @@
 # Zikirmatik UI/UX İyileştirmeleri Uygulama Planı
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman Haziran 2026 tarihli eski bir plan/spec kaydıdır; güncel durum için `README.md` ve `docs/00`–`docs/08`'e bakın. Yerel `file://` bağlantıları göreli yollara çevrilmiştir.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Zikirmatik ve Namaz Tesbihatı ekranlarında HorizontalPager sekme geçişi, ModalBottomSheet zikir seçici ve adım geçiş animasyonlarının eklenmesi.
@@ -20,14 +23,14 @@
 ### Task 1: Tab Row ve HorizontalPager Entegrasyonu
 
 **Files:**
-- Modify: [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
+- Modify: [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
 
 **Interfaces:**
 - Consumes: Yok.
 - Produces: `HorizontalPager` tabanlı Zikirmatik ve Namaz Tesbihatı sekmeleri.
 
 - [ ] **Step 1: Gerekli pager ve coroutine import'larını ekle**
-  [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
+  [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
   ```kotlin
   import androidx.compose.foundation.pager.HorizontalPager
   import androidx.compose.foundation.pager.rememberPagerState
@@ -94,14 +97,14 @@
 ### Task 2: Zikir Seçimi için ModalBottomSheet Entegrasyonu
 
 **Files:**
-- Modify: [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
+- Modify: [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
 
 **Interfaces:**
 - Consumes: Yok.
 - Produces: Zikir seçimi için ekranın altından açılan modern bottom sheet arayüzü.
 
 - [ ] **Step 1: Gerekli material3 bottom sheet ve list import'larını ekle**
-  [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
+  [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
   ```kotlin
   import androidx.compose.material3.ModalBottomSheet
   import androidx.compose.material3.rememberModalBottomSheetState
@@ -250,14 +253,14 @@
 ### Task 3: NamazTesbihatiFlow Adım Geçiş Animasyonlarının Eklenmesi
 
 **Files:**
-- Modify: [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
+- Modify: [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
 
 **Interfaces:**
 - Consumes: Yok.
 - Produces: Animasyonlu adım geçişleri.
 
 - [ ] **Step 1: Gerekli animation ve transition import'larını ekle**
-  [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
+  [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt) dosyasına şu import'ları ekleyin:
   ```kotlin
   import androidx.compose.animation.AnimatedContent
   import androidx.compose.animation.fadeIn

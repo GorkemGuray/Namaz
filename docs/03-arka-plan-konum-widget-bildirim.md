@@ -1,62 +1,80 @@
 # 03 — Arka Plan: Konum, Widget, Bildirim
 
-## 1. Üç Yedekli Konum Mekanizması
+## 1. Konum Mekanizmaları
 
-| Yol | Mekanizma | Tetikleyici | Pil | "Sadece kullanırken" izni |
-|-----|-----------|:---:|:---:|:---:|
-| 1. `WidgetMinuteReceiver` | `lastLocation` (önbellek), dakikada bir | 10km aşılınca `LocationSyncWorker` | ~0 | ✅ |
-| 2. `LocationSyncWorker` | Periyodik 12 saat, `BATTERY_NOT_LOW` | Zamanlanmış | 2-3sn CPU + 1 HTTP | ✅ |
-| 3. `LocationPassiveReceiver` | PendingIntent 10km / 15dk | Displacement | Düşük (pasif) | ❌ (BACKGROUND gerekli) |
+Manifest'te `ACCESS_BACKGROUND_LOCATION` **yoktur** (Play politikası gereği v2.0'da kaldırıldı). Bu nedenle arka plan konum erişimi işletim sisteminin ön plan/arka plan kurallarına tabidir; uygulama aşağıdaki 3 yolu birlikte kullanır:
 
-### Yol 1 — `WidgetMinuteReceiver` (en güvenilir)
-`AlarmManager.setExactAndAllowWhileIdle(RTC, ...)` her dakika başı `:00`'da tetiklenir. Her tick:
-1. `NamazWidget().updateAll(context)` — geri sayımı günceller.
-2. `checkLocationChange()`: `lastLocation` (bedava önbellek) vs kayıtlı konum.
-   - `lastLocation` null → `getCurrentLocation()` fallback (25sn timeout).
-   - Başarısız → 5 dakika backoff (GPS tekrar uyandırılmaz).
-   - 10km aşıldı → `LocationSyncWorker.executeNow(lat, lon)`.
-- `SCHEDULE_EXACT_ALARM` manifest'te; API 33+ `canScheduleExactAlarms()` + SecurityException fallback.
-- Reboot sonrası `NamazApplication.onCreate()` aktif widget varsa `scheduleNextMinute()` ile yeniden kurar.
-- Manuel test: `adb shell am broadcast -a co.gorkem.namaz.WIDGET_MINUTE_TICK -n co.gorkem.namaz/.service.WidgetMinuteReceiver -f 0x10`.
+| Yol | Mekanizma | Tetikleyici | Not |
+|-----|-----------|-------------|-----|
+| 1. `WidgetMinuteReceiver` | Dakikalık `AlarmManager` tick'i (yalnız aktif widget varken) | `lastLocation` 10 km'den fazla değiştiyse `LocationSyncWorker.executeNow` | Önbellek boşsa 5 sn `getCurrentLocation` fallback + 5 dk backoff |
+| 2. `LocationSyncWorker` | 12 saatlik periyodik `CoroutineWorker`, `BATTERY_NOT_LOW` | Zamanlanmış veya `executeNow` (expedited, `RUN_AS_NON_EXPEDITED_WORK_REQUEST`) | Konum → Geocoder → `districtId` → eksik ay/vakit yenileme → bildirim planı → Wear sync + widget |
+| 3. `LocationPassiveReceiver` | `FusedLocation` PendingIntent (15 dk aralık, 10 km yer değişimi) | Sistem konum güncellemesi | `LocationTracker.registerPassiveLocationListener()`; arka planda teslim OS kısıtlarına bağlıdır |
 
-### Yol 2 — `LocationSyncWorker`
-`schedulePeriodic()`: 12 saat, `BATTERY_NOT_LOW`. `executeNow()`: `setExpedited(RUN_AS_NON_EXPEDITED_WORK_REQUEST)` — Doze'da bile hemen çalışır.
-`doWork()`: konum → 10km kontrol → reverse geocode + districtId → eksik ay kontrolü → `refreshPrayerTimes()` → bildirim reschedule + wear sync (sadece success) + **widget update her zaman** (isSuccess dışı) → `cleanupOldData(30)`.
+- Manuel şehir seçiliyken otomatik konum kontrolü yapılmaz (`manualCityName.isNotEmpty()` → worker ve widget tick atlar).
+- `LocationTracker.getCurrentLocation()` 15 sn zaman aşımı kullanır; izin yoksa `null` döner.
+- `WidgetMinuteReceiver` yalnızca aktif widget varsa dakikalık alarmı sürdürür; son widget kaldırıldığında `cancelMinuteUpdates()` çağrılır. Reboot sonrası `NamazApplication.onCreate()` yeniden zamanlar.
+- `executeNow` çağrıları `setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)` kullanır.
 
-### Yol 3 — `LocationPassiveReceiver`
-`LocationTracker.registerPassiveLocationListener()`: 10km displacement, 15dk interval, PendingIntent → `LocationPassiveReceiver.onReceive()` → `executeNow()`. Sadece `ACCESS_BACKGROUND_LOCATION` varsa çalışır.
+## 2. Widget Ailesi ve Güncelleme Zinciri
 
-## 2. Widget Güncelleme Zinciri
+### Widget Türleri (Glance)
+| Sınıf | Boyut | Özellik |
+|-------|-------|---------|
+| `NamazWidget` | 2×2+ | Sıradaki vakit, saat, native Chronometer, hicri tarih, kerahat modu; otomatik/kompakt/geniş layout + ayar ekranı (`NamazWidgetConfigureActivity`) |
+| `NamazMiniWidget` | 1×1 | Sıradaki vakit, saat, kalan süre, şehir, hicri tarih, kerahat rozeti |
+| `NamazListWidget` | 4×4 | Şehir + günün 6 vakti; sıradaki satır vurgulu |
 
+- Widget state saf yardımcılarla üretilir: `WidgetLayout`, `WidgetAlarm`, `NamazWidgetFamily` (`buildWidgetListRows`).
+- Geri sayım `AndroidRemoteViews` + native `Chronometer` ile render edilir (`SystemClock.elapsedRealtime()` tabanlı); launcher/SystemUI işletir.
+- `WidgetMinuteReceiver` her tick'te üç widget türünü de `updateAll` ile yeniler.
+
+### Güncelleme Zinciri
 ```
-Konum 10km değişti
-  → setLastAutoLocation()       [widget GÜNCELLENMEZ]
-  → refreshPrayerTimes()         [API veya lokal]
-  → NamazWidgetUpdater.update()  [önce clearMemoryCache(), sonra update — her zaman]
-  → NamazWidget.provideGlance()  [ay cache hit ise Room okumaz (T-222), render eder]
-  → schedulePrayerTransitionAlarm() [sonraki vakit/kerahat için alarm]
-  → WearSyncManager.syncData()   [sadece success; districtId + dataSource dahil (T-234)]
+Konum ≥10 km değişti / vakit yenilendi / ayar değişti
+  → setLastAutoLocation()             [widget GÜNCELLENMEZ]
+  → refreshPrayerTimes()              [Aladhan veya çevrimdışı Diyanet]
+  → NamazWidgetUpdater.update()       [önce clearMemoryCache(), sonra 3 widget türü]
+  → NamazWidget.provideGlance()       [in-memory ay cache, Room tekrar okunmaz]
+  → WidgetAlarm / schedulePrayerTransitionAlarm() [sonraki vakit/kerahat geçişi]
+  → WearSyncManager.syncData()        [yalnız başarılı yenilemede]
 ```
 
-- **Ay Cache (T-222/222b)**: aynı ay/konum/yöntem anahtarıyla in-memory liste; dakikalık tick'lerde Room sorgusu atlanır. Invalidation tek funnel: `NamazWidgetUpdater.update()`.
+- **Ay cache invalidation:** Tek giriş noktası `NamazWidgetUpdater.update()`; data katmanı widget bilmez.
+- **Kerahat:** `GetPrayerDashboardUseCase` çıktısı widget state'ine taşınır; kerahat aktifken `errorContainer` kart + `error` badge, Chronometer hedefi kerahat bitişi.
+- **Dakikalık alarm stratejisi:** `resolveAlarmStrategy(apiLevel, canScheduleExact, exactAttemptFailed)` → API < 31 veya izin varsa `setExactAndAllowWhileIdle`, yoksa `setAndAllowWhileIdle` (inexact fallback). `AlarmStrategyResolutionTest` ile test edilir.
 
-- **Native Chronometer**: `AndroidRemoteViews` + `Chronometer`, `elapsedRealtime()` tabanlı countdown. Launcher/SystemUI işletir — %0 CPU/wake lock, Doze geçirmez.
-- **Kerahat sync**: `NamazWidgetState(isKerahat/kerahatPrayerName/kerahatRemainingMinutes)`; `GetPrayerDashboardUseCase.execute()` widget state'e taşınır. Kerahatta kart `errorContainer` + `error` badge, Chronometer hedefi kerahat bitişi.
-- **Glance anlık güncelleme**: `NamazWidgetUpdater.update()` tüm glanceId'leri günceller; hatalar `Log.e` ile logcat'e (eski sessiz `printStackTrace` kaldırıldı).
-- Batarya özeti: `lastLocation`/dakika ~0, `getCurrentLocation` nadiren düşük, worker ~2-3sn CPU + 1 HTTP, `provideGlance` ~50ms.
+## 3. Bildirim ve Alarm Sistemi
 
-## 3. Bildirimler
+### Zamanlama
+- `PrayerNotificationScheduler.schedulePrayerNotifications(times, minutesBefore, cityName, iqamahEnabled, iqamahMinutes, silenceEnabled, silenceMinutesBefore, silenceDurationMinutes)`:
+  - 6 vakit için `OneTimeWorkRequest` (unique `prayer_{NAME}_{date}`, tag `prayer_notification`) + `PrayerAlarmReceiver` üzerinden `AlarmManager` exact/inexact alarm (`schedulePrayerAlarm`).
+  - İkamet açıksa GÜNEŞ hariç 5 vakit için `iqamah_*` işleri ve alarmları.
+  - Sessize alma açıksa pencere başlangıç/bitiş alarmları (`PrayerSilenceReceiver`).
+  - Cuma/kandil için sabah 09:00 tek seferlik `SpecialDayNotificationWorker` (`special_day_{date}`).
+- `PrayerAlarmReceiver`: alarmı acil `WorkManager` işine çevirir (`PrayerNotificationWorker` / `SpecialDayNotificationWorker`).
+- `NotificationBootReceiver`: `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED` sonrası planı yeniler.
+- `resolveNotificationSchedules()` ve `resolveIqamahSchedules()` / `resolvePrayerSilenceWindows()` saf fonksiyonlardır; birim testlidir.
 
-- `PrayerNotificationScheduler.schedulePrayerNotifications(times, minutesBefore, city)`: 6 vakit için ayrı `OneTimeWorkRequest` (unique `prayer_{NAME}_{date}`, tag `prayer_notification`), delay = `vakit − minutesBefore`. Saf hesaplama `resolveNotificationSchedules()` içinde, test edilebilir (T-233).
-- `PrayerNotificationWorker.doWork()`: `prayerVoiceEnabled` ise voice kanal (`VOICE_CHANNEL_ID`), değilse normal kanal (T-230) + widget update.
-- Özel gün (T-233): `special_day_{date}` work name ile sabah 09:00 tek seferlik `SpecialDayNotificationWorker`.
-- `cancelAllNotifications()`: tag ile iptal.
-- `NotificationHelper`: kanal oluşturma + tek/hatırlatma/özel-gün bildirimi + renk/ikon.
-- Release log hijyeni (T-222): `service/` + `UpdateChecker` içindeki `Log.d` çağrıları `BuildConfig.DEBUG` guard'lı.
+### Çalışma Anı
+- `PrayerNotificationWorker`:
+  - `PrayerAlertResolver.resolve(prayerName, prayerAlertModes, prayerVoiceEnabled)` → `shouldNotify` / `voiceEnabled` (Varsayılan / Bildirim / Ezan / Sessiz).
+  - Sessizse bildirim üretmez, planı arka planda yeniler.
+  - `NotificationHelper.showPrayerNotification(...)` → kanal (voice/normal), tam ekran intent (`fullScreenAlarmEnabled`), aksiyonlar (Durdur/Ertele).
+  - Ezan sesi açıksa `PrayerAudioPlayer.playWithRampSuspended()` ilk 10 saniyede kademeli ses artışı yapar.
+- `NotificationHelper` kanalları: normal bildirim kanalı + `VOICE_CHANNEL_ID` (ezan sesi bağlı). Sürekli Chronometer bildirimi (`showOngoingPrayerNotification`) isteğe bağlıdır (`ongoingNotificationEnabled`).
+- `PrayerAlarmActivity`: kilit ekranı üzerinde tam ekran alarm (Durdur / Ertele; vakit penceresi bitimine 15 dk kala erteleme engellenir).
+- `PrayerAlarmActionReceiver`: bildirim aksiyonlarını işler.
+- **Sessize alma:** `PrayerSilenceReceiver`, `ACCESS_NOTIFICATION_POLICY` izni varsa pencere başında `INTERRUPTION_FILTER_NONE` uygular, önceki filtreyi `prayer_silence_prefs` içinde saklar ve bitişte geri yükler.
+- Release log hijyeni: `BuildConfig.DEBUG` guard'lı loglar; HTTP body logging release'te kapalıdır.
 
-## 4. Logcat ve Test
+## 4. Hata Ayıklama
 
 ```bash
 adb logcat -d | grep -E "WidgetMinuteReceiver|NamazWidgetUpdater|LocationSyncWorker"
+
+# Widget dakikalık tick'ini manuel tetikleme
+adb shell am broadcast -a co.gorkem.namaz.WIDGET_MINUTE_TICK \
+  -n co.gorkem.namaz/.service.WidgetMinuteReceiver -f 0x10
 ```
-API 36 emülatörde `adb emu geo fix` çalışmaz — mock provider kullanılır (bkz. `05-test-ve-kalite.md`).
+
+Emülatör konum mock'u için [`05-test-ve-kalite.md`](05-test-ve-kalite.md) §4'e bakın.

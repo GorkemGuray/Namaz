@@ -1,5 +1,8 @@
 # Alt Navigasyon ve UX İyileştirmesi Uygulama Planı
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman Haziran 2026 tarihli eski bir plan/spec kaydıdır; güncel durum için `README.md` ve `docs/00`–`docs/08`'e bakın. Yerel `file://` bağlantıları göreli yollara çevrilmiştir.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Zikirmatik özelliğini HorizontalPager yapısından çıkartıp, 5 sekmeli alt navigasyon barında bağımsız bir sekme haline getirmek ve buna uygun UX düzenlemelerini yapmak.
@@ -19,21 +22,21 @@ Alt navigasyondaki `BottomNavItem` mülkleri güncellenerek Zikirmatik 3. sıray
 ### Task 1: Dil Kaynaklarının Eklenmesi (Localization)
 
 **Files:**
-- Modify: [strings.xml](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values/strings.xml)
-- Modify: [strings.xml (en)](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values-en/strings.xml)
+- Modify: [strings.xml](../../../app/src/main/res/values/strings.xml)
+- Modify: [strings.xml (en)](../../../app/src/main/res/values-en/strings.xml)
 
 **Interfaces:**
 - Consumes: Yok.
 - Produces: `R.string.nav_zikirmatik` (Türkçe: "Zikirmatik", İngilizce: "Tasbih")
 
 - [ ] **Step 1: Türkçe dil dosyasına yeni anahtarı ekle**
-  [strings.xml](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values/strings.xml) dosyasına şu satırı ekleyin:
+  [strings.xml](../../../app/src/main/res/values/strings.xml) dosyasına şu satırı ekleyin:
   ```xml
   <string name="nav_zikirmatik">Zikirmatik</string>
   ```
 
 - [ ] **Step 2: İngilizce dil dosyasına yeni anahtarı ekle**
-  [strings.xml (en)](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/res/values-en/strings.xml) dosyasına şu satırı ekleyin:
+  [strings.xml (en)](../../../app/src/main/res/values-en/strings.xml) dosyasına şu satırı ekleyin:
   ```xml
   <string name="nav_zikirmatik">Tasbih</string>
   ```
@@ -49,14 +52,14 @@ Alt navigasyondaki `BottomNavItem` mülkleri güncellenerek Zikirmatik 3. sıray
 ### Task 2: Alt Navigasyon ve Ekran Geçiş Mantığının Güncellenmesi
 
 **Files:**
-- Modify: [NamazApp.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/NamazApp.kt)
+- Modify: [NamazApp.kt](../../../app/src/main/java/co/gorkem/namaz/NamazApp.kt)
 
 **Interfaces:**
 - Consumes: `R.string.nav_zikirmatik`
 - Produces: 5 sekmeli alt bar arayüzü ve ekran durum yönlendirmeleri.
 
 - [ ] **Step 1: Gerekli ikon kütüphanelerini import et**
-  [NamazApp.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/NamazApp.kt) başına şu satırları ekleyin:
+  [NamazApp.kt](../../../app/src/main/java/co/gorkem/namaz/NamazApp.kt) başına şu satırları ekleyin:
   ```kotlin
   import androidx.compose.material.icons.filled.FilterVintage
   import androidx.compose.material.icons.rounded.FilterVintage
@@ -117,7 +120,7 @@ Alt navigasyondaki `BottomNavItem` mülkleri güncellenerek Zikirmatik 3. sıray
 ### Task 3: HomeScreen Üst Barının UX Uyumlu Hale Getirilmesi
 
 **Files:**
-- Modify: [HomeScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/home/HomeScreen.kt)
+- Modify: [HomeScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/home/HomeScreen.kt)
 
 **Interfaces:**
 - Consumes: Yok.
@@ -149,7 +152,7 @@ Alt navigasyondaki `BottomNavItem` mülkleri güncellenerek Zikirmatik 3. sıray
 ### Task 4: ZikirmatikScreen Üst Barının Güncellenmesi
 
 **Files:**
-- Modify: [ZikirmatikScreen.kt](file:///Users/gorkem/Desktop/Android_Kurs/Namaz/app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
+- Modify: [ZikirmatikScreen.kt](../../../app/src/main/java/co/gorkem/namaz/ui/screens/zikirmatik/ZikirmatikScreen.kt)
 
 **Interfaces:**
 - Consumes: Yok.

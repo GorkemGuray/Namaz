@@ -1,5 +1,8 @@
 # 13 — Odaklı Karşılaştırma ve Özgün Ürün/Tasarım Planı
 
+> **Arşiv notu (30 Aralık 2026):** Bu doküman tarihsel planlama/analiz kaydıdır; güncel durum ve teknik ayrıntılar için `README.md`, `docs/00`–`docs/08` ve `docs/14`–`docs/18` dosyalarına bakın.
+
+
 > Tarih: Aralık 2026 · Kararlar: sadece namaz ekseni (namaz vakitleri + namaz/kaza takibi + namaz tesbihatı), Wear OS ile bütünleşik deneyim, Imsakiyem çıkışı, Aladhan (resmi API) + cihaz içi Diyanet offline motoru, kopya değil ilham + özgün tasarım.
 >
 > Önceki genel rakip analizi: `docs/12-rakip-analizi-ve-yol-haritasi.md` (kapsam dışı kalan Kur'an/hadis/Namaz Mektebi önerileri buradaki kararlarla iptal edilmiştir).
