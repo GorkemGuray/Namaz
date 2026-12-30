@@ -218,6 +218,7 @@ jobs:
             echo "cloudflare=true" >> "$GITHUB_OUTPUT"
           else
             echo "cloudflare=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Cloudflare Pages deploy skipped::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secret'ları tanımlı değil; namaz.gorkem.co ve canlı version.json güncellenmedi (gh-pages güncellendi)."
           fi
           if [ "$HAS_PLAY_JSON" = "true" ]; then
             echo "play=true" >> "$GITHUB_OUTPUT"

@@ -36,9 +36,9 @@ python3 website/generate_static.py
 
 | Workflow | Tetikleyici | Yaptığı iş | Yetki/Secret |
 |----------|-------------|-----------|--------------|
-| `deploy-website.yml` | `main` push + `website/**` değişimi | Python 3.12 kurulumu → `generate_static.py` → `gh-pages` klonlanır → mevcut `version.json` korunur → `website/*` kopyalanır → commit + push; opsiyonel Cloudflare Pages deploy | `GITHUB_TOKEN` (built-in), opsiyonel `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` |
+| `deploy-website.yml` | `main` push + `website/**` değişimi | Python 3.12 kurulumu → `generate_static.py` → `gh-pages` klonlanır → mevcut `version.json` korunur → `website/*` kopyalanır → commit + push; Cloudflare Pages deploy (secret'lar tanımlıysa) | `GITHUB_TOKEN` (built-in), `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` |
 | `string-mirror-check.yml` | push/PR + `app/src/main/res/values*/**`, `scripts/**` | `python3 scripts/check_string_mirror.py` | Read-only `GITHUB_TOKEN` |
-| `release.yml` | `v*` tag push | Test + mirror kapısı → imzalı ARM APK'lar (`assembleRelease`) + all-ABI AAB'ler (`bundleRelease -PallAbis=true`) → 4 asset GitHub Release'e yüklenir → statik sayfalar + `version.json` `gh-pages`'e push → opsiyonel Cloudflare sayfa deploy'u → opsiyonel Phone/Wear AAB'lerini Google Play `internal` / `wear:internal` kanalına yükler | `GITHUB_TOKEN` (contents: write), `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, opsiyonel `PLAY_SERVICE_ACCOUNT_JSON`, opsiyonel Cloudflare secret'ları |
+| `release.yml` | `v*` tag push | Test + mirror kapısı → imzalı ARM APK'lar (`assembleRelease`) + all-ABI AAB'ler (`bundleRelease -PallAbis=true`) → 4 asset GitHub Release'e yüklenir → statik sayfalar + `version.json` `gh-pages`'e push → Cloudflare sayfa deploy'u (secret'lar tanımlıysa) → opsiyonel Phone/Wear AAB'lerini Google Play `internal` / `wear:internal` kanalına yükler | `GITHUB_TOKEN` (contents: write), `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`, opsiyonel `PLAY_SERVICE_ACCOUNT_JSON` |
 | `play-deploy.yml` | Manuel (`workflow_dispatch`) | `track` (internal/alpha/beta/production), `deploy_phone`, `deploy_wear`, opsiyonel `version_name`, `base_version_code`; test + mirror kapısı → imzalı AAB'ler → seçilen kanala yükleme | `KEYSTORE_*`, `PLAY_SERVICE_ACCOUNT_JSON` |
 
 ### Sürüm ve versionCode Şeması
@@ -55,6 +55,14 @@ git tag -a v2.1.0 -m "Namaz Vakitleri 2.1.0"
 git push origin v2.1.0
 ```
 Pipeline başarısı GitHub Actions ve Release sayfasından kontrol edilir. Play tarafı ayrıntıları [`18-play-console-yayin.md`](18-play-console-yayin.md).
+
+### Cloudflare Pages secret'ları (zorunlu)
+`namaz.gorkem.co` (Cloudflare Pages projesi `namaz`) workflow'larla güncellenirken iki GitHub Secret zorunludur:
+
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare hesap kimliği (tanımlı)
+- `CLOUDFLARE_API_TOKEN` — Cloudflare → My Profile → API Tokens → Custom token: `Account → Cloudflare Pages → Edit`
+
+Eksikse workflow'lar `::warning` verir ve **yalnızca `gh-pages`** güncellenir; `namaz.gorkem.co` eski sürümü göstermeye devam eder (30 Aralık 2026'da yaşandı; manuel `wrangler pages deploy website --project-name namaz --branch main` ile 2.1.0'a alındı). İki secret tanımlı olduğunda `release.yml` ve `deploy-website.yml` Cloudflare Pages dağıtımını otomatik yapar.
 
 ### secret Hijyeni
 - Tüm gizli değerler GitHub Secrets üzerinden `env` ile geçirilir; repoya asla yazılmaz (`.gitignore`: `*.jks`, `*.keystore`, `local.properties`, `.wrangler/`).
