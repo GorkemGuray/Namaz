@@ -109,8 +109,8 @@ CurrentVersionCode: 190
 ### Aşama 3 — Yayın
 - [x] Sürüm sürüm kontrolü: `v2.1.0` tag'i, CI imzalı APK/AAB, `version.json` (gh-pages)
 - [ ] `fdroiddata` MR taslağı (buildserver denemesi için) — `fdroid` flavor öncesi hazır değil
-- [ ] F-Droid ana deposu reddederse alternatif: **IzzyOnDroid** deposu (GMS bağımlılığına izin verir; `17`) veya libre flavor ile ana depo
+- [ ] F-Droid ana deposu uygun değilse (GMS/MapLibre nedeniyle) ek depo yayını yapılmaz; dağıtım GitHub Releases + Google Play ile sınırlı kalır
 
 ## 4. Sonuç
-- **Bugünkü tam sürüm:** GitHub Releases + Play Console (kapalı test) için hazır; GPLv3, açık kaynak, reklamsız. IzzyOnDroid başvurusu `17` içindeki adımlarla yapılabilir.
+- **Bugünkü tam sürüm:** GitHub Releases + Google Play (kapalı test) için hazır; GPLv3, açık kaynak, reklamsız. Ek depo yayını planlanmıyor.
 - **F-Droid ana deposu:** Teknik olarak mümkün ama `fdroid` flavor'ı (GMS'siz konum + Wear'sız + MapLibre fallback) gerekir. Bu, ayrı bir faz olarak planlanmalıdır.

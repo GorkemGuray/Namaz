@@ -24,10 +24,9 @@
 ## Yayın / Operasyon
 
 8. **Google Play kapalı test → üretim:** `v2.0.0` (180/181) dahili test + kapalı test incelemesi süreci devam ediyor; 12 testçi / 14 gün kesintisiz opt-in şartı tamamlanmadan production başvurusu yapılamaz. `v2.1.0` (190/191) tag'i ile release pipeline çalıştı; Play'e yükleme `PLAY_SERVICE_ACCOUNT_JSON` secret'ına bağlıdır. Güncel durum: [`18-play-console-yayin.md`](18-play-console-yayin.md).
-9. **IzzyOnDroid başvurusu:** Teknik hazırlık (Fastlane metadata, imzalı release, self-updater'sız güncelleme, 27 MB APK) tamam; başvuru issueları henüz açılmadı. [`17-izzyondroid-yayin.md`](17-izzyondroid-yayin.md).
-10. **F-Droid ana deposu:** GMS (`play-services-location`, `play-services-wearable`) ve MapLibre native kütüphaneleri engel; `fdroid` flavor çalışması yapılmadı. [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md).
-11. **Cloudflare Pages / canlı `version.json`:** `gh-pages` dalında `version.json` `2.1.0` iken 30 Aralık 2026 kontrolünde `https://namaz.gorkem.co/version.json` hâlâ `1.3.7` dönüyordu. `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` secret'ları ve Cloudflare Pages dağıtımı/cache durumu kontrol edilmeli. (Depodaki `website/version.json` 2.1.0 ile güncellendi.)
-12. **Repo lisans algılama — çözüldü:** `LICENSE` canonical GNU GPLv3 metniyle değiştirildi, proje telif/lisans bildirimi ve üçüncü taraf atıfları [`NOTICE`](../NOTICE) dosyasına taşındı. GitHub lisans sınıflandırması `GPL-3.0` olarak algılanmalıdır.
+9. **F-Droid ana deposu:** GMS (`play-services-location`, `play-services-wearable`) ve MapLibre native kütüphaneleri engel; `fdroid` flavor çalışması yapılmadı ve ek depo yayını planlanmıyor. Dağıtım GitHub Releases + Google Play üzerindendir. Analiz referansı: [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md).
+10. **Cloudflare Pages / canlı `version.json`:** `gh-pages` dalında `version.json` `2.1.0` iken 30 Aralık 2026 kontrolünde `https://namaz.gorkem.co/version.json` hâlâ `1.3.7` dönüyordu. `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` secret'ları ve Cloudflare Pages dağıtımı/cache durumu kontrol edilmeli. (Depodaki `website/version.json` 2.1.0 ile güncellendi.)
+11. **Repo lisans algılama — çözüldü:** `LICENSE` canonical GNU GPLv3 metniyle değiştirildi, proje telif/lisans bildirimi ve üçüncü taraf atıfları [`NOTICE`](../NOTICE) dosyasına taşındı. GitHub lisans sınıflandırması `GPL-3.0` olarak algılanmalıdır.
 
 ## Düşük Öncelikli Teknik Borç
 

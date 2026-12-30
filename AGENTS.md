@@ -77,7 +77,7 @@ Detaylı açıklamalar: `docs/README.md` indeksinden başlayın. Özellikle:
 - `docs/01-mimari-ve-moduller.md`, `docs/02-veri-kaynaklari-ve-akisi.md`
 - `docs/03-arka-plan-konum-widget-bildirim.md`, `docs/04-wear-os.md`
 - `docs/05-test-ve-kalite.md`, `docs/06-website-seo-cicd.md`, `docs/08-bilinen-sorunlar-tech-debt.md`
-- Yayın: `docs/17-izzyondroid-yayin.md`, `docs/18-play-console-yayin.md`
+- Yayın: `docs/18-play-console-yayin.md` (F-Droid uygunluk analizi yalnızca referans: `docs/16`)
 
 ## Kritik Uygulama Notları
 

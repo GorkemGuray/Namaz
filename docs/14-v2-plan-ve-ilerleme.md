@@ -165,13 +165,14 @@
 - [x] README v2.0 özellikleriyle baştan yazıldı (49 test dosyası, 4 sekme, F9–F12, widget ailesi, Wear kuyruğu, pil/konum, test komutları)
 - [x] `docs/16-fdroid-yayin-hazirligi.md`: GPLv3 uygun, GMS (`play-services-location`, `play-services-wearable`) ve self-updater engelleri, `fdroid` flavor planı, Fastlane metadata ve `fdroiddata` tarif taslağı
 
-### F14 — IzzyOnDroid yayın hazırlığı ✅
-- [x] IzzyOnDroid politika incelemesi (`docs/17`): geliştirici imzalı release APK, Fastlane metadata, izin gerekçeleri, proprietary bileşen notu, AI politikası riski
-- [x] `UpdateDownloader` kaldırıldı + `REQUEST_INSTALL_PACKAGES` izni silindi; güncelleme bildirimi artık GitHub Releases sayfasını tarayıcıda açar (self-updater kuralına uyum)
-- [x] Fastlane metadata: `fastlane/metadata/android/{tr-TR,en-US}` — başlık, kısa/uzun açıklama, ikon, 4 telefon + 1 saat ekran görüntüsü, `changelogs/18.txt`
-- [x] Release ABI filtresi (`arm64-v8a`, `armeabi-v7a`) → release APK 52 MB → 27 MB (Izzy 30 MB sınırı altında)
+### F14 — Fastlane metadata, gizlilik ve self-updater kaldırma ✅
+- [x] Dağıtım politikası incelemesi: geliştirici imzalı release APK, izin gerekçeleri, proprietary bileşen notu
+- [x] `UpdateDownloader` kaldırıldı + `REQUEST_INSTALL_PACKAGES` izni silindi; güncelleme bildirimi artık GitHub Releases sayfasını tarayıcıda açar
+- [x] Fastlane metadata: `fastlane/metadata/android/{tr-TR,en-US}` — başlık, kısa/uzun açıklama, ikon, 4 telefon + 1 saat ekran görüntüsü, `changelogs/180.txt`
+- [x] Release ABI filtresi (`arm64-v8a`, `armeabi-v7a`) → release APK 52 MB → 27 MB
 - [x] Imzalı release build geçici test keystore ile doğrulandı (imzalı, debug değil, R8 minify başarılı)
 - [x] `PRIVACY.md` gizlilik politikası eklendi
+- [ ] Üçüncü taraf depo yayını: **vazgeçildi**; dağıtım yalnızca GitHub Releases + Google Play
 
 ### F15 — Play Console yayın hazırlığı ✅
 - [x] `release.yml`: imzalı APK'lara ek olarak **AAB** (`bundleRelease`) üretimi ve Release'e yükleme (`Namaz-*-app-release.aab`, `Namaz-*-wear-release.aab`)

@@ -25,7 +25,7 @@
 - **Native debug sembolleri:** `app/build.gradle.kts` release bloğunda `ndk.debugSymbolLevel = "SYMBOL_TABLE"` tanımlı (MapLibre native sembol uyarısını giderir).
 - **ABI stratejisi:**
   - Google Play AAB (`bundleRelease`): `-PallAbis=true` (tüm ABI'ler dahil; Play split delivery ile kullanıcıya yalnız gerekli ABI iner).
-  - GitHub / IzzyOnDroid APK (`assembleRelease`): `arm64-v8a`, `armeabi-v7a` (27 MB; 30 MB sınırı altında).
+  - GitHub APK (`assembleRelease`): `arm64-v8a`, `armeabi-v7a` (~27 MB; ARM cihazlar için hafif paket).
 
 ---
 
@@ -93,4 +93,3 @@ Tag atmadan doğrudan belirli bir Play kanalına göndermek için:
 - [x] Google Play CI/CD (`release.yml` + `play-deploy.yml` + `PLAY_SERVICE_ACCOUNT_JSON`) kuruldu
 - [x] İlk tag'li release `v2.1.0` (29 Aralık 2026): GitHub Release'te imzalı `Namaz-2.1.0-{app,wear}-release.{apk,aab}`; Phone `190` / Wear `191`
 - [ ] Kapalı test (Alpha) inceleme onayı → 12 testçi ile 14 gün kesintisiz opt-in → **Production** başvurusu
-- [ ] IzzyOnDroid başvurusu (`docs/17-izzyondroid-yayin.md`)

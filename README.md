@@ -25,7 +25,6 @@ Hazır APK'lar her sürümde GitHub Actions tarafından derlenip yayınlanır:
 Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki banner veya **Ayarlar → Güncellemeleri Kontrol Et**.
 
 > **Minimum gereksinim:** Android 7.0 (API 24+) telefon · Wear OS 4.0 (API 30+) saat.
-> **IzzyOnDroid:** Başvuru hazırlığı tamamlandı; rehber [`docs/17-izzyondroid-yayin.md`](docs/17-izzyondroid-yayin.md). F-Droid ana deposu analizi için [`docs/16`](docs/16-fdroid-yayin-hazirligi.md). Gizlilik: [`PRIVACY.md`](PRIVACY.md) · yayında: https://namaz.gorkem.co/privacy.html · Play Console rehberi: [`docs/18`](docs/18-play-console-yayin.md).
 
 ---
 
@@ -102,14 +101,14 @@ Uygulama içi güncelleme kontrolü yeni sürümü haber verir: ana ekrandaki ba
 - **Kaza senkronu:** Saatte yapılan +/- işlemleri telefon yokken kuyruğa alınır, bağlantı gelince tekrar güvenli biçimde telefona iletilir.
 
 ### 🔋 Konum ve Pil Dostu Arka Plan
-- **Pasif dinleyici:** 10 km yer değişimi / 15 dk aralık; yalnızca anlamlı hareketlerde uyanır (arka plan konum izniyle).
+- **Pasif dinleyici:** 10 km yer değişimi / 15 dk aralık; yalnızca anlamlı hareketlerde uyanır (arka plan konum izni istenmez; teslim OS kısıtlarına tabidir).
 - **Dakikalık widget tick'i:** Önbellekteki `lastLocation` okunur (~0 pil); önbellek boşsa 5 dk backoff'lu dengeli güç isteği.
 - **12 saatlik periyodik worker:** Pil düşük değilse çalışır; 10 km altında ağ isteği yapılmaz.
-- **Uyarı:** Manuel şehir seçiliyse otomatik konum takibi durur; sahayı takip için "Konumumu Kullan" modu açık ve arka plan konum izni verilmiş olmalıdır.
+- **Uyarı:** Manuel şehir seçiliyse otomatik konum takibi durur; otomatik takip için "Konumumu Kullan" modu açık olmalıdır.
 
 ### 💻 Teknik Kalite
 - **50 test dosyası / 335 test** (app 33, wear 13, core 4) — TDD yaklaşımı, `./gradlew test`.
-- **Dağıtım:** GitHub Releases (imzalı release APK'lar), Fastlane metadata (`fastlane/metadata/android/{tr-TR,en-US}`), IzzyOnDroid başvuru paketi; uygulama içi güncelleme tarayıcıda Releases sayfasını açar (kendi kendine APK kurmaz).
+- **Dağıtım:** GitHub Releases (imzalı release APK/AAB) ve Google Play; Fastlane metadata (`fastlane/metadata/android/{tr-TR,en-US}`). Uygulama içi güncelleme tarayıcıda Releases sayfasını açar (kendi kendine APK kurmaz). Play rehberi: [`docs/18`](docs/18-play-console-yayin.md).
 - **E2E emülatör testi:** 16 adım (telefon 11 + Wear 5) — `scripts/e2e.sh`, kılavuz [`docs/15`](docs/15-test-ortami-ve-e2e.md).
 - **Lint kapısı:** `:app:lintDebug :wear:lintDebug` 0 error; string mirror denetimi (`scripts/check_string_mirror.py`).
 - **Clean Architecture:** `:app` (Android + Compose), `:wear` (Wear OS), `:core` (saf JVM: kıble, güneş, hicri, Diyanet motoru, API/sabitler).
@@ -207,6 +206,8 @@ Bu proje **GNU General Public License v3.0 (GPLv3)** ile lisanslanmıştır — 
 Özetle: kullanabilir, değiştirebilir ve dağıtabilirsiniz; dağıttığınız her türev çalışmanın kaynak kodu da GPLv3 olarak açık olmalıdır.
 
 Çevrimdışı Diyanet motoru, MIT lisanslı [zencefilefendi](https://github.com/zencefilefendi) veri/motor portundan türetilmiştir; üçüncü taraf atıfları [`NOTICE`](NOTICE) dosyasında, lisans geçmişi [`docs/14-v2-plan-ve-ilerleme.md`](docs/14-v2-plan-ve-ilerleme.md) içinde tutulur.
+
+Gizlilik politikası: [`PRIVACY.md`](PRIVACY.md) · https://namaz.gorkem.co/privacy.html
 
 ## 🌐 Tanıtım Sitesi
 

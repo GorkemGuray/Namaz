@@ -37,7 +37,7 @@
 - **F11** Hicri tarih ±3 gün düzeltme
 - **F12** Widget ailesi: ana + Mini (1×1) + Günlük Liste (4×4)
 - **F13** Repo temizliği, README, ölü kod/string temizliği
-- **F14** IzzyOnDroid hazırlığı (Fastlane, PRIVACY.md, self-updater kaldırıldı)
+- **F14** Dağıtım hazırlığı (Fastlane metadata, PRIVACY.md, self-updater kaldırıldı)
 - **F15** Play Console hazırlığı (AAB, feature graphic, gizlilik sayfaları, Data Safety)
 - **F16/F17** `namaz.gorkem.co` özel alan adı + Cloudflare Pages
 - **F18** Website v2.0 teması ve içerik düzeltmeleri
@@ -59,7 +59,6 @@ Detay: [`14-v2-plan-ve-ilerleme.md`](14-v2-plan-ve-ilerleme.md).
 |------|-----|
 | Fiziksel/paired cihaz turu | Kilit ekranı alarm, sessize alma penceresi, planlı bildirim/ezan, Wear Data Layer kuyruğu, tüm komplikasyon/tile ve karanlık/EN görsel turu (bkz. `15` §6) |
 | F-Droid ana deposu | GMS'siz `fdroid` flavor (LocationManager + Wear'sız + MapLibre fallback); plan `16` |
-| IzzyOnDroid başvurusu | `v2.1.0` release asset'leri hazır; başvuru adımları `17` |
 | Play production | Kapalı test onayı + 12 testçi/14 gün şartı sonrası üretim başvurusu; `18` |
 | Kaza özet tablosu | Çok büyük yıllarda satır sayısını azaltmak için vakit başına `count` kolonu (opsiyonel) |
 | Website canlı `version.json` senkronu | Cloudflare Pages deploy secret'larının/dağıtımının periyodik doğrulanması |

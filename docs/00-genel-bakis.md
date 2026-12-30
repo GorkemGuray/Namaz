@@ -81,7 +81,7 @@ Ayarlar → Veri Yedeği: JSON dışa/içe aktarma (SAF dosya seçici, `schemaVe
 - Kaza kuyruğu: işlem kimliği (UUID) + telefon tarafı son 100 kimlik dedupe ile tekrar güvenli senkron.
 
 ### 2.13 Uygulama İçi Güncelleme
-`UpdateChecker` → `https://namaz.gorkem.co/version.json`; semantik sürüm karşılaştırması, haftada en fazla bir otomatik kontrol (`lastUpdateCheckMs`). Play Store kurulumunda otomatik banner gizlenir; manuel kontrolde Play Store açılır. GitHub/Izzy kurulumlarında "İndir" GitHub Releases sayfasını tarayıcıda açar (kendi kendine APK kurmaz).
+`UpdateChecker` → `https://namaz.gorkem.co/version.json`; semantik sürüm karşılaştırması, haftada en fazla bir otomatik kontrol (`lastUpdateCheckMs`). Play Store kurulumunda otomatik banner gizlenir; manuel kontrolde Play Store açılır. GitHub Releases kurulumlarında "İndir" Releases sayfasını tarayıcıda açar (kendi kendine APK kurmaz).
 
 ## 3. Konfigürasyon
 

@@ -21,8 +21,7 @@ Bu klasör mimari, veri akışı, arka plan servisleri, Wear OS, test, yayın ve
 | [`08-bilinen-sorunlar-tech-debt.md`](08-bilinen-sorunlar-tech-debt.md) | Bilinen sınırlamalar, kalan doğrulamalar ve teknik borç |
 | [`14-v2-plan-ve-ilerleme.md`](14-v2-plan-ve-ilerleme.md) | v2.0/v2.1 sürüm ilerleme kaydı (F0–F19, v2.1.0 notları ve bilinen sınırlamalar) |
 | [`15-test-ortami-ve-e2e.md`](15-test-ortami-ve-e2e.md) | Emülatör E2E test ortamı, 16 adımlık senaryo, manuel kontrol listesi, fiziksel test notları |
-| [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md) | F-Droid ana deposu uygunluk analizi ve `fdroid` flavor planı |
-| [`17-izzyondroid-yayin.md`](17-izzyondroid-yayin.md) | IzzyOnDroid uygunluk durumu ve başvuru adımları |
+| [`16-fdroid-yayin-hazirligi.md`](16-fdroid-yayin-hazirligi.md) | F-Droid ana deposu uygunluk analizi ve `fdroid` flavor planı (referans) |
 | [`18-play-console-yayin.md`](18-play-console-yayin.md) | Google Play Console kaydı, veri güvenliği, imzalama ve otomatik Play dağıtımı |
 
 ## Arşiv / Tarihsel Dokümanlar

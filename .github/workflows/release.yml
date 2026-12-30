@@ -65,7 +65,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
-          # APKs: ARM ABI filter keeps IzzyOnDroid/GitHub APK under 30 MB
+          # APKs: ARM ABI filter keeps the GitHub APK lean (~27 MB)
           ./gradlew :app:assembleRelease :wear:assembleRelease \
             -PciVersionName=${{ steps.version.outputs.versionName }} \
             -PciVersionCode=${{ steps.version.outputs.baseVersionCode }} \
