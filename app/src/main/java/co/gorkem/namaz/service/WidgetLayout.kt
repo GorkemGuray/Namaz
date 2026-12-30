@@ -72,6 +72,14 @@ internal fun getLocalizedString(context: Context, resId: Int, language: String):
     return localizedContext.getString(resId)
 }
 
+internal fun getLocalizedStringArray(context: Context, resId: Int, language: String): Array<String> {
+    val locale = java.util.Locale.forLanguageTag(language)
+    val config = android.content.res.Configuration(context.resources.configuration)
+    config.setLocale(locale)
+    val localizedContext = context.createConfigurationContext(config)
+    return localizedContext.resources.getStringArray(resId)
+}
+
 internal fun getChronometerLayoutRes(appTheme: AppThemeSelection, isKerahatActive: Boolean): Int {
     if (isKerahatActive) return R.layout.widget_chronometer_kerahat
     return when (appTheme) {
@@ -241,6 +249,7 @@ internal fun WidgetContent(state: NamazWidgetState, appWidgetId: Int, appTheme: 
             WidgetLayoutType.COMPACT -> {
                 CompactLayout(
                     cityName = state.cityName,
+                    hijriDate = state.hijriDate,
                     nextPrayerName = nextPrayerName,
                     nextPrayerTime = nextPrayerTime,
                     targetEpochMillis = targetEpochMillis,
@@ -257,6 +266,7 @@ internal fun WidgetContent(state: NamazWidgetState, appWidgetId: Int, appTheme: 
             WidgetLayoutType.EXPANDED -> {
                 ExpandedLayout(
                     cityName = state.cityName,
+                    hijriDate = state.hijriDate,
                     nextPrayerName = nextPrayerName,
                     nextPrayerTime = nextPrayerTime,
                     targetEpochMillis = targetEpochMillis,
@@ -381,6 +391,7 @@ internal fun SingleRowLayout(
 @Composable
 internal fun CompactLayout(
     cityName: String,
+    hijriDate: String = "",
     nextPrayerName: PrayerName,
     nextPrayerTime: String,
     targetEpochMillis: Long,
@@ -440,18 +451,55 @@ internal fun CompactLayout(
                 isKerahatActive && stackVertically -> cityName
                 isKerahatActive -> "${context.getString(R.string.kerahat_vakti)} • $cityName"
                 stackVertically -> cityName
+                hijriDate.isNotBlank() -> cityName
                 else -> "${context.getString(R.string.home_title)} • $cityName"
             }
-            Text(
-                text = headerText,
-                style = TextStyle(
-                    color = if (isKerahatActive) GlanceTheme.colors.error else onSurfaceVariantColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                maxLines = 1,
-                modifier = GlanceModifier.defaultWeight()
-            )
+            if (stackVertically) {
+                Column(modifier = GlanceModifier.defaultWeight()) {
+                    Text(
+                        text = headerText,
+                        style = TextStyle(
+                            color = if (isKerahatActive) GlanceTheme.colors.error else onSurfaceVariantColor,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        maxLines = 1
+                    )
+                    if (hijriDate.isNotBlank()) {
+                        Text(
+                            text = hijriDate,
+                            style = TextStyle(
+                                color = onSurfaceVariantColor,
+                                fontSize = 10.sp
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = headerText,
+                    style = TextStyle(
+                        color = if (isKerahatActive) GlanceTheme.colors.error else onSurfaceVariantColor,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight()
+                )
+                if (hijriDate.isNotBlank()) {
+                    Spacer(modifier = GlanceModifier.width(6.dp))
+                    Text(
+                        text = hijriDate,
+                        style = TextStyle(
+                            color = onSurfaceVariantColor,
+                            fontSize = 10.sp
+                        ),
+                        maxLines = 1
+                    )
+                    Spacer(modifier = GlanceModifier.width(6.dp))
+                }
+            }
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_refresh),
                 contentDescription = context.getString(R.string.refresh),
@@ -568,6 +616,7 @@ internal fun CompactLayout(
 @Composable
 internal fun ExpandedLayout(
     cityName: String,
+    hijriDate: String = "",
     nextPrayerName: PrayerName,
     nextPrayerTime: String,
     targetEpochMillis: Long,
@@ -623,7 +672,11 @@ internal fun ExpandedLayout(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val headerText = if (isKerahatActive) "${context.getString(R.string.kerahat_vakti)} • $cityName" else "${context.getString(R.string.home_title)} • $cityName"
+            val headerText = when {
+                isKerahatActive -> "${context.getString(R.string.kerahat_vakti)} • $cityName"
+                hijriDate.isNotBlank() -> cityName
+                else -> "${context.getString(R.string.home_title)} • $cityName"
+            }
             Text(
                 text = headerText,
                 style = TextStyle(
@@ -634,6 +687,18 @@ internal fun ExpandedLayout(
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight()
             )
+            if (hijriDate.isNotBlank()) {
+                Spacer(modifier = GlanceModifier.width(6.dp))
+                Text(
+                    text = hijriDate,
+                    style = TextStyle(
+                        color = onSurfaceVariantColor,
+                        fontSize = 11.sp
+                    ),
+                    maxLines = 1
+                )
+                Spacer(modifier = GlanceModifier.width(8.dp))
+            }
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_refresh),
                 contentDescription = context.getString(R.string.refresh),

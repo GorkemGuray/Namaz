@@ -21,6 +21,8 @@ import co.gorkem.namaz.data.local.datastore.UserPreferences
 import co.gorkem.namaz.data.local.datastore.UserPreferencesRepository
 import co.gorkem.namaz.data.local.datastore.getLocationInfo
 import co.gorkem.namaz.data.repository.PrayerTimeRepositoryImpl
+import co.gorkem.namaz.core.HijriDate
+import co.gorkem.namaz.core.HijriDateAdjuster
 import co.gorkem.namaz.domain.model.NetworkResult
 import co.gorkem.namaz.domain.model.PrayerName
 import co.gorkem.namaz.domain.model.PrayerTime
@@ -52,6 +54,7 @@ interface NamazWidgetEntryPoint {
 data class NamazWidgetState(
     val cityName: String,
     val language: String,
+    val hijriDate: String = "",
     val todayPrayerTimes: List<Pair<PrayerName, String>>,
     val nextPrayerName: PrayerName?,
     val nextPrayerTime: String?,
@@ -229,9 +232,20 @@ internal suspend fun loadWidgetState(
                     null
                 }
 
+                val hijriMonths = getLocalizedStringArray(context, R.array.hijri_months, language)
+                val hijriDate = resolveWidgetHijriDate(
+                    todayPrayer = todayPrayer,
+                    tomorrowPrayer = tomorrowPrayer,
+                    nowMinutesOfDay = nowTime.hour * 60 + nowTime.minute,
+                    changeAtMaghrib = prefs.hijriChangeAtMaghrib,
+                    offsetDays = prefs.hijriOffsetDays,
+                    hijriMonths = hijriMonths
+                )
+
                 NamazWidgetState(
                     cityName = if (location.districtName.isNotEmpty()) location.districtName else location.cityName,
                     language = language,
+                    hijriDate = hijriDate,
                     todayPrayerTimes = todayPrayer.getAllPrayers(),
                     nextPrayerName = nextPrayerName,
                     nextPrayerTime = nextInfo?.prayerTime,
@@ -286,6 +300,50 @@ internal suspend fun loadWidgetState(
             error = e.localizedMessage ?: context.getString(R.string.error_unknown)
         )
     }
+}
+
+internal fun resolveWidgetHijriDate(
+    todayPrayer: PrayerTime,
+    tomorrowPrayer: PrayerTime?,
+    nowMinutesOfDay: Int,
+    changeAtMaghrib: Boolean,
+    offsetDays: Int,
+    hijriMonths: Array<String>
+): String {
+    val baseDay = todayPrayer.hijriDay.toIntOrNull() ?: return ""
+    val baseYear = todayPrayer.hijriYear.toIntOrNull() ?: return ""
+    if (todayPrayer.hijriMonthNumber !in 1..12) return ""
+
+    val todayHijri = HijriDate(baseDay, todayPrayer.hijriMonthNumber, baseYear)
+    val tomorrowHijri = tomorrowPrayer?.let { t ->
+        val d = t.hijriDay.toIntOrNull()
+        val y = t.hijriYear.toIntOrNull()
+        if (d != null && y != null && t.hijriMonthNumber in 1..12) {
+            HijriDate(d, t.hijriMonthNumber, y)
+        } else null
+    }
+    val aksamParts = todayPrayer.aksam.trim().take(5).split(":")
+    val maghribMinutes = if (aksamParts.size == 2) {
+        val h = aksamParts[0].toIntOrNull()
+        val m = aksamParts[1].toIntOrNull()
+        if (h != null && m != null) h * 60 + m else Int.MAX_VALUE
+    } else {
+        Int.MAX_VALUE
+    }
+    val adjusted = runCatching {
+        HijriDateAdjuster.resolveForTime(
+            todayHijri = todayHijri,
+            tomorrowHijri = tomorrowHijri,
+            nowMinutesOfDay = nowMinutesOfDay,
+            maghribMinutesOfDay = maghribMinutes,
+            changeAtMaghrib = changeAtMaghrib,
+            offsetDays = offsetDays
+        )
+    }.getOrNull() ?: todayHijri
+
+    val monthName = hijriMonths.getOrElse(adjusted.month - 1) { "" }
+    if (monthName.isBlank()) return ""
+    return "${adjusted.day} $monthName ${adjusted.year}"
 }
 
 class RefreshActionCallback : ActionCallback {

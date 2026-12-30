@@ -268,6 +268,13 @@ internal fun ListWidgetContent(state: NamazWidgetState, appTheme: AppThemeSelect
                     )
                 }
             }
+            if (state.hijriDate.isNotBlank()) {
+                Text(
+                    text = state.hijriDate,
+                    style = TextStyle(color = onSurfaceVariant, fontSize = 10.sp),
+                    maxLines = 1
+                )
+            }
             if (state.isKerahat) {
                 Text(
                     text = if (state.language == "en") "Kerahat time" else "Kerahat vakti",

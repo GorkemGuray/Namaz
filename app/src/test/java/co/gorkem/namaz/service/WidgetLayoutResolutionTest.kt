@@ -2,6 +2,7 @@ package co.gorkem.namaz.service
 
 import androidx.compose.ui.unit.dp
 import co.gorkem.namaz.R
+import co.gorkem.namaz.domain.model.PrayerTime
 import co.gorkem.namaz.ui.theme.AppThemeSelection
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -291,5 +292,55 @@ class WidgetLayoutResolutionTest {
             height = 140.dp
         )
         assertEquals(WidgetLayoutType.COMPACT, manualCompactAt140)
+    }
+
+    @Test
+    fun resolveWidgetHijriDate_formatsAndRespectsMaghribAndOffset() {
+        val months = arrayOf(
+            "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir",
+            "Cemaziyelevvel", "Cemaziyelahir", "Recep", "Şaban",
+            "Ramazan", "Şevval", "Zilkade", "Zilhicce"
+        )
+        val today = PrayerTime(
+            date = "30-12-2026",
+            imsak = "06:45",
+            gunes = "08:20",
+            ogle = "13:10",
+            ikindi = "15:35",
+            aksam = "17:50",
+            yatsi = "19:20",
+            hijriDay = "20",
+            hijriMonthNumber = 7,
+            hijriYear = "1448",
+            gregorianDate = "30 Aralık 2026",
+            timezone = "Europe/Istanbul"
+        )
+        val tomorrow = today.copy(date = "31-12-2026", hijriDay = "21")
+
+        // Akşamdan önce (14:00 = 840 dk)
+        assertEquals(
+            "20 Recep 1448",
+            resolveWidgetHijriDate(today, tomorrow, 840, changeAtMaghrib = true, offsetDays = 0, hijriMonths = months)
+        )
+        // Akşamdan sonra (18:00 = 1080 dk) changeAtMaghrib = true -> ertesi hicri gün
+        assertEquals(
+            "21 Recep 1448",
+            resolveWidgetHijriDate(today, tomorrow, 1080, changeAtMaghrib = true, offsetDays = 0, hijriMonths = months)
+        )
+        // Akşamdan sonra changeAtMaghrib = false -> aynı gün
+        assertEquals(
+            "20 Recep 1448",
+            resolveWidgetHijriDate(today, tomorrow, 1080, changeAtMaghrib = false, offsetDays = 0, hijriMonths = months)
+        )
+        // Offset +1
+        assertEquals(
+            "21 Recep 1448",
+            resolveWidgetHijriDate(today, tomorrow, 840, changeAtMaghrib = true, offsetDays = 1, hijriMonths = months)
+        )
+        // Eksik hicri veri -> boş string
+        assertEquals(
+            "",
+            resolveWidgetHijriDate(today.copy(hijriDay = ""), tomorrow, 840, changeAtMaghrib = true, offsetDays = 0, hijriMonths = months)
+        )
     }
 }
