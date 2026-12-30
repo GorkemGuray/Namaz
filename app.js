@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 1. Dynamic Version Loading
-    const fallbackVersion = '1.3.7';
+    const fallbackVersion = '2.1.0';
     const repoBaseUrl = 'https://github.com/GorkemGuray/Namaz';
 
     const versionElements = document.querySelectorAll('.latest-version-name');
